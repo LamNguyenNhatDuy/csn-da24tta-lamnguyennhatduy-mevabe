@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng Ký Tài Khoản - Mẹ &amp; Bé</title>
-    <link rel="stylesheet" href="../../css/css-dangki-dangnhap/auth.css">
-    <link rel="stylesheet" href="../../css/app-ui.css">
+    <link rel="stylesheet" href="../../css/css-dangki-dangnhap/auth.css?v=20261212_final3">
+    <link rel="stylesheet" href="../../css/app-ui.css?v=20261205_ui">
 </head>
 <body>
 
@@ -24,6 +24,7 @@
             </a>
 
             <nav class="nav">
+                <a href="../../../index.html" class="nav-link">Trang chủ</a>
                 <a href="login.html" class="nav-link">Đăng nhập</a>
                 <a href="register.html" class="nav-link active">Đăng ký</a>
                 <a href="forgot-password.html" class="nav-link">Quên mật khẩu</a>
@@ -41,48 +42,19 @@
                         Đăng ký một tài khoản duy nhất để đặt lịch chăm sóc mẹ và bé tại nhà, tích lũy giỏ hàng và nhận ưu đãi độc quyền.
                     </p>
 
-                    <div class="showcase-illustration">
-                        <div class="showcase-feature">
-                            <span class="showcase-feature-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                                </svg>
-                            </span>
-                            <div>
-                                <strong>Hồ sơ chăm sóc riêng tư</strong>
-                                <span>Lưu thông tin liên hệ và ảnh đại diện thuận tiện cho mọi lần đặt lịch.</span>
-                            </div>
-                        </div>
-                        <div class="showcase-feature">
-                            <span class="showcase-feature-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                </svg>
-                            </span>
-                            <div>
-                                <strong>Ưu đãi &amp; Freeship tận nơi</strong>
-                                <span>Áp dụng miễn phí giao hàng nhanh cho đơn sản phẩm thiết yếu.</span>
-                            </div>
-                        </div>
-                        <div class="showcase-feature">
-                            <span class="showcase-feature-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <polyline points="12 6 12 12 16 14"></polyline>
-                                </svg>
-                            </span>
-                            <div>
-                                <strong>Hỗ trợ nhanh qua Hotline &amp; Zalo</strong>
-                                <span>Đội ngũ tư vấn luôn sẵn sàng giải đáp 08:00 - 20:00 mỗi ngày.</span>
-                            </div>
-                        </div>
+                    <div id="auth-banner-slider" class="auth-banner-slider" data-page="register"></div>
+
+                    <div class="auth-trust-pills">
+                        <span class="auth-trust-pill">Hồ sơ riêng tư</span>
+                        <span class="auth-trust-pill">Quà tặng thành viên</span>
+                        <span class="auth-trust-pill">Freeship Trà Vinh</span>
                     </div>
                 </div>
 
                 <div class="auth-showcase-bottom">
                     <div class="showcase-contact">
                         <span>Đường D5, Hòa Thuận, Trà Vinh</span>
-                        <span>Hotline: 0326483623</span>
+                        <span>08:00 - 20:00 (Thứ 2 - CN)</span>
                     </div>
                 </div>
             </aside>
@@ -117,7 +89,7 @@
                                     <polyline points="22,6 12,13 2,6"></polyline>
                                 </svg>
                             </span>
-                            <input type="text" id="reg-email" class="form-input" placeholder="Ví dụ: mebe@gmail.com hoặc 0912345678..." required>
+                            <input type="text" id="reg-email" class="form-input" placeholder="Nhập email hoặc số điện thoại..." required>
                         </div>
                     </div>
 
@@ -166,7 +138,7 @@
                 <div class="auth-divider"></div>
 
                 <div class="auth-footer">
-                    <p>Đã có tài khoản? <a href="login.html" class="auth-link">Đăng nhập ngay</a></p>
+                    <p>Đã có tài khoản? <a href="login.html" class="auth-link">Đăng nhập ngay</a> · <a href="../../../index.html" class="auth-link">Xem trang chủ</a></p>
                 </div>
             </section>
         </div>
@@ -176,8 +148,8 @@
         © 2026 Mẹ &amp; Bé · Hệ thống chăm sóc sức khỏe &amp; mua sắm dành cho Mẹ và Bé.
     </footer>
 
-    <script src="../../js/app-ui.js"></script>
-    <script src="../../js/app-data.js"></script>
-    <script src="../../js/js-dangki-dangnhap/auth.js"></script>
+    <script src="../../js/app-ui.js?v=20261205_ui"></script>
+    <script src="../../js/app-data.js?v=20261205_p2"></script>
+    <script src="../../js/js-dangki-dangnhap/auth.js?v=20261212_final"></script>
 </body>
 </html>

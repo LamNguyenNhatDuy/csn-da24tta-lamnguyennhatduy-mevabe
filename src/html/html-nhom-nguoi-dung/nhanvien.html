@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trang Nhân Viên - Mẹ &amp; Bé</title>
-    <link rel="stylesheet" href="../../css/css-nhom-nguoi-dung/nhanvien.css">
-    <link rel="stylesheet" href="../../css/app-ui.css">
+    <link rel="stylesheet" href="../../css/css-nhom-nguoi-dung/nhanvien.css?v=20261212_final">
+    <link rel="stylesheet" href="../../css/app-ui.css?v=20261212_final2">
 </head>
 <body>
 
@@ -16,7 +16,6 @@
                 <span>Hệ thống <strong>Mẹ &amp; Bé · Chi nhánh Trà Vinh</strong></span>
                 <span class="strip-sep" aria-hidden="true">|</span>
                 <span>Hotline điều phối: <strong>0326483623</strong></span>
-                <span id="staff-db-status" class="db-status-pill">● Đang đồng bộ</span>
             </div>
             <div class="staff-top-links">
                 <a href="#quan-ly-khach-hang" class="nav-link">Đơn &amp; Khách hàng</a>
@@ -35,7 +34,7 @@
             </a>
 
             <form id="staff-global-search-form" class="header-search-form" role="search">
-                <input type="text" id="staff-global-search" class="header-search-input" placeholder="Tìm nhanh mã đơn, tên khách hàng, SĐT hoặc dịch vụ..." autocomplete="off">
+                <input type="text" id="staff-global-search" class="header-search-input" placeholder="Tìm mã đơn, tên khách, SĐT, dịch vụ..." autocomplete="off">
                 <button type="submit" class="header-search-btn" aria-label="Tìm kiếm">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="7"></circle>
@@ -45,13 +44,13 @@
             </form>
 
             <div class="header-right">
-                <button type="button" id="btn-header-refresh" class="header-sync-btn" title="Đồng bộ dữ liệu từ CSDL">
+                <button type="button" id="btn-header-refresh" class="header-sync-btn" title="Làm mới dữ liệu từ LocalStorage">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="23 4 23 10 17 10"></polyline>
                         <polyline points="1 20 1 14 7 14"></polyline>
                         <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
                     </svg>
-                    <span>Làm mới CSDL</span>
+                    <span>Làm mới dữ liệu</span>
                 </button>
                 <a href="#thong-tin" class="header-user">
                     <span id="header-avatar"></span>
@@ -75,7 +74,10 @@
                             <span class="staff-side-dot" style="background:#ff4d8d;"></span>
                             <span>Đơn hàng &amp; Khách hàng</span>
                         </span>
-                        <span id="side-pending-badge" class="staff-side-alert hidden">0</span>
+                        <span class="staff-side-right">
+                            <span id="side-pending-badge" class="staff-side-alert hidden">0</span>
+                            <span class="staff-side-arrow" aria-hidden="true">&rsaquo;</span>
+                        </span>
                     </button>
                 </li>
                 <li>
@@ -402,8 +404,8 @@
         </div>
     </div>
 
-    <script src="../../js/app-ui.js"></script>
-    <script src="../../js/app-data.js"></script>
-    <script src="../../js/js-nhom-nguoi-dung/nhanvien.js"></script>
+    <script src="../../js/app-ui.js?v=20261205_ui2"></script>
+    <script src="../../js/app-data.js?v=20261205_p2"></script>
+    <script src="../../js/js-nhom-nguoi-dung/nhanvien.js?v=20261206_pay1"></script>
 </body>
 </html>

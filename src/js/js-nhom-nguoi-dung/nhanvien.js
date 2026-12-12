@@ -1,610 +1,598 @@
 document.addEventListener('DOMContentLoaded', function() {
-    const currentUser = AppData.requireRole('nhanvien', '../html-dangki-dangnhap/login.html');
-    if (!currentUser) return;
+    const nguoiDungHienTai = DuLieuUngDung.yeuCauVaiTro('nhanvien', '../html-dangki-dangnhap/login.html');
+    if (!nguoiDungHienTai) return;
 
-    function debounceStaff(fn, delayMs) {
-        let timer = null;
+    const KHOA_HOSO_NHANVIEN = 'mevabe_hosonhanvien';
+    const KHOA_HOSO_KHACHHANG = 'mevabe_hosokhachhang';
+
+    function triHoanNhanVien(ham, treMs) {
+        let boDem = null;
         return function() {
-            const ctx = this;
-            const args = arguments;
-            clearTimeout(timer);
-            timer = setTimeout(function() {
-                fn.apply(ctx, args);
-            }, delayMs);
+            const nguCanh = this;
+            const thamSo = arguments;
+            clearTimeout(boDem);
+            boDem = setTimeout(function() {
+                ham.apply(nguCanh, thamSo);
+            }, treMs);
         };
     }
 
-    function updateBadge(id, text) {
+    function capNhatNhan(id, vanBan) {
         const el = document.getElementById(id);
-        if (el) el.textContent = String(text);
+        if (el) el.textContent = String(vanBan);
     }
 
-    /* Trạng thái kết nối CSDL */
-    function updateStaffDatabasePill() {
-        const pill = document.getElementById('staff-db-status');
-        if (!pill) return;
-        const connected = typeof AppData.isDatabaseConnected === 'function' && AppData.isDatabaseConnected();
-        pill.textContent = connected ? '● MySQL Real-time' : '● Chế độ trình duyệt';
-        pill.classList.toggle('is-mysql', connected);
-    }
-
-    /* Cuộn tới mục và đồng bộ active sidebar */
-    function scrollToStaffSection(sectionId) {
-        const target = sectionId ? document.getElementById(sectionId) : null;
-        if (!target) return;
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        document.querySelectorAll('.staff-sidebar [data-scroll-target]').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-scroll-target') === sectionId);
+    /* Cuộn tới mục và đồng bộ thanh bên */
+    function cuonDenMucNhanVien(idMuc) {
+        const dich = idMuc ? document.getElementById(idMuc) : null;
+        if (!dich) return;
+        dich.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.querySelectorAll('.staff-sidebar [data-scroll-target]').forEach(nut => {
+            nut.classList.toggle('active', nut.getAttribute('data-scroll-target') === idMuc);
         });
     }
 
-    const btnLogout = document.getElementById('btn-logout');
-    if (btnLogout) {
-        btnLogout.addEventListener('click', function() {
-            AppUI.confirm({
-                title: 'Xác nhận đăng xuất',
-                message: 'Bạn có chắc chắn muốn đăng xuất khỏi tài khoản nhân viên?',
-                confirmText: 'Đăng xuất',
-                cancelText: 'Ở lại',
-                onConfirm: function() {
-                    AppData.logout('../html-dangki-dangnhap/login.html');
+    const nutDangXuat = document.getElementById('btn-logout');
+    if (nutDangXuat) {
+        nutDangXuat.addEventListener('click', function() {
+            GiaoDien.xacNhan({
+                tieude: 'Xác nhận đăng xuất',
+                noidung: 'Bạn có chắc chắn muốn đăng xuất khỏi tài khoản nhân viên?',
+                nutxacnhan: 'Đăng xuất',
+                nuthuy: 'Ở lại',
+                khixacnhan: function() {
+                    DuLieuUngDung.dangXuat('../html-dangki-dangnhap/login.html');
                 }
             });
         });
     }
 
     /* Hồ sơ nhân viên */
-    const staffDisplay = document.getElementById('staff-display');
-    const staffForm = document.getElementById('staff-form');
-    const btnEditStaff = document.getElementById('btn-edit-staff');
-    const btnCancelStaff = document.getElementById('btn-cancel-staff');
+    const khungHienThiNV = document.getElementById('staff-display');
+    const bieuMauNV = document.getElementById('staff-form');
+    const nutSuaNV = document.getElementById('btn-edit-staff');
+    const nutHuyNV = document.getElementById('btn-cancel-staff');
 
-    const dispName = document.getElementById('disp-staff-name');
-    const dispPhone = document.getElementById('disp-staff-phone');
-    const dispRole = document.getElementById('disp-staff-role');
-    const dispArea = document.getElementById('disp-staff-area');
+    const hienThiTen = document.getElementById('disp-staff-name');
+    const hienThiSdt = document.getElementById('disp-staff-phone');
+    const hienThiChuyenMon = document.getElementById('disp-staff-role');
+    const hienThiKhuVuc = document.getElementById('disp-staff-area');
 
-    const inputName = document.getElementById('staff-name-input');
-    const inputPhone = document.getElementById('staff-phone-input');
-    const inputRole = document.getElementById('staff-role-input');
-    const inputArea = document.getElementById('staff-area-input');
+    const nhapTen = document.getElementById('staff-name-input');
+    const nhapSdt = document.getElementById('staff-phone-input');
+    const nhapChuyenMon = document.getElementById('staff-role-input');
+    const nhapKhuVuc = document.getElementById('staff-area-input');
 
-    const headerAvatar = document.getElementById('header-avatar');
-    const headerUsername = document.getElementById('header-username');
-    const staffAvatarDisplay = document.getElementById('staff-avatar-display');
-    const staffAvatarName = document.getElementById('staff-avatar-name');
-    const staffAvatarRole = document.getElementById('staff-avatar-role');
-    const heroStaffGreeting = document.getElementById('hero-staff-greeting');
+    const anhDaiDienHeader = document.getElementById('header-avatar');
+    const tenHeader = document.getElementById('header-username');
+    const anhDaiDienHoSo = document.getElementById('staff-avatar-display');
+    const tenHoSo = document.getElementById('staff-avatar-name');
+    const chuyenMonHoSo = document.getElementById('staff-avatar-role');
+    const loiChaoHeader = document.getElementById('hero-staff-greeting');
 
-    const staffAvatarPreview = document.getElementById('staff-avatar-preview');
-    const staffAvatarInput = document.getElementById('staff-avatar-input');
-    const btnChooseStaffAvatar = document.getElementById('btn-choose-staff-avatar');
-    const btnRemoveStaffAvatar = document.getElementById('btn-remove-staff-avatar');
+    const xemTruocAnhNV = document.getElementById('staff-avatar-preview');
+    const chonTepAnhNV = document.getElementById('staff-avatar-input');
+    const nutChonAnhNV = document.getElementById('btn-choose-staff-avatar');
+    const nutXoaAnhNV = document.getElementById('btn-remove-staff-avatar');
 
-    let pendingStaffAvatar = '';
+    let anhDaiDienTamNV = '';
 
-    function getStaffProfile() {
-        const emailLower = (currentUser.email || '').toLowerCase();
-        const users = AppData.loadUsers();
-        const userRecord = users.find(u =>
-            u && u.role === 'nhanvien' && (u.email || '').toLowerCase() === emailLower
+    function layHoSoNhanVien() {
+        const emailThuong = (nguoiDungHienTai.email || '').toLowerCase();
+        const dsNguoiDung = DuLieuUngDung.taiNguoiDung();
+        const banGhiND = dsNguoiDung.find(nd =>
+            nd && nd.vaitro === 'nhanvien' && (nd.email || '').toLowerCase() === emailThuong
         ) || {};
 
-        const staffList = AppData.loadStaff();
-
-        const staffRecord = staffList.find(s =>
-            s && (
-                (s.email && s.email.toLowerCase() === emailLower) ||
-                (userRecord.phone && s.phone && s.phone.trim() === userRecord.phone.trim())
+        const dsNhanVien = DuLieuUngDung.taiNhanVien();
+        const banGhiNV = dsNhanVien.find(nv =>
+            nv && (
+                (nv.email && nv.email.toLowerCase() === emailThuong) ||
+                (banGhiND.sodienthoai && nv.sodienthoai && nv.sodienthoai.trim() === banGhiND.sodienthoai.trim())
             )
         ) || {};
 
         return {
-            email: currentUser.email || '',
-            name: staffRecord.name || userRecord.fullname || currentUser.fullname || '',
-            phone: staffRecord.phone || userRecord.phone || '',
-            role: staffRecord.role || userRecord.staffRole || '',
-            area: staffRecord.area || userRecord.area || '',
-            avatar: staffRecord.avatar !== undefined ? staffRecord.avatar : (userRecord.avatar || '')
+            email: nguoiDungHienTai.email || '',
+            hoten: banGhiNV.hoten || banGhiND.hoten || nguoiDungHienTai.hoten || '',
+            sodienthoai: banGhiNV.sodienthoai || banGhiND.sodienthoai || '',
+            chuyenmon: banGhiNV.chuyenmon || banGhiND.chuyenmon || '',
+            khuvuc: banGhiNV.khuvuc || banGhiND.khuvuc || '',
+            anhdaidien: banGhiNV.anhdaidien !== undefined ? banGhiNV.anhdaidien : (banGhiND.anhdaidien || '')
         };
     }
 
-    function saveStaffProfileData(newData) {
-        const emailLower = (currentUser.email || '').toLowerCase();
+    function luuHoSoNhanVien(duLieuMoi) {
+        const emailThuong = (nguoiDungHienTai.email || '').toLowerCase();
 
-        // 1. Cập nhật trong users
-        const users = AppData.loadUsers();
-        const uIdx = users.findIndex(u =>
-            u && u.role === 'nhanvien' && (u.email || '').toLowerCase() === emailLower
+        // Cập nhật trong bảng nguoidung
+        const dsNguoiDung = DuLieuUngDung.taiNguoiDung();
+        const viTriND = dsNguoiDung.findIndex(nd =>
+            nd && nd.vaitro === 'nhanvien' && (nd.email || '').toLowerCase() === emailThuong
         );
-        if (uIdx !== -1) {
-            users[uIdx].fullname = newData.name;
-            users[uIdx].phone = newData.phone;
-            users[uIdx].staffRole = newData.role;
-            users[uIdx].area = newData.area;
-            users[uIdx].avatar = newData.avatar;
-            if (!AppData.saveUsers(users)) return false;
+        if (viTriND !== -1) {
+            dsNguoiDung[viTriND].hoten = duLieuMoi.hoten;
+            dsNguoiDung[viTriND].sodienthoai = duLieuMoi.sodienthoai;
+            dsNguoiDung[viTriND].chuyenmon = duLieuMoi.chuyenmon;
+            dsNguoiDung[viTriND].khuvuc = duLieuMoi.khuvuc;
+            dsNguoiDung[viTriND].anhdaidien = duLieuMoi.anhdaidien;
+            if (!DuLieuUngDung.luuNguoiDung(dsNguoiDung)) return false;
         }
 
-        // 2. Đồng bộ sang facilityStaffList (CSDL bảng staff)
-        const staffList = AppData.loadStaff();
-
-        const sIdx = staffList.findIndex(s =>
-            s && (
-                (s.email && s.email.toLowerCase() === emailLower) ||
-                (newData.phone && s.phone && s.phone.trim() === newData.phone)
+        // Đồng bộ sang bảng nhanvien
+        const dsNhanVien = DuLieuUngDung.taiNhanVien();
+        const viTriNV = dsNhanVien.findIndex(nv =>
+            nv && (
+                (nv.email && nv.email.toLowerCase() === emailThuong) ||
+                (duLieuMoi.sodienthoai && nv.sodienthoai && nv.sodienthoai.trim() === duLieuMoi.sodienthoai)
             )
         );
-        const staffEntry = {
-            email: currentUser.email || '',
-            name: newData.name,
-            phone: newData.phone,
-            role: newData.role,
-            area: newData.area,
-            avatar: newData.avatar
+        const banGhiNV = {
+            email: nguoiDungHienTai.email || '',
+            hoten: duLieuMoi.hoten,
+            sodienthoai: duLieuMoi.sodienthoai,
+            chuyenmon: duLieuMoi.chuyenmon,
+            khuvuc: duLieuMoi.khuvuc,
+            anhdaidien: duLieuMoi.anhdaidien
         };
-        if (sIdx !== -1) {
-            staffList[sIdx] = staffEntry;
+        if (viTriNV !== -1) {
+            dsNhanVien[viTriNV] = banGhiNV;
         } else {
-            staffList.push(staffEntry);
+            dsNhanVien.push(banGhiNV);
         }
 
-        if (!AppData.saveStaff(staffList)) {
+        if (!DuLieuUngDung.luuNhanVien(dsNhanVien)) {
             return false;
         }
         try {
-            localStorage.setItem('nhanVienProfile', JSON.stringify(staffEntry));
-        } catch (err) {
-            // ignore profile cache warning
-        }
+            localStorage.setItem(KHOA_HOSO_NHANVIEN, JSON.stringify(banGhiNV));
+        } catch (loi) { /* bo qua */ }
 
-        // 3. Cập nhật tên/SĐT trên các ca trực đã đăng ký của chính nhân viên này
-        const shifts = AppData.loadShifts();
-        let shiftChanged = false;
-        shifts.forEach(sh => {
-            if (sh.staffEmail && sh.staffEmail.toLowerCase() === emailLower) {
-                if (sh.staff !== newData.name || sh.staffPhone !== newData.phone) {
-                    sh.staff = newData.name;
-                    sh.staffPhone = newData.phone;
-                    shiftChanged = true;
+        // Cập nhật tên/SĐT trên các ca trực đã đăng ký
+        const dsCaTruc = DuLieuUngDung.taiCaTruc();
+        let daSuaCa = false;
+        dsCaTruc.forEach(ca => {
+            if (ca.emailnhanvien && ca.emailnhanvien.toLowerCase() === emailThuong) {
+                if (ca.nhanvien !== duLieuMoi.hoten || ca.sdtnhanvien !== duLieuMoi.sodienthoai) {
+                    ca.nhanvien = duLieuMoi.hoten;
+                    ca.sdtnhanvien = duLieuMoi.sodienthoai;
+                    daSuaCa = true;
                 }
             }
         });
-        if (shiftChanged) {
-            AppData.saveShifts(shifts);
+        if (daSuaCa) {
+            DuLieuUngDung.luuCaTruc(dsCaTruc);
         }
 
-        AppData.setCurrentUser({
-            fullname: newData.name,
-            email: currentUser.email,
-            role: currentUser.role
+        DuLieuUngDung.datNguoiDungHienTai({
+            hoten: duLieuMoi.hoten,
+            email: nguoiDungHienTai.email,
+            vaitro: nguoiDungHienTai.vaitro
         });
-        currentUser.fullname = newData.name;
+        nguoiDungHienTai.hoten = duLieuMoi.hoten;
         return true;
     }
 
-    function renderStaffAvatarPreview(src, name) {
-        if (!staffAvatarPreview) return;
-        staffAvatarPreview.innerHTML = '';
-        staffAvatarPreview.appendChild(AppUI.createAvatar(src, name || 'Nhân viên', 88));
-        if (btnRemoveStaffAvatar) {
-            if (src) {
-                btnRemoveStaffAvatar.classList.remove('hidden');
+    function hienThiXemTruocAnhNV(duongDan, ten) {
+        if (!xemTruocAnhNV) return;
+        xemTruocAnhNV.innerHTML = '';
+        xemTruocAnhNV.appendChild(GiaoDien.taoAnhDaiDienDOM(duongDan, ten || 'Nhân viên', 88));
+        if (nutXoaAnhNV) {
+            if (duongDan) {
+                nutXoaAnhNV.classList.remove('hidden');
             } else {
-                btnRemoveStaffAvatar.classList.add('hidden');
+                nutXoaAnhNV.classList.add('hidden');
             }
         }
     }
 
-    function loadStaffProfile() {
-        const data = getStaffProfile();
-        dispName.textContent = data.name || 'Chưa cập nhật';
-        dispPhone.textContent = data.phone || 'Chưa cập nhật';
-        dispRole.textContent = data.role || 'Chưa cập nhật';
-        dispArea.textContent = data.area || 'Chưa cập nhật';
+    function taiHoSoNhanVien() {
+        const duLieu = layHoSoNhanVien();
+        hienThiTen.textContent = duLieu.hoten || 'Chưa cập nhật';
+        hienThiSdt.textContent = duLieu.sodienthoai || 'Chưa cập nhật';
+        hienThiChuyenMon.textContent = duLieu.chuyenmon || 'Chưa cập nhật';
+        hienThiKhuVuc.textContent = duLieu.khuvuc || 'Chưa cập nhật';
 
-        const displayName = data.name || currentUser.email || 'Nhân viên';
-        if (headerAvatar) {
-            headerAvatar.innerHTML = '';
-            headerAvatar.appendChild(AppUI.createAvatar(data.avatar, displayName, 32));
+        const tenHienThi = duLieu.hoten || nguoiDungHienTai.email || 'Nhân viên';
+        if (anhDaiDienHeader) {
+            anhDaiDienHeader.innerHTML = '';
+            anhDaiDienHeader.appendChild(GiaoDien.taoAnhDaiDienDOM(duLieu.anhdaidien, tenHienThi, 32));
         }
-        if (headerUsername) {
-            headerUsername.textContent = displayName;
+        if (tenHeader) {
+            tenHeader.textContent = tenHienThi;
         }
-        if (staffAvatarDisplay) {
-            staffAvatarDisplay.innerHTML = '';
-            staffAvatarDisplay.appendChild(AppUI.createAvatar(data.avatar, displayName, 88));
+        if (anhDaiDienHoSo) {
+            anhDaiDienHoSo.innerHTML = '';
+            anhDaiDienHoSo.appendChild(GiaoDien.taoAnhDaiDienDOM(duLieu.anhdaidien, tenHienThi, 88));
         }
-        if (staffAvatarName) {
-            staffAvatarName.textContent = displayName;
+        if (tenHoSo) {
+            tenHoSo.textContent = tenHienThi;
         }
-        if (staffAvatarRole) {
-            staffAvatarRole.textContent = data.role || 'Nhân viên chuyên môn';
+        if (chuyenMonHoSo) {
+            chuyenMonHoSo.textContent = duLieu.chuyenmon || 'Nhân viên chuyên môn';
         }
-        if (heroStaffGreeting) {
-            heroStaffGreeting.textContent = `Xin chào, ${displayName}!`;
+        if (loiChaoHeader) {
+            loiChaoHeader.textContent = `Xin chào, ${tenHienThi}!`;
         }
     }
 
-    updateStaffDatabasePill();
-    loadStaffProfile();
+    taiHoSoNhanVien();
 
-    btnEditStaff.addEventListener('click', function() {
-        const saved = getStaffProfile();
-        inputName.value = dispName.textContent !== 'Chưa cập nhật' ? dispName.textContent : '';
-        inputPhone.value = dispPhone.textContent !== 'Chưa cập nhật' ? dispPhone.textContent : '';
-        inputRole.value = dispRole.textContent !== 'Chưa cập nhật' ? dispRole.textContent : '';
-        inputArea.value = dispArea.textContent !== 'Chưa cập nhật' ? dispArea.textContent : '';
+    nutSuaNV.addEventListener('click', function() {
+        const daLuu = layHoSoNhanVien();
+        nhapTen.value = hienThiTen.textContent !== 'Chưa cập nhật' ? hienThiTen.textContent : '';
+        nhapSdt.value = hienThiSdt.textContent !== 'Chưa cập nhật' ? hienThiSdt.textContent : '';
+        nhapChuyenMon.value = hienThiChuyenMon.textContent !== 'Chưa cập nhật' ? hienThiChuyenMon.textContent : '';
+        nhapKhuVuc.value = hienThiKhuVuc.textContent !== 'Chưa cập nhật' ? hienThiKhuVuc.textContent : '';
 
-        pendingStaffAvatar = saved.avatar || '';
-        renderStaffAvatarPreview(pendingStaffAvatar, inputName.value || 'Nhân viên');
+        anhDaiDienTamNV = daLuu.anhdaidien || '';
+        hienThiXemTruocAnhNV(anhDaiDienTamNV, nhapTen.value || 'Nhân viên');
 
-        staffDisplay.classList.add('hidden');
-        staffForm.classList.remove('hidden');
+        khungHienThiNV.classList.add('hidden');
+        bieuMauNV.classList.remove('hidden');
     });
 
-    btnCancelStaff.addEventListener('click', function() {
-        pendingStaffAvatar = '';
-        staffForm.classList.add('hidden');
-        staffDisplay.classList.remove('hidden');
+    nutHuyNV.addEventListener('click', function() {
+        anhDaiDienTamNV = '';
+        bieuMauNV.classList.add('hidden');
+        khungHienThiNV.classList.remove('hidden');
     });
 
-    if (btnChooseStaffAvatar && staffAvatarInput) {
-        btnChooseStaffAvatar.addEventListener('click', function() {
-            staffAvatarInput.click();
+    if (nutChonAnhNV && chonTepAnhNV) {
+        nutChonAnhNV.addEventListener('click', function() {
+            chonTepAnhNV.click();
         });
 
-        staffAvatarInput.addEventListener('change', function() {
-            const file = staffAvatarInput.files && staffAvatarInput.files[0];
-            if (!file) return;
+        chonTepAnhNV.addEventListener('change', function() {
+            const tep = chonTepAnhNV.files && chonTepAnhNV.files[0];
+            if (!tep) return;
 
-            AppUI.readImageFile(file, 256)
-                .then(function(dataUrl) {
-                    pendingStaffAvatar = dataUrl;
-                    renderStaffAvatarPreview(pendingStaffAvatar, inputName.value || 'Nhân viên');
+            GiaoDien.docTepAnh(tep, 256)
+                .then(function(duLieuAnh) {
+                    anhDaiDienTamNV = duLieuAnh;
+                    hienThiXemTruocAnhNV(anhDaiDienTamNV, nhapTen.value || 'Nhân viên');
                 })
-                .catch(function(err) {
-                    AppUI.error({
-                        title: 'Không thể tải ảnh đại diện',
-                        message: err && err.message ? err.message : 'Vui lòng chọn tệp ảnh hợp lệ.'
+                .catch(function(loi) {
+                    GiaoDien.loi({
+                        tieude: 'Không thể tải ảnh đại diện',
+                        noidung: loi && loi.message ? loi.message : 'Vui lòng chọn tệp ảnh hợp lệ.'
                     });
                 })
                 .finally(function() {
-                    staffAvatarInput.value = '';
+                    chonTepAnhNV.value = '';
                 });
         });
     }
 
-    if (btnRemoveStaffAvatar) {
-        btnRemoveStaffAvatar.addEventListener('click', function() {
-            pendingStaffAvatar = '';
-            renderStaffAvatarPreview('', inputName.value || 'Nhân viên');
+    if (nutXoaAnhNV) {
+        nutXoaAnhNV.addEventListener('click', function() {
+            anhDaiDienTamNV = '';
+            hienThiXemTruocAnhNV('', nhapTen.value || 'Nhân viên');
         });
     }
 
-    if (inputName) {
-        inputName.addEventListener('input', function() {
-            if (!pendingStaffAvatar) {
-                renderStaffAvatarPreview('', inputName.value || 'Nhân viên');
+    if (nhapTen) {
+        nhapTen.addEventListener('input', function() {
+            if (!anhDaiDienTamNV) {
+                hienThiXemTruocAnhNV('', nhapTen.value || 'Nhân viên');
             }
         });
     }
 
-    staffForm.addEventListener('submit', function(e) {
+    bieuMauNV.addEventListener('submit', function(e) {
         e.preventDefault();
 
-        const newData = {
-            name: inputName.value.trim(),
-            phone: inputPhone.value.trim(),
-            role: inputRole.value.trim(),
-            area: inputArea.value.trim(),
-            avatar: pendingStaffAvatar || ''
+        const duLieuMoi = {
+            hoten: nhapTen.value.trim(),
+            sodienthoai: nhapSdt.value.trim(),
+            chuyenmon: nhapChuyenMon.value.trim(),
+            khuvuc: nhapKhuVuc.value.trim(),
+            anhdaidien: anhDaiDienTamNV || ''
         };
 
-        if (!saveStaffProfileData(newData)) {
-            AppUI.error({
-                title: 'Không thể lưu thông tin',
-                message: 'Bộ nhớ trình duyệt đã đầy hoặc bị chặn. Vui lòng thử ảnh nhỏ hơn.'
+        if (!luuHoSoNhanVien(duLieuMoi)) {
+            GiaoDien.loi({
+                tieude: 'Không thể lưu thông tin',
+                noidung: 'Bộ nhớ trình duyệt đã đầy hoặc bị chặn. Vui lòng thử ảnh nhỏ hơn.'
             });
             return;
         }
 
-        loadStaffProfile();
-        renderTimetable();
-        if (!shiftForm.classList.contains('hidden')) {
-            renderShiftPicker();
+        taiHoSoNhanVien();
+        hienThiThoiKhoaBieu();
+        if (!bieuMauCaTruc.classList.contains('hidden')) {
+            hienThiBangChonCaTruc();
         }
 
-        staffForm.classList.add('hidden');
-        staffDisplay.classList.remove('hidden');
+        bieuMauNV.classList.add('hidden');
+        khungHienThiNV.classList.remove('hidden');
 
-        AppUI.success({
-            title: 'Cập nhật thông tin thành công',
-            message: 'Hồ sơ nhân viên của bạn đã được lưu lại.',
-            details: [
-                ['Họ và tên', newData.name || 'Chưa cập nhật'],
-                ['Số điện thoại', newData.phone || 'Chưa cập nhật'],
-                ['Chuyên môn', newData.role || 'Chưa cập nhật'],
-                ['Khu vực', newData.area || 'Chưa cập nhật']
+        GiaoDien.thanhCong({
+            tieude: 'Cập nhật thông tin thành công',
+            noidung: 'Hồ sơ nhân viên của bạn đã được lưu lại.',
+            chitiet: [
+                ['Họ và tên', duLieuMoi.hoten || 'Chưa cập nhật'],
+                ['Số điện thoại', duLieuMoi.sodienthoai || 'Chưa cập nhật'],
+                ['Chuyên môn', duLieuMoi.chuyenmon || 'Chưa cập nhật'],
+                ['Khu vực', duLieuMoi.khuvuc || 'Chưa cập nhật']
             ]
         });
     });
 
-
     /* Lịch ca trực */
-    const timetableContainer = document.getElementById('weekly-timetable-container');
-    const shiftWeekSummary = document.getElementById('shift-week-summary');
-    const filterYear = document.getElementById('filter-year');
-    const filterWeek = document.getElementById('filter-week');
-    const btnPrevWeek = document.getElementById('btn-prev-week');
-    const btnThisWeek = document.getElementById('btn-this-week');
-    const btnNextWeek = document.getElementById('btn-next-week');
+    const khungThoiKhoaBieu = document.getElementById('weekly-timetable-container');
+    const tomTatTuanTruc = document.getElementById('shift-week-summary');
+    const locNam = document.getElementById('filter-year');
+    const locTuan = document.getElementById('filter-week');
+    const nutTuanTruoc = document.getElementById('btn-prev-week');
+    const nutTuanNay = document.getElementById('btn-this-week');
+    const nutTuanSau = document.getElementById('btn-next-week');
 
-    const btnAddShift = document.getElementById('btn-add-shift');
-    const shiftForm = document.getElementById('shift-form');
-    const shiftFormWeekLabel = document.getElementById('shift-form-week-label');
-    const shiftPickerTable = document.getElementById('shift-picker');
-    const shiftSelectedCount = document.getElementById('shift-selected-count');
-    const btnClearShiftSelection = document.getElementById('btn-clear-shift-selection');
-    const btnConfirmShifts = document.getElementById('btn-confirm-shifts');
-    const btnCancelShift = document.getElementById('btn-cancel-shift');
+    const nutThemCa = document.getElementById('btn-add-shift');
+    const bieuMauCaTruc = document.getElementById('shift-form');
+    const nhanTuanBieuMauCa = document.getElementById('shift-form-week-label');
+    const bangChonCaTruc = document.getElementById('shift-picker');
+    const soCaDaChonEl = document.getElementById('shift-selected-count');
+    const nutBoChonCa = document.getElementById('btn-clear-shift-selection');
+    const nutXacNhanCa = document.getElementById('btn-confirm-shifts');
+    const nutHuyCa = document.getElementById('btn-cancel-shift');
 
-    const selectedSlots = new Map();
+    const cacOCaDaChon = new Map();
 
-    function isMyShift(shift, profile) {
-        if (!shift || !profile) return false;
-        const cEmail = (currentUser.email || '').trim().toLowerCase();
-        const sEmail = (shift.staffEmail || '').trim().toLowerCase();
-        if (cEmail && sEmail) {
-            return cEmail === sEmail;
+    function laCaCuaToi(ca, hoSo) {
+        if (!ca || !hoSo) return false;
+        const emailHienTai = (nguoiDungHienTai.email || '').trim().toLowerCase();
+        const emailCa = (ca.emailnhanvien || '').trim().toLowerCase();
+        if (emailHienTai && emailCa) {
+            return emailHienTai === emailCa;
         }
-        const pPhone = (profile.phone || '').trim();
-        const sPhone = (shift.staffPhone || '').trim();
-        if (pPhone && sPhone) {
-            return pPhone === sPhone;
+        const sdtHoSo = (hoSo.sodienthoai || '').trim();
+        const sdtCa = (ca.sdtnhanvien || '').trim();
+        if (sdtHoSo && sdtCa) {
+            return sdtHoSo === sdtCa;
         }
-        const pName = (profile.name || '').trim();
-        const sName = (shift.staff || '').trim();
-        if (!pName || !sName) return false;
-        return pName.toLowerCase() === sName.toLowerCase();
+        const tenHoSo = (hoSo.hoten || '').trim();
+        const tenCa = (ca.nhanvien || '').trim();
+        if (!tenHoSo || !tenCa) return false;
+        return tenHoSo.toLowerCase() === tenCa.toLowerCase();
     }
 
-    function pad2(n) {
+    function buHaiSo(n) {
         return String(n).padStart(2, '0');
     }
 
-    function populateYearFilter() {
-        const currentYear = new Date().getFullYear();
-        filterYear.innerHTML = '';
-        for (let y = currentYear - 1; y <= currentYear + 2; y++) {
-            const opt = document.createElement('option');
-            opt.value = String(y);
-            opt.textContent = String(y);
-            if (y === currentYear) opt.selected = true;
-            filterYear.appendChild(opt);
+    function napBoLocNam() {
+        const namHienTai = new Date().getFullYear();
+        locNam.innerHTML = '';
+        for (let y = namHienTai - 1; y <= namHienTai + 2; y++) {
+            const tuyChon = document.createElement('option');
+            tuyChon.value = String(y);
+            tuyChon.textContent = String(y);
+            if (y === namHienTai) tuyChon.selected = true;
+            locNam.appendChild(tuyChon);
         }
     }
 
-    function formatWeekLabel(weekNumber, mondayDate) {
-        const sundayDate = AppData.addDays(mondayDate, 6);
-        return `Tuần ${pad2(weekNumber)} (${pad2(mondayDate.getDate())}/${pad2(mondayDate.getMonth() + 1)} – ${AppData.formatDate(sundayDate)})`;
+    function dinhDangNhanTuan(soTuan, ngayThuHai) {
+        const chuNhat = DuLieuUngDung.congNgay(ngayThuHai, 6);
+        return `Tuần ${buHaiSo(soTuan)} (${buHaiSo(ngayThuHai.getDate())}/${buHaiSo(ngayThuHai.getMonth() + 1)} – ${DuLieuUngDung.dinhDangNgay(chuNhat)})`;
     }
 
-    function populateWeeksForYear(year, preferredMondayISO) {
-        const y = parseInt(year, 10);
-        filterWeek.innerHTML = '';
+    function napCacTuanTrongNam(nam, thuHaiUuTienISO) {
+        const y = parseInt(nam, 10);
+        locTuan.innerHTML = '';
 
-        const firstMonday = AppData.getMonday(new Date(y, 0, 1));
-        const groups = new Map();
-        let weekNumber = 1;
-        let cursor = firstMonday;
+        const thuHaiDauTien = DuLieuUngDung.layThuHai(new Date(y, 0, 1));
+        const nhomThang = new Map();
+        let soTuan = 1;
+        let conTro = thuHaiDauTien;
 
-        while (cursor.getFullYear() <= y) {
-            const mondayISO = AppData.toISODate(cursor);
-            const groupKey = `${cursor.getFullYear()}-${pad2(cursor.getMonth() + 1)}`;
-            const groupLabel = `Tháng ${cursor.getMonth() + 1}/${cursor.getFullYear()}`;
+        while (conTro.getFullYear() <= y) {
+            const thuHaiISO = DuLieuUngDung.chuyenNgayISO(conTro);
+            const khoaNhom = `${conTro.getFullYear()}-${buHaiSo(conTro.getMonth() + 1)}`;
+            const nhanNhom = `Tháng ${conTro.getMonth() + 1}/${conTro.getFullYear()}`;
 
-            if (!groups.has(groupKey)) {
-                const optgroup = document.createElement('optgroup');
-                optgroup.label = groupLabel;
-                groups.set(groupKey, optgroup);
-                filterWeek.appendChild(optgroup);
+            if (!nhomThang.has(khoaNhom)) {
+                const nhomEl = document.createElement('optgroup');
+                nhomEl.label = nhanNhom;
+                nhomThang.set(khoaNhom, nhomEl);
+                locTuan.appendChild(nhomEl);
             }
 
-            const opt = document.createElement('option');
-            opt.value = mondayISO;
-            opt.textContent = formatWeekLabel(weekNumber, cursor);
-            groups.get(groupKey).appendChild(opt);
+            const tuyChon = document.createElement('option');
+            tuyChon.value = thuHaiISO;
+            tuyChon.textContent = dinhDangNhanTuan(soTuan, conTro);
+            nhomThang.get(khoaNhom).appendChild(tuyChon);
 
-            cursor = AppData.addDays(cursor, 7);
-            weekNumber++;
+            conTro = DuLieuUngDung.congNgay(conTro, 7);
+            soTuan++;
         }
 
-        const todayMondayISO = AppData.toISODate(AppData.getMonday(new Date()));
-        const allOptions = Array.from(filterWeek.options);
-        const preferred = preferredMondayISO && allOptions.find(o => o.value === preferredMondayISO);
-        const currentWeekOpt = allOptions.find(o => o.value === todayMondayISO);
+        const thuHaiHomNayISO = DuLieuUngDung.chuyenNgayISO(DuLieuUngDung.layThuHai(new Date()));
+        const tatCaLuaChon = Array.from(locTuan.options);
+        const luaChonUuTien = thuHaiUuTienISO && tatCaLuaChon.find(o => o.value === thuHaiUuTienISO);
+        const luaChonTuanNay = tatCaLuaChon.find(o => o.value === thuHaiHomNayISO);
 
-        if (preferred) {
-            filterWeek.value = preferred.value;
-        } else if (currentWeekOpt) {
-            filterWeek.value = currentWeekOpt.value;
-        } else if (allOptions.length > 0) {
-            filterWeek.value = allOptions[0].value;
+        if (luaChonUuTien) {
+            locTuan.value = luaChonUuTien.value;
+        } else if (luaChonTuanNay) {
+            locTuan.value = luaChonTuanNay.value;
+        } else if (tatCaLuaChon.length > 0) {
+            locTuan.value = tatCaLuaChon[0].value;
         }
 
-        selectedSlots.clear();
-        renderTimetable();
-        if (!shiftForm.classList.contains('hidden')) {
-            renderShiftPicker();
+        cacOCaDaChon.clear();
+        hienThiThoiKhoaBieu();
+        if (!bieuMauCaTruc.classList.contains('hidden')) {
+            hienThiBangChonCaTruc();
         }
     }
 
-    function getSelectedWeekText() {
-        const opt = filterWeek.options[filterWeek.selectedIndex];
-        return opt ? opt.textContent : '';
+    function layChuoiTuanDangChon() {
+        const tuyChon = locTuan.options[locTuan.selectedIndex];
+        return tuyChon ? tuyChon.textContent : '';
     }
 
-    function navigateWeekBy(offsetDays) {
-        const currentMonday = AppData.parseISODate(filterWeek.value);
-        if (!currentMonday) return;
-        const targetMonday = AppData.addDays(currentMonday, offsetDays);
-        const targetISO = AppData.toISODate(targetMonday);
+    function chuyenTuanTheoSoNgay(lechNgay) {
+        const thuHaiHienTai = DuLieuUngDung.phanTichNgayISO(locTuan.value);
+        if (!thuHaiHienTai) return;
+        const thuHaiDich = DuLieuUngDung.congNgay(thuHaiHienTai, lechNgay);
+        const dichISO = DuLieuUngDung.chuyenNgayISO(thuHaiDich);
 
-        const existsInCurrent = Array.from(filterWeek.options).some(o => o.value === targetISO);
-        if (existsInCurrent) {
-            filterWeek.value = targetISO;
-            selectedSlots.clear();
-            renderTimetable();
-            if (!shiftForm.classList.contains('hidden')) {
-                renderShiftPicker();
+        const coTrongNamHienTai = Array.from(locTuan.options).some(o => o.value === dichISO);
+        if (coTrongNamHienTai) {
+            locTuan.value = dichISO;
+            cacOCaDaChon.clear();
+            hienThiThoiKhoaBieu();
+            if (!bieuMauCaTruc.classList.contains('hidden')) {
+                hienThiBangChonCaTruc();
             }
             return;
         }
 
-        const targetSunday = AppData.addDays(targetMonday, 6);
-        const candidateYears = [targetMonday.getFullYear(), targetSunday.getFullYear()];
-        const availableYears = Array.from(filterYear.options).map(o => parseInt(o.value, 10));
+        const chuNhatDich = DuLieuUngDung.congNgay(thuHaiDich, 6);
+        const cacNamUngVien = [thuHaiDich.getFullYear(), chuNhatDich.getFullYear()];
+        const cacNamKhaDung = Array.from(locNam.options).map(o => parseInt(o.value, 10));
 
-        const matchedYear = candidateYears.find(cy => availableYears.indexOf(cy) !== -1);
-        if (matchedYear !== undefined) {
-            filterYear.value = String(matchedYear);
-            populateWeeksForYear(matchedYear, targetISO);
+        const namKhop = cacNamUngVien.find(cy => cacNamKhaDung.indexOf(cy) !== -1);
+        if (namKhop !== undefined) {
+            locNam.value = String(namKhop);
+            napCacTuanTrongNam(namKhop, dichISO);
         } else {
-            AppUI.warning({
-                title: 'Ngoài phạm vi hiển thị',
-                message: 'Đã chạm giới hạn năm hỗ trợ trên bộ lọc lịch trực.'
+            GiaoDien.canhBao({
+                tieude: 'Ngoài phạm vi hiển thị',
+                noidung: 'Đã chạm giới hạn năm hỗ trợ trên bộ lọc lịch trực.'
             });
         }
     }
 
-    /* Bảng thời khóa biểu ca trực tuần */
-    function renderTimetable() {
-        const shifts = AppData.loadShifts();
-        const profile = getStaffProfile();
-        const weekStartISO = filterWeek.value;
-        const weekMonday = AppData.parseISODate(weekStartISO);
-        const todayISO = AppData.toISODate(new Date());
-        const now = new Date();
+    /* Thời khóa biểu ca trực tuần */
+    function hienThiThoiKhoaBieu() {
+        const dsCaTruc = DuLieuUngDung.taiCaTruc();
+        const hoSo = layHoSoNhanVien();
+        const ngayDauTuanISO = locTuan.value;
+        const ngayThuHai = DuLieuUngDung.phanTichNgayISO(ngayDauTuanISO);
+        const homNayISO = DuLieuUngDung.chuyenNgayISO(new Date());
+        const bayGio = new Date();
 
-        const weekShifts = shifts.filter(s => s.weekStart === weekStartISO);
-        const myWeekShifts = weekShifts.filter(s => isMyShift(s, profile));
-        const myHours = myWeekShifts.reduce((sum, s) => sum + AppData.shiftHours(s.shiftKey), 0);
+        const caTrongTuan = dsCaTruc.filter(c => c.tuandautuan === ngayDauTuanISO);
+        const caCuaToi = caTrongTuan.filter(c => laCaCuaToi(c, hoSo));
+        const soGioCuaToi = caCuaToi.reduce((tong, c) => tong + DuLieuUngDung.gioCaTruc(c.maca), 0);
 
-        if (shiftWeekSummary) {
-            shiftWeekSummary.textContent = `Tuần này bạn đã đăng ký ${myWeekShifts.length} ca (${myHours} giờ)`;
+        if (tomTatTuanTruc) {
+            tomTatTuanTruc.textContent = `Tuần này bạn đã đăng ký ${caCuaToi.length} ca (${soGioCuaToi} giờ)`;
         }
-        updateBadge('hero-week-shifts', `${myWeekShifts.length} ca (${myHours} giờ)`);
-        updateBadge('side-shifts-count', `${myWeekShifts.length} ca`);
-        updateBadge('shift-count-pill', `${myWeekShifts.length} ca tuần này`);
+        capNhatNhan('hero-week-shifts', `${caCuaToi.length} ca (${soGioCuaToi} giờ)`);
+        capNhatNhan('side-shifts-count', `${caCuaToi.length} ca`);
+        capNhatNhan('shift-count-pill', `${caCuaToi.length} ca tuần này`);
 
-        const weekLabel = getSelectedWeekText();
-        const shiftOrder = { sang: 1, chieu: 2, toi: 3 };
+        const nhanTuan = layChuoiTuanDangChon();
+        const thuTuCa = { sang: 1, chieu: 2, toi: 3 };
 
-        const rowsHtml = AppData.DAY_NAMES.map((day, offset) => {
-            const dayDateObj = weekMonday ? AppData.addDays(weekMonday, offset) : null;
-            const dayDateISO = dayDateObj ? AppData.toISODate(dayDateObj) : '';
-            const dayDateLabel = dayDateObj ? AppData.formatDate(dayDateObj) : '';
-            const isToday = Boolean(dayDateISO && dayDateISO === todayISO);
+        const htmlCacDong = DuLieuUngDung.TEN_THU.map((tenThu, bu) => {
+            const ngayObj = ngayThuHai ? DuLieuUngDung.congNgay(ngayThuHai, bu) : null;
+            const ngayISO = ngayObj ? DuLieuUngDung.chuyenNgayISO(ngayObj) : '';
+            const nhanNgay = ngayObj ? DuLieuUngDung.dinhDangNgay(ngayObj) : '';
+            const laHomNay = Boolean(ngayISO && ngayISO === homNayISO);
 
-            const dayShifts = weekShifts
-                .filter(item => item.date === dayDateISO || item.day === day)
+            const caTrongNgay = caTrongTuan
+                .filter(ca => ca.ngay === ngayISO || ca.thu === tenThu)
                 .slice()
-                .sort((a, b) => (shiftOrder[a.shiftKey] || 9) - (shiftOrder[b.shiftKey] || 9));
+                .sort((a, b) => (thuTuCa[a.maca] || 9) - (thuTuCa[b.maca] || 9));
 
-            let timeContent = '<span style="color: var(--text-muted); font-style: italic;">Trống (Nghỉ)</span>';
-            let staffContent = '-';
-            let statusContent = '-';
-            let actionContent = '-';
+            let noiDungGio = '<span style="color: var(--text-muted); font-style: italic;">Trống (Nghỉ)</span>';
+            let noiDungNV = '-';
+            let noiDungTrangThai = '-';
+            let noiDungHanhDong = '-';
 
-            if (dayShifts.length > 0) {
-                timeContent = dayShifts.map(s => `<div style="padding: 3px 0; font-weight: 500;">• ${AppUI.escapeHtml(s.time)}</div>`).join('');
-                staffContent = dayShifts.map(s => `<div style="padding: 3px 0; font-weight: 600; color: #0284c7;">${AppUI.escapeHtml(s.staff || 'Chưa rõ')}</div>`).join('');
+            if (caTrongNgay.length > 0) {
+                noiDungGio = caTrongNgay.map(c => `<div style="padding: 3px 0; font-weight: 500;">• ${GiaoDien.locMaHtml(c.giotruc)}</div>`).join('');
+                noiDungNV = caTrongNgay.map(c => `<div style="padding: 3px 0; font-weight: 600; color: #0284c7;">${GiaoDien.locMaHtml(c.nhanvien || 'Chưa rõ')}</div>`).join('');
 
-                statusContent = dayShifts.map(s => {
-                    const statusText = AppData.getShiftStatus(s, now);
-                    const pillCls = statusText === 'Đã hoàn thành'
+                noiDungTrangThai = caTrongNgay.map(c => {
+                    const trangThai = DuLieuUngDung.layTrangThaiCaTruc(c, bayGio);
+                    const lopNhan = trangThai === 'Đã hoàn thành'
                         ? 'is-done'
-                        : (statusText === 'Đang trực' ? 'is-active' : 'is-upcoming');
-                    return `<div><span class="shift-status-pill ${pillCls}">${statusText}</span></div>`;
+                        : (trangThai === 'Đang trực' ? 'is-active' : 'is-upcoming');
+                    return `<div><span class="shift-status-pill ${lopNhan}">${trangThai}</span></div>`;
                 }).join('');
 
-                actionContent = dayShifts.map(s => {
-                    const statusText = AppData.getShiftStatus(s, now);
-                    if (isMyShift(s, profile) && statusText === 'Sắp tới') {
-                        return `<button type="button" class="btn-delete-shift" data-id="${AppUI.escapeHtml(s.id)}">Hủy</button>`;
+                noiDungHanhDong = caTrongNgay.map(c => {
+                    const trangThai = DuLieuUngDung.layTrangThaiCaTruc(c, bayGio);
+                    if (laCaCuaToi(c, hoSo) && trangThai === 'Sắp tới') {
+                        return `<button type="button" class="btn-delete-shift" data-id="${GiaoDien.locMaHtml(c.id)}">Hủy</button>`;
                     }
                     return '<div style="padding: 3px 0; color: var(--text-muted);">-</div>';
                 }).join('');
             }
 
             return `
-                <tr class="${isToday ? 'row-today' : ''}">
+                <tr class="${laHomNay ? 'row-today' : ''}">
                     <td style="font-weight: 600;">
-                        <div>${day}${isToday ? ' <span style="font-size:0.75rem;color:var(--primary);">(Hôm nay)</span>' : ''}</div>
-                        <div style="font-size: 0.78rem; font-weight: 400; color: var(--text-muted);">${dayDateLabel}</div>
+                        <div>${tenThu}${laHomNay ? ' <span style="font-size:0.75rem;color:var(--primary);">(Hôm nay)</span>' : ''}</div>
+                        <div style="font-size: 0.78rem; font-weight: 400; color: var(--text-muted);">${nhanNgay}</div>
                     </td>
-                    <td>${timeContent}</td>
-                    <td>${staffContent}</td>
-                    <td>${statusContent}</td>
-                    <td style="text-align: center;">${actionContent}</td>
+                    <td>${noiDungGio}</td>
+                    <td>${noiDungNV}</td>
+                    <td>${noiDungTrangThai}</td>
+                    <td style="text-align: center;">${noiDungHanhDong}</td>
                 </tr>
             `;
         }).join('');
 
-        timetableContainer.innerHTML = `
+        khungThoiKhoaBieu.innerHTML = `
             <table class="staff-data-table">
                 <thead>
                     <tr>
                         <th style="width: 20%;">Thứ</th>
-                        <th style="width: 35%;">Ca Trực (${AppUI.escapeHtml(weekLabel)})</th>
+                        <th style="width: 35%;">Ca Trực (${GiaoDien.locMaHtml(nhanTuan)})</th>
                         <th style="width: 15%;">Nhân viên</th>
                         <th style="width: 15%;">Trạng thái</th>
                         <th style="width: 15%; text-align: center;">Hành động</th>
                     </tr>
                 </thead>
-                <tbody>${rowsHtml}</tbody>
+                <tbody>${htmlCacDong}</tbody>
             </table>
         `;
     }
 
-    if (timetableContainer) {
-        timetableContainer.addEventListener('click', function(e) {
-            const btn = e.target.closest('.btn-delete-shift');
-            if (!btn) return;
-            const shiftId = btn.getAttribute('data-id');
-            const currentShifts = AppData.loadShifts();
-            const target = currentShifts.find(item => item.id === shiftId);
-            if (!target) return;
+    if (khungThoiKhoaBieu) {
+        khungThoiKhoaBieu.addEventListener('click', function(e) {
+            const nut = e.target.closest('.btn-delete-shift');
+            if (!nut) return;
+            const maCaId = nut.getAttribute('data-id');
+            const dsHienTai = DuLieuUngDung.taiCaTruc();
+            const mucTieu = dsHienTai.find(item => item.id === maCaId);
+            if (!mucTieu) return;
 
-            AppUI.confirm({
-                title: 'Xác nhận hủy ca trực',
-                message: `Bạn có chắc chắn muốn hủy ${target.time} vào ${target.day} (${AppData.formatDate(target.date)}) không?`,
-                danger: true,
-                confirmText: 'Hủy ca',
-                cancelText: 'Giữ lại',
-                onConfirm: function() {
-                    const latest = AppData.loadShifts();
-                    const idx = latest.findIndex(item => item.id === shiftId);
-                    if (idx === -1) return;
-                    latest.splice(idx, 1);
-                    if (!AppData.saveShifts(latest)) {
-                        AppUI.error({
-                            title: 'Lỗi lưu dữ liệu',
-                            message: 'Không thể cập nhật lịch trực.'
+            GiaoDien.xacNhan({
+                tieude: 'Xác nhận hủy ca trực',
+                noidung: `Bạn có chắc chắn muốn hủy ${mucTieu.giotruc} vào ${mucTieu.thu} (${DuLieuUngDung.dinhDangNgay(mucTieu.ngay)}) không?`,
+                loainutxacnhan: 'app-btn-danger',
+                nutxacnhan: 'Hủy ca',
+                nuthuy: 'Giữ lại',
+                khixacnhan: function() {
+                    const moiNhat = DuLieuUngDung.taiCaTruc();
+                    const viTri = moiNhat.findIndex(item => item.id === maCaId);
+                    if (viTri === -1) return;
+                    moiNhat.splice(viTri, 1);
+                    if (!DuLieuUngDung.luuCaTruc(moiNhat)) {
+                        GiaoDien.loi({
+                            tieude: 'Lỗi lưu dữ liệu',
+                            noidung: 'Không thể cập nhật lịch trực.'
                         });
                         return;
                     }
-                    renderTimetable();
-                    if (!shiftForm.classList.contains('hidden')) {
-                        renderShiftPicker();
+                    hienThiThoiKhoaBieu();
+                    if (!bieuMauCaTruc.classList.contains('hidden')) {
+                        hienThiBangChonCaTruc();
                     }
-                    AppUI.success({
-                        title: 'Đã hủy ca trực',
-                        message: 'Ca trực đã được xóa khỏi thời khóa biểu.',
-                        details: [
-                            ['Ngày trực', `${target.day}, ${AppData.formatDate(target.date)}`],
-                            ['Khung giờ', target.time]
+                    GiaoDien.thanhCong({
+                        tieude: 'Đã hủy ca trực',
+                        noidung: 'Ca trực đã được xóa khỏi thời khóa biểu.',
+                        chitiet: [
+                            ['Ngày trực', `${mucTieu.thu}, ${DuLieuUngDung.dinhDangNgay(mucTieu.ngay)}`],
+                            ['Khung giờ', mucTieu.giotruc]
                         ]
                     });
                 }
@@ -612,68 +600,68 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    function updateSelectedCountLabel() {
-        if (shiftSelectedCount) {
-            shiftSelectedCount.textContent = `Đã chọn: ${selectedSlots.size} ca`;
+    function capNhatSoCaDaChon() {
+        if (soCaDaChonEl) {
+            soCaDaChonEl.textContent = `Đã chọn: ${cacOCaDaChon.size} ca`;
         }
     }
 
     /* Bảng chọn đăng ký đa ca trực */
-    function renderShiftPicker() {
-        const shifts = AppData.loadShifts();
-        const profile = getStaffProfile();
-        const weekStartISO = filterWeek.value;
-        const weekMonday = AppData.parseISODate(weekStartISO);
-        const todayISO = AppData.toISODate(new Date());
-        const now = new Date();
+    function hienThiBangChonCaTruc() {
+        const dsCaTruc = DuLieuUngDung.taiCaTruc();
+        const hoSo = layHoSoNhanVien();
+        const ngayDauTuanISO = locTuan.value;
+        const ngayThuHai = DuLieuUngDung.phanTichNgayISO(ngayDauTuanISO);
+        const homNayISO = DuLieuUngDung.chuyenNgayISO(new Date());
+        const bayGio = new Date();
 
-        if (shiftFormWeekLabel) {
-            shiftFormWeekLabel.textContent = getSelectedWeekText();
+        if (nhanTuanBieuMauCa) {
+            nhanTuanBieuMauCa.textContent = layChuoiTuanDangChon();
         }
 
-        const weekDates = AppData.DAY_NAMES.map((dayName, offset) => {
-            const dObj = weekMonday ? AppData.addDays(weekMonday, offset) : null;
-            const dISO = dObj ? AppData.toISODate(dObj) : '';
-            const shortDate = dObj ? `${pad2(dObj.getDate())}/${pad2(dObj.getMonth() + 1)}` : '';
-            return { dayName, dateISO: dISO, shortDate };
+        const ngayTrongTuan = DuLieuUngDung.TEN_THU.map((tenThu, bu) => {
+            const ngayObj = ngayThuHai ? DuLieuUngDung.congNgay(ngayThuHai, bu) : null;
+            const ngayISO = ngayObj ? DuLieuUngDung.chuyenNgayISO(ngayObj) : '';
+            const ngayNgan = ngayObj ? `${buHaiSo(ngayObj.getDate())}/${buHaiSo(ngayObj.getMonth() + 1)}` : '';
+            return { tenThu, ngayISO, ngayNgan };
         });
 
-        const headColsHtml = weekDates.map(d => `
-            <th class="${d.dateISO === todayISO ? 'col-today' : ''}">
-                <div>${d.dayName}</div>
-                <div style="font-size: 0.78rem; font-weight: 400;">${d.shortDate}</div>
+        const htmlCotDau = ngayTrongTuan.map(d => `
+            <th class="${d.ngayISO === homNayISO ? 'col-today' : ''}">
+                <div>${d.tenThu}</div>
+                <div style="font-size: 0.78rem; font-weight: 400;">${d.ngayNgan}</div>
             </th>
         `).join('');
 
-        const bodyRowsHtml = AppData.SHIFT_TYPES.map(shiftType => {
-            const cellsHtml = weekDates.map(dayInfo => {
-                const slotKey = `${dayInfo.dateISO}|${shiftType.key}`;
-                const existing = shifts.find(s => s.date === dayInfo.dateISO && s.shiftKey === shiftType.key);
-                const started = AppData.isShiftStarted(dayInfo.dateISO, shiftType.key, now);
+        const htmlCacHang = DuLieuUngDung.LOAI_CA.map(loaiCa => {
+            const htmlCacO = ngayTrongTuan.map(ngayInfo => {
+                const khoaO = `${ngayInfo.ngayISO}|${loaiCa.ma}`;
+                const caDaCo = dsCaTruc.find(c => c.ngay === ngayInfo.ngayISO && c.maca === loaiCa.ma);
+                const daBatDau = DuLieuUngDung.caTrucDaBatDau(ngayInfo.ngayISO, loaiCa.ma, bayGio);
 
-                let cls = 'shift-slot ';
-                let label = '';
-                let disabledAttr = '';
+                let lop = 'shift-slot ';
+                let nhan = '';
+                let khoaNut = '';
 
-                if (existing) {
-                    cls += isMyShift(existing, profile) ? 'slot-mine' : 'slot-taken';
-                    label = isMyShift(existing, profile) ? 'Ca của bạn' : `Đã có: ${existing.staff || 'Nhân viên'}`;
-                    disabledAttr = 'disabled';
-                    selectedSlots.delete(slotKey);
-                } else if (started) {
-                    cls += 'slot-past';
-                    label = 'Đã qua';
-                    disabledAttr = 'disabled';
-                    selectedSlots.delete(slotKey);
+                if (caDaCo) {
+                    lop += laCaCuaToi(caDaCo, hoSo) ? 'slot-mine' : 'slot-taken';
+                    nhan = laCaCuaToi(caDaCo, hoSo) ? 'Ca của bạn' : `Đã có: ${caDaCo.nhanvien || 'Nhân viên'}`;
+                    khoaNut = 'disabled';
+                    cacOCaDaChon.delete(khoaO);
+                } else if (daBatDau) {
+                    lop += 'slot-past';
+                    nhan = 'Đã qua';
+                    khoaNut = 'disabled';
+                    cacOCaDaChon.delete(khoaO);
                 } else {
-                    const isSelected = selectedSlots.has(slotKey);
-                    cls += isSelected ? 'slot-selected' : 'slot-available';
-                    label = isSelected ? '✓ Đã chọn' : '+ Chọn';
+                    const dangChon = cacOCaDaChon.has(khoaO);
+                    lop += dangChon ? 'slot-selected' : 'slot-available';
+                    nhan = dangChon ? 'Đã chọn' : '+ Chọn';
                 }
 
                 return `
                     <td>
-                        <button type="button" class="${cls}" data-date="${AppUI.escapeHtml(dayInfo.dateISO)}" data-shift="${AppUI.escapeHtml(shiftType.key)}" ${disabledAttr}>${AppUI.escapeHtml(label)}</button>
+                        <button type="button" class="${lop}" data-date="${GiaoDien.locMaHtml(ngayInfo.ngayISO)}" data-shift="${GiaoDien.locMaHtml(loaiCa.ma)}" ${khoaNut}>${GiaoDien.locMaHtml(nhan)}</button>
                     </td>
                 `;
             }).join('');
@@ -681,821 +669,922 @@ document.addEventListener('DOMContentLoaded', function() {
             return `
                 <tr>
                     <td class="shift-picker-row-label">
-                        <div>${AppUI.escapeHtml(shiftType.label)}</div>
-                        <span class="shift-picker-row-time">${AppUI.escapeHtml(shiftType.start)} - ${AppUI.escapeHtml(shiftType.end)}</span>
+                        <div>${GiaoDien.locMaHtml(loaiCa.nhan)}</div>
+                        <span class="shift-picker-row-time">${GiaoDien.locMaHtml(loaiCa.batdau)} - ${GiaoDien.locMaHtml(loaiCa.ketthuc)}</span>
                     </td>
-                    ${cellsHtml}
+                    ${htmlCacO}
                 </tr>
             `;
         }).join('');
 
-        shiftPickerTable.innerHTML = `
+        bangChonCaTruc.innerHTML = `
             <thead>
                 <tr>
                     <th>Buổi / Thứ</th>
-                    ${headColsHtml}
+                    ${htmlCotDau}
                 </tr>
             </thead>
-            <tbody>${bodyRowsHtml}</tbody>
+            <tbody>${htmlCacHang}</tbody>
         `;
-        updateSelectedCountLabel();
+        capNhatSoCaDaChon();
     }
 
-    if (shiftPickerTable) {
-        shiftPickerTable.addEventListener('click', function(e) {
-            const btn = e.target.closest('.shift-slot');
-            if (!btn || btn.disabled) return;
-            const dateISO = btn.getAttribute('data-date') || '';
-            const shiftKey = btn.getAttribute('data-shift') || '';
-            if (!dateISO || !shiftKey) return;
+    if (bangChonCaTruc) {
+        bangChonCaTruc.addEventListener('click', function(e) {
+            const nut = e.target.closest('.shift-slot');
+            if (!nut || nut.disabled) return;
+            const ngayISO = nut.getAttribute('data-date') || '';
+            const maCa = nut.getAttribute('data-shift') || '';
+            if (!ngayISO || !maCa) return;
 
-            const slotKey = `${dateISO}|${shiftKey}`;
-            if (selectedSlots.has(slotKey)) {
-                selectedSlots.delete(slotKey);
-                btn.classList.remove('slot-selected');
-                btn.classList.add('slot-available');
-                btn.textContent = '+ Chọn';
+            const khoaO = `${ngayISO}|${maCa}`;
+            if (cacOCaDaChon.has(khoaO)) {
+                cacOCaDaChon.delete(khoaO);
+                nut.classList.remove('slot-selected');
+                nut.classList.add('slot-available');
+                nut.textContent = '+ Chọn';
             } else {
-                selectedSlots.set(slotKey, { dateISO: dateISO, shiftKey: shiftKey });
-                btn.classList.remove('slot-available');
-                btn.classList.add('slot-selected');
-                btn.textContent = '✓ Đã chọn';
+                cacOCaDaChon.set(khoaO, { ngayISO: ngayISO, maCa: maCa });
+                nut.classList.remove('slot-available');
+                nut.classList.add('slot-selected');
+                nut.textContent = 'Đã chọn';
             }
-            updateSelectedCountLabel();
+            capNhatSoCaDaChon();
         });
     }
 
-    populateYearFilter();
-    populateWeeksForYear(filterYear.value);
+    napBoLocNam();
+    napCacTuanTrongNam(locNam.value);
 
-    filterYear.addEventListener('change', function() {
-        populateWeeksForYear(filterYear.value);
+    locNam.addEventListener('change', function() {
+        napCacTuanTrongNam(locNam.value);
     });
 
-    filterWeek.addEventListener('change', function() {
-        selectedSlots.clear();
-        renderTimetable();
-        if (!shiftForm.classList.contains('hidden')) {
-            renderShiftPicker();
+    locTuan.addEventListener('change', function() {
+        cacOCaDaChon.clear();
+        hienThiThoiKhoaBieu();
+        if (!bieuMauCaTruc.classList.contains('hidden')) {
+            hienThiBangChonCaTruc();
         }
     });
 
-    btnPrevWeek.addEventListener('click', function() {
-        navigateWeekBy(-7);
+    nutTuanTruoc.addEventListener('click', function() {
+        chuyenTuanTheoSoNgay(-7);
     });
 
-    btnNextWeek.addEventListener('click', function() {
-        navigateWeekBy(7);
+    nutTuanSau.addEventListener('click', function() {
+        chuyenTuanTheoSoNgay(7);
     });
 
-    btnThisWeek.addEventListener('click', function() {
-        const thisMonday = AppData.getMonday(new Date());
-        const thisISO = AppData.toISODate(thisMonday);
-        const currentYear = new Date().getFullYear();
-        filterYear.value = String(currentYear);
-        populateWeeksForYear(currentYear, thisISO);
+    nutTuanNay.addEventListener('click', function() {
+        const thuHaiTuanNay = DuLieuUngDung.layThuHai(new Date());
+        const tuanNayISO = DuLieuUngDung.chuyenNgayISO(thuHaiTuanNay);
+        const namHienTai = new Date().getFullYear();
+        locNam.value = String(namHienTai);
+        napCacTuanTrongNam(namHienTai, tuanNayISO);
     });
 
-    btnAddShift.addEventListener('click', function() {
-        const profile = getStaffProfile();
-        if (!profile.name || !profile.name.trim()) {
-            AppUI.warning({
-                title: 'Chưa có thông tin nhân viên',
-                message: 'Vui lòng cập nhật họ tên trong mục Thông Tin Nhân Viên trước khi đăng ký ca trực.'
+    nutThemCa.addEventListener('click', function() {
+        const hoSo = layHoSoNhanVien();
+        if (!hoSo.hoten || !hoSo.hoten.trim()) {
+            GiaoDien.canhBao({
+                tieude: 'Chưa có thông tin nhân viên',
+                noidung: 'Vui lòng cập nhật họ tên trong mục Thông Tin Nhân Viên trước khi đăng ký ca trực.'
             });
             return;
         }
-        selectedSlots.clear();
-        shiftForm.classList.remove('hidden');
-        renderShiftPicker();
+        cacOCaDaChon.clear();
+        bieuMauCaTruc.classList.remove('hidden');
+        hienThiBangChonCaTruc();
     });
 
-    btnCancelShift.addEventListener('click', function() {
-        selectedSlots.clear();
-        shiftForm.classList.add('hidden');
+    nutHuyCa.addEventListener('click', function() {
+        cacOCaDaChon.clear();
+        bieuMauCaTruc.classList.add('hidden');
     });
 
-    btnClearShiftSelection.addEventListener('click', function() {
-        selectedSlots.clear();
-        renderShiftPicker();
+    nutBoChonCa.addEventListener('click', function() {
+        cacOCaDaChon.clear();
+        hienThiBangChonCaTruc();
     });
 
-    btnConfirmShifts.addEventListener('click', function() {
-        if (selectedSlots.size === 0) {
-            AppUI.warning({
-                title: 'Chưa chọn ca trực',
-                message: 'Vui lòng chọn ít nhất một ô ca trống trong bảng để đăng ký.'
+    nutXacNhanCa.addEventListener('click', function() {
+        if (cacOCaDaChon.size === 0) {
+            GiaoDien.canhBao({
+                tieude: 'Chưa chọn ca trực',
+                noidung: 'Vui lòng chọn ít nhất một ô ca trống trong bảng để đăng ký.'
             });
             return;
         }
 
-        const profile = getStaffProfile();
-        const staffName = (profile.name || '').trim() || currentUser.fullname || currentUser.email;
-        const staffPhone = (profile.phone || '').trim();
-        const shifts = AppData.loadShifts();
-        const now = new Date();
+        const hoSo = layHoSoNhanVien();
+        const tenNhanVien = (hoSo.hoten || '').trim() || nguoiDungHienTai.hoten || nguoiDungHienTai.email;
+        const sdtNhanVien = (hoSo.sodienthoai || '').trim();
+        const dsCaTruc = DuLieuUngDung.taiCaTruc();
+        const bayGio = new Date();
 
-        const addedRecords = [];
-        let skippedCount = 0;
+        const danhSachDaThem = [];
+        let soBiBoQua = 0;
 
-        const shiftOrder = { sang: 1, chieu: 2, toi: 3 };
-        const sortedSelections = Array.from(selectedSlots.values()).sort((a, b) => {
-            if (a.dateISO !== b.dateISO) return a.dateISO.localeCompare(b.dateISO);
-            return (shiftOrder[a.shiftKey] || 9) - (shiftOrder[b.shiftKey] || 9);
+        const thuTuCa = { sang: 1, chieu: 2, toi: 3 };
+        const luaChonSapXep = Array.from(cacOCaDaChon.values()).sort((a, b) => {
+            if (a.ngayISO !== b.ngayISO) return a.ngayISO.localeCompare(b.ngayISO);
+            return (thuTuCa[a.maCa] || 9) - (thuTuCa[b.maCa] || 9);
         });
 
-        sortedSelections.forEach(slot => {
-            const started = AppData.isShiftStarted(slot.dateISO, slot.shiftKey, now);
-            const conflict = shifts.some(s => s.date === slot.dateISO && s.shiftKey === slot.shiftKey);
-            if (started || conflict) {
-                skippedCount++;
+        luaChonSapXep.forEach(oCa => {
+            const daBatDau = DuLieuUngDung.caTrucDaBatDau(oCa.ngayISO, oCa.maCa, bayGio);
+            const biTrung = dsCaTruc.some(c => c.ngay === oCa.ngayISO && c.maca === oCa.maCa);
+            if (daBatDau || biTrung) {
+                soBiBoQua++;
                 return;
             }
-            const record = AppData.createShiftRecord(slot.dateISO, slot.shiftKey, staffName, staffPhone, currentUser.email);
-            if (record) {
-                shifts.push(record);
-                addedRecords.push(record);
+            const banGhi = DuLieuUngDung.taoBanGhiCaTruc(oCa.ngayISO, oCa.maCa, tenNhanVien, sdtNhanVien, nguoiDungHienTai.email);
+            if (banGhi) {
+                dsCaTruc.push(banGhi);
+                danhSachDaThem.push(banGhi);
             }
         });
 
-        if (addedRecords.length === 0) {
-            AppUI.error({
-                title: 'Không thể đăng ký ca trực',
-                message: 'Tất cả các ca đã chọn đều đã quá giờ hoặc vừa có nhân viên khác đăng ký.'
+        if (danhSachDaThem.length === 0) {
+            GiaoDien.loi({
+                tieude: 'Không thể đăng ký ca trực',
+                noidung: 'Tất cả các ca đã chọn đều đã quá giờ hoặc vừa có nhân viên khác đăng ký.'
             });
-            selectedSlots.clear();
-            renderTimetable();
-            renderShiftPicker();
+            cacOCaDaChon.clear();
+            hienThiThoiKhoaBieu();
+            hienThiBangChonCaTruc();
             return;
         }
 
-        if (!AppData.saveShifts(shifts)) {
-            AppUI.error({
-                title: 'Lỗi lưu dữ liệu',
-                message: 'Không thể lưu lịch trực vào trình duyệt.'
+        if (!DuLieuUngDung.luuCaTruc(dsCaTruc)) {
+            GiaoDien.loi({
+                tieude: 'Lỗi lưu dữ liệu',
+                noidung: 'Không thể lưu lịch trực vào cơ sở dữ liệu.'
             });
             return;
         }
 
-        const weekText = getSelectedWeekText();
-        selectedSlots.clear();
-        shiftForm.classList.add('hidden');
-        renderTimetable();
+        const chuoiTuan = layChuoiTuanDangChon();
+        cacOCaDaChon.clear();
+        bieuMauCaTruc.classList.add('hidden');
+        hienThiThoiKhoaBieu();
 
-        let successMsg = `Bạn đã đăng ký ${addedRecords.length} ca trong ${weekText}.`;
-        if (skippedCount > 0) {
-            successMsg += ` (${skippedCount} ca đã qua giờ hoặc bị trùng nên được bỏ qua.)`;
+        let loiNhanThanhCong = `Bạn đã đăng ký ${danhSachDaThem.length} ca trong ${chuoiTuan}.`;
+        if (soBiBoQua > 0) {
+            loiNhanThanhCong += ` (${soBiBoQua} ca đã qua giờ hoặc bị trùng nên được bỏ qua.)`;
         }
 
-        AppUI.success({
-            title: 'Đăng ký ca trực thành công!',
-            message: successMsg,
-            table: {
-                headers: ['Thứ', 'Ngày', 'Ca'],
-                rows: addedRecords.map(r => [r.day, AppData.formatDate(r.date), r.time])
+        GiaoDien.thanhCong({
+            tieude: 'Đăng ký ca trực thành công!',
+            noidung: loiNhanThanhCong,
+            bang: {
+                tieude: ['Thứ', 'Ngày', 'Ca'],
+                dong: danhSachDaThem.map(r => [r.thu, DuLieuUngDung.dinhDangNgay(r.ngay), r.giotruc])
             }
         });
     });
 
+    /* Quản lý khách hàng và đơn hàng */
+    const khungDanhSachKhach = document.getElementById('customer-list-container');
+    const khuKpiKhachNV = document.getElementById('staff-cust-kpis');
+    const cacTabKhachNV = document.getElementById('staff-cust-tabs');
+    const oTimKiemKhachNV = document.getElementById('staff-customer-search');
+    const boLocLoaiYeuCau = document.getElementById('staff-request-type-filter');
+    const boLocTrangThaiYeuCau = document.getElementById('staff-request-status-filter');
 
-    /* Quản lý khách hàng & đơn hàng */
-    const customerListContainer = document.getElementById('customer-list-container');
-    const staffCustKpis = document.getElementById('staff-cust-kpis');
-    const staffCustTabs = document.getElementById('staff-cust-tabs');
-    const staffCustomerSearch = document.getElementById('staff-customer-search');
-    const staffRequestTypeFilter = document.getElementById('staff-request-type-filter');
-    const staffRequestStatusFilter = document.getElementById('staff-request-status-filter');
+    let tabKhachDangChon = 'requests';
 
-    let activeStaffCustTab = 'requests';
-
-    function formatVnd(amount) {
-        return Number(amount || 0).toLocaleString('vi-VN') + 'đ';
+    function dinhDangVnd(soTien) {
+        return Number(soTien || 0).toLocaleString('vi-VN') + 'đ';
     }
 
-    function getRequestStatusFlags(item) {
-        const isRecalled = Boolean(item && (item.status === 'recalled' || item.recalledBy));
-        const isConfirmed = Boolean(item && !isRecalled && (item.status === 'confirmed' || item.confirmedBy));
-        return { isRecalled: isRecalled, isConfirmed: isConfirmed, isPending: !isRecalled && !isConfirmed };
+    function layCoTrangThaiYeuCau(muc) {
+        const daThuHoi = Boolean(muc && (muc.trangthai === 'dathuhoi' || muc.nguoithuhoi));
+        const daXacNhan = Boolean(muc && !daThuHoi && (muc.trangthai === 'daxacnhan' || muc.nguoixacnhan));
+        return { daThuHoi: daThuHoi, daXacNhan: daXacNhan, dangCho: !daThuHoi && !daXacNhan };
     }
 
-    function getRequestStore(kind) {
-        return kind === 'service'
-            ? { load: AppData.loadServiceBookings, save: AppData.saveServiceBookings }
-            : { load: AppData.loadProductOrders, save: AppData.saveProductOrders };
+    function layKhoDuLieuYeuCau(loai) {
+        return loai === 'dichvu'
+            ? { tai: DuLieuUngDung.taiDangKyDichVu, luu: DuLieuUngDung.luuDangKyDichVu }
+            : { tai: DuLieuUngDung.taiDonHang, luu: DuLieuUngDung.luuDonHang };
     }
 
-    function updateRequestRecord(kind, realIdx, buildPatchFn, saveErrMessage) {
-        const store = getRequestStore(kind);
-        const latest = store.load();
-        const target = latest[realIdx];
-        if (!target) return null;
-        const patch = buildPatchFn(target);
-        if (!patch) return { aborted: true };
-        latest[realIdx] = Object.assign({}, target, patch);
-        if (!store.save(latest)) {
-            AppUI.error({ title: 'Lỗi lưu dữ liệu', message: saveErrMessage });
+    function capNhatBanGhiYeuCau(loai, chiSoThuc, hamTaoBanVa, loiNhanLuuLoi) {
+        const kho = layKhoDuLieuYeuCau(loai);
+        const moiNhat = kho.tai();
+        const mucTieu = moiNhat[chiSoThuc];
+        if (!mucTieu) return null;
+        const banVa = hamTaoBanVa(mucTieu);
+        if (!banVa) return { dahuybo: true };
+        moiNhat[chiSoThuc] = Object.assign({}, mucTieu, banVa);
+        if (!kho.luu(moiNhat)) {
+            GiaoDien.loi({ tieude: 'Lỗi lưu dữ liệu', noidung: loiNhanLuuLoi });
             return null;
         }
-        return latest[realIdx];
+        return moiNhat[chiSoThuc];
     }
 
-    function getStaffConfirmerInfo() {
-        const profile = getStaffProfile();
+    function layThongTinNhanVienXacNhan() {
+        const hoSo = layHoSoNhanVien();
         return {
-            name: (profile.name || '').trim() || currentUser.fullname || currentUser.email || 'Nhân viên',
-            email: currentUser.email || '',
-            phone: (profile.phone || '').trim()
+            ten: (hoSo.hoten || '').trim() || nguoiDungHienTai.hoten || nguoiDungHienTai.email || 'Nhân viên',
+            email: nguoiDungHienTai.email || '',
+            sodienthoai: (hoSo.sodienthoai || '').trim()
         };
     }
 
-    function loadCustomerManagementSnapshot() {
-        const bookedServices = AppData.loadServiceBookings();
+    function taiBanTongHopKhachHang() {
+        const dsDangKyDV = DuLieuUngDung.taiDangKyDichVu();
+        const dsDonHang = DuLieuUngDung.taiDonHang();
+        const danhMucDV = DuLieuUngDung.taiDichVu();
+        const danhMucSP = DuLieuUngDung.taiSanPham();
+        const dsNguoiDung = DuLieuUngDung.taiNguoiDung();
 
-        const productOrders = AppData.loadProductOrders();
-        const servicesCatalog = AppData.loadServices();
-        const productsCatalog = AppData.loadProducts();
-        const users = AppData.loadUsers();
-
-        let legacyProfile = null;
+        let hoSoCu = null;
         try {
-            legacyProfile = JSON.parse(localStorage.getItem('khachHangProfile'));
-        } catch (err) {
-            legacyProfile = null;
+            hoSoCu = JSON.parse(localStorage.getItem(KHOA_HOSO_KHACHHANG));
+        } catch (loi) {
+            hoSoCu = null;
         }
 
-        const serviceById = new Map();
-        const serviceByName = new Map();
-        servicesCatalog.forEach(s => {
-            if (!s) return;
-            if (s.id) serviceById.set(s.id, s);
-            if (s.name) serviceByName.set(s.name.trim().toLowerCase(), s);
+        const dvTheoId = new Map();
+        const dvTheoTen = new Map();
+        danhMucDV.forEach(dv => {
+            if (!dv) return;
+            if (dv.id) dvTheoId.set(dv.id, dv);
+            if (dv.ten) dvTheoTen.set(dv.ten.trim().toLowerCase(), dv);
         });
 
-        const productById = new Map();
-        productsCatalog.forEach(p => {
-            if (p && p.id) productById.set(p.id, p);
+        const spTheoId = new Map();
+        danhMucSP.forEach(sp => {
+            if (sp && sp.id) spTheoId.set(sp.id, sp);
         });
 
-        const customersMap = new Map();
-        const ensureCustomerBucket = (key, seed) => {
-            if (!customersMap.has(key)) {
-                customersMap.set(key, {
-                    key: key,
-                    email: seed.email || '',
-                    name: seed.name || 'Khách hàng',
-                    phone: seed.phone || 'Chưa cập nhật',
-                    dob: seed.dob || 'Chưa cập nhật',
-                    address: seed.address || 'Chưa cập nhật',
-                    avatar: seed.avatar || '',
-                    services: [],
-                    orders: []
+        const layAnhSPAnToan = (sp) => {
+            const tho = (sp && (sp.hinhanh || sp.image)) || DuLieuUngDung.taoHinhMinhHoaSanPham(sp || {});
+            return typeof DuLieuUngDung.chuanHoaDuongDanAnh === 'function'
+                ? DuLieuUngDung.chuanHoaDuongDanAnh(tho)
+                : tho;
+        };
+
+        const layAnhDVAnToan = (dv) => {
+            const tho = (dv && (dv.hinhanh || dv.image)) || DuLieuUngDung.taoHinhMinhHoaDichVu(dv || {});
+            return typeof DuLieuUngDung.chuanHoaDuongDanAnh === 'function'
+                ? DuLieuUngDung.chuanHoaDuongDanAnh(tho)
+                : tho;
+        };
+
+        const banDoKhach = new Map();
+        const damBaoNhomKhach = (khoa, khoiTao) => {
+            if (!banDoKhach.has(khoa)) {
+                banDoKhach.set(khoa, {
+                    khoa: khoa,
+                    email: khoiTao.email || '',
+                    hoten: khoiTao.hoten || 'Khách hàng',
+                    sodienthoai: khoiTao.sodienthoai || 'Chưa cập nhật',
+                    ngaysinh: khoiTao.ngaysinh || 'Chưa cập nhật',
+                    diachi: khoiTao.diachi || 'Chưa cập nhật',
+                    anhdaidien: khoiTao.anhdaidien || '',
+                    dichvu: [],
+                    donhang: []
                 });
             }
-            return customersMap.get(key);
+            return banDoKhach.get(khoa);
         };
 
-        users.forEach(u => {
-            if (!u || u.role !== 'khachhang') return;
-            const key = (u.email || u.phone || u.fullname || '').trim().toLowerCase();
-            if (!key) return;
-            const matchesLegacy = legacyProfile && (!legacyProfile.email || legacyProfile.email.trim().toLowerCase() === key);
-            ensureCustomerBucket(key, {
-                email: u.email || '',
-                name: u.fullname || (matchesLegacy ? legacyProfile.fullname : '') || u.email,
-                phone: u.phone || (matchesLegacy ? legacyProfile.phone : '') || 'Chưa cập nhật',
-                dob: u.dob || (matchesLegacy ? legacyProfile.dob : '') || 'Chưa cập nhật',
-                address: u.address || (matchesLegacy ? legacyProfile.address : '') || 'Chưa cập nhật',
-                avatar: u.avatar || (matchesLegacy ? legacyProfile.avatar : '') || ''
+        dsNguoiDung.forEach(nd => {
+            if (!nd || nd.vaitro !== 'khachhang') return;
+            const khoa = (nd.email || nd.sodienthoai || nd.hoten || '').trim().toLowerCase();
+            if (!khoa) return;
+            const khopCu = hoSoCu && (!hoSoCu.email || hoSoCu.email.trim().toLowerCase() === khoa);
+            damBaoNhomKhach(khoa, {
+                email: nd.email || '',
+                hoten: nd.hoten || (khopCu ? hoSoCu.hoten : '') || nd.email,
+                sodienthoai: nd.sodienthoai || (khopCu ? hoSoCu.sodienthoai : '') || 'Chưa cập nhật',
+                ngaysinh: nd.ngaysinh || (khopCu ? hoSoCu.ngaysinh : '') || 'Chưa cập nhật',
+                diachi: nd.diachi || (khopCu ? hoSoCu.diachi : '') || 'Chưa cập nhật',
+                anhdaidien: nd.anhdaidien || (khopCu ? hoSoCu.anhdaidien : '') || ''
             });
         });
 
-        const requests = [];
+        const danhSachYeuCau = [];
 
-        bookedServices.forEach((bk, realIdx) => {
-            if (!bk) return;
-            const emailKey = (bk.customerEmail || '').trim().toLowerCase();
-            const bucketKey = emailKey || (bk.customerPhone ? `phone:${bk.customerPhone.trim()}` : '__legacy__');
-            const fallback = (bucketKey === '__legacy__' && legacyProfile) ? legacyProfile : {};
-            const bucket = ensureCustomerBucket(bucketKey, {
-                email: bk.customerEmail || fallback.email || '',
-                name: bk.customerName || fallback.fullname || bk.customerEmail || 'Khách hàng',
-                phone: bk.customerPhone || fallback.phone || 'Chưa cập nhật',
-                dob: fallback.dob || 'Chưa cập nhật',
-                address: fallback.address || 'Chưa cập nhật',
-                avatar: fallback.avatar || ''
+        dsDangKyDV.forEach((dk, chiSoThuc) => {
+            if (!dk) return;
+            const khoaEmail = (dk.emailkhachhang || '').trim().toLowerCase();
+            const khoaNhom = khoaEmail || (dk.sdtkhachhang ? `sdt:${dk.sdtkhachhang.trim()}` : '__cucbo__');
+            const duPhong = (khoaNhom === '__cucbo__' && hoSoCu) ? hoSoCu : {};
+            const nhom = damBaoNhomKhach(khoaNhom, {
+                email: dk.emailkhachhang || duPhong.email || '',
+                hoten: dk.tenkhachhang || duPhong.hoten || dk.emailkhachhang || 'Khách hàng',
+                sodienthoai: dk.sdtkhachhang || duPhong.sodienthoai || 'Chưa cập nhật',
+                ngaysinh: duPhong.ngaysinh || 'Chưa cập nhật',
+                diachi: duPhong.diachi || 'Chưa cập nhật',
+                anhdaidien: duPhong.anhdaidien || ''
             });
-            if (bucket.name === 'Khách hàng' && bk.customerName) bucket.name = bk.customerName;
-            if (bucket.phone === 'Chưa cập nhật' && bk.customerPhone) bucket.phone = bk.customerPhone;
-            bucket.services.push(Object.assign({}, bk, { _realIdx: realIdx }));
+            if (nhom.hoten === 'Khách hàng' && dk.tenkhachhang) nhom.hoten = dk.tenkhachhang;
+            if (nhom.sodienthoai === 'Chưa cập nhật' && dk.sdtkhachhang) nhom.sodienthoai = dk.sdtkhachhang;
+            nhom.dichvu.push(Object.assign({}, dk, { _chiSoThuc: chiSoThuc }));
 
-            const svcMeta = (bk.serviceId && serviceById.get(bk.serviceId)) ||
-                (bk.name && serviceByName.get(bk.name.trim().toLowerCase())) || {};
-            const flags = getRequestStatusFlags(bk);
-            const ts = bk.bookedAt ? Date.parse(bk.bookedAt) : 0;
+            const thongTinDV = (dk.madichvu && dvTheoId.get(dk.madichvu)) ||
+                (dk.ten && dvTheoTen.get(dk.ten.trim().toLowerCase())) || {};
+            const coTT = layCoTrangThaiYeuCau(dk);
+            const mocTG = dk.thoigiandat ? Date.parse(dk.thoigiandat) : 0;
 
-            requests.push({
-                kind: 'service',
-                realIdx: realIdx,
-                code: bk.id || `DV-${realIdx + 1}`,
-                title: bk.name || 'Dịch vụ chăm sóc',
-                subInfo: [svcMeta.category, svcMeta.target, svcMeta.location, svcMeta.duration].filter(Boolean).join(' · ') || 'Dịch vụ Mẹ & Bé',
-                price: Number(svcMeta.price || 0),
-                dateLabel: bk.bookedAt ? new Date(bk.bookedAt).toLocaleString('vi-VN') : (bk.date || '—'),
-                sortTs: isNaN(ts) ? 0 : ts,
-                customerName: bucket.name,
-                customerEmail: bucket.email,
-                customerPhone: bk.customerPhone || bucket.phone,
-                customerAddress: bucket.address,
-                customerAvatar: bucket.avatar,
-                isRecalled: flags.isRecalled,
-                isConfirmed: flags.isConfirmed,
-                confirmedBy: bk.confirmedBy || '',
-                confirmedAt: bk.confirmedAt || '',
-                recalledBy: bk.recalledBy || '',
-                recalledAt: bk.recalledAt || '',
-                recallMessage: bk.recallMessage || '',
-                raw: bk,
-                svcMeta: svcMeta
+            const lichHenDV = [dk.ngayhen, dk.khunggio].filter(Boolean).join(' · ');
+            const cacChipDV = [
+                lichHenDV ? `Lịch hẹn: ${lichHenDV}` : '',
+                thongTinDV.danhmuc,
+                thongTinDV.doituong,
+                thongTinDV.diadiem,
+                thongTinDV.thoiluong
+            ].filter(Boolean);
+
+            danhSachYeuCau.push({
+                loai: 'dichvu',
+                chiSoThuc: chiSoThuc,
+                ma: dk.id || `DV-${chiSoThuc + 1}`,
+                tieude: dk.ten || 'Dịch vụ chăm sóc',
+                thongtinphu: [thongTinDV.danhmuc, thongTinDV.doituong, thongTinDV.diadiem, thongTinDV.thoiluong].filter(Boolean).join(' · ') || 'Dịch vụ Mẹ & Bé',
+                cacChip: cacChipDV,
+                hinhanh: layAnhDVAnToan(thongTinDV),
+                gia: Number(dk.gia > 0 ? dk.gia : (thongTinDV.gia || 0)),
+                ngayhen: dk.ngayhen || '',
+                khunggio: dk.khunggio || '',
+                magiamgia: dk.magiamgia || '',
+                tiengiam: Number(dk.tiengiam || 0),
+                nhanngay: dk.thoigiandat ? new Date(dk.thoigiandat).toLocaleString('vi-VN') : (dk.ngay || '—'),
+                mocSapXep: isNaN(mocTG) ? 0 : mocTG,
+                tenkhachhang: dk.tenkhachhang || nhom.hoten,
+                emailkhachhang: nhom.email,
+                sdtkhachhang: dk.sdtkhachhang || nhom.sodienthoai,
+                diachikhachhang: dk.diachi || nhom.diachi,
+                anhkhachhang: nhom.anhdaidien,
+                daThuHoi: coTT.daThuHoi,
+                daXacNhan: coTT.daXacNhan,
+                nguoixacnhan: dk.nguoixacnhan || '',
+                thoigianxacnhan: dk.thoigianxacnhan || '',
+                nguoithuhoi: dk.nguoithuhoi || '',
+                thoigianthuhoi: dk.thoigianthuhoi || '',
+                loinhanthuhoi: dk.loinhanthuhoi || '',
+                trangthaithanhtoan: dk.trangthaithanhtoan || '',
+                hinhthucthanhtoan: dk.hinhthucthanhtoan || '',
+                thoigianthanhtoan: dk.thoigianthanhtoan || '',
+                dulieugoc: dk,
+                thongTinDV: thongTinDV
             });
         });
 
-        productOrders.forEach((ord, realIdx) => {
-            if (!ord) return;
-            const emailKey = (ord.customerEmail || '').trim().toLowerCase();
-            const bucketKey = emailKey || (ord.customerPhone ? `phone:${ord.customerPhone.trim()}` : '__legacy__');
-            const fallback = (bucketKey === '__legacy__' && legacyProfile) ? legacyProfile : {};
-            const bucket = ensureCustomerBucket(bucketKey, {
-                email: ord.customerEmail || fallback.email || '',
-                name: ord.customerName || fallback.fullname || ord.customerEmail || 'Khách hàng',
-                phone: ord.customerPhone || fallback.phone || 'Chưa cập nhật',
-                dob: fallback.dob || 'Chưa cập nhật',
-                address: ord.customerAddress || fallback.address || 'Chưa cập nhật',
-                avatar: fallback.avatar || ''
+        dsDonHang.forEach((dh, chiSoThuc) => {
+            if (!dh) return;
+            const khoaEmail = (dh.emailkhachhang || '').trim().toLowerCase();
+            const khoaNhom = khoaEmail || (dh.sdtkhachhang ? `sdt:${dh.sdtkhachhang.trim()}` : '__cucbo__');
+            const duPhong = (khoaNhom === '__cucbo__' && hoSoCu) ? hoSoCu : {};
+            const nhom = damBaoNhomKhach(khoaNhom, {
+                email: dh.emailkhachhang || duPhong.email || '',
+                hoten: dh.tenkhachhang || duPhong.hoten || dh.emailkhachhang || 'Khách hàng',
+                sodienthoai: dh.sdtkhachhang || duPhong.sodienthoai || 'Chưa cập nhật',
+                ngaysinh: duPhong.ngaysinh || 'Chưa cập nhật',
+                diachi: dh.diachigiao || duPhong.diachi || 'Chưa cập nhật',
+                anhdaidien: duPhong.anhdaidien || ''
             });
-            if (bucket.address === 'Chưa cập nhật' && ord.customerAddress) bucket.address = ord.customerAddress;
-            if (bucket.phone === 'Chưa cập nhật' && ord.customerPhone) bucket.phone = ord.customerPhone;
-            bucket.orders.push(Object.assign({}, ord, { _realIdx: realIdx }));
+            if (nhom.diachi === 'Chưa cập nhật' && dh.diachigiao) nhom.diachi = dh.diachigiao;
+            if (nhom.sodienthoai === 'Chưa cập nhật' && dh.sdtkhachhang) nhom.sodienthoai = dh.sdtkhachhang;
+            nhom.donhang.push(Object.assign({}, dh, { _chiSoThuc: chiSoThuc }));
 
-            const items = Array.isArray(ord.items) ? ord.items.map(it => {
-                const matchedProd = it.id ? productById.get(it.id) : null;
-                return Object.assign({}, it, {
-                    code: AppData.formatProductCode(it.code || (matchedProd && matchedProd.code) || it.id || '')
+            const dsSP = Array.isArray(dh.danhsachsanpham) ? dh.danhsachsanpham.map(sp => {
+                const spKhop = sp.id ? spTheoId.get(sp.id) : null;
+                return Object.assign({}, sp, {
+                    ma: DuLieuUngDung.dinhDangMaSanPham(sp.ma || (spKhop && spKhop.ma) || sp.id || ''),
+                    hinhanh: layAnhSPAnToan(spKhop || sp)
                 });
             }) : [];
-            const totalQty = items.reduce((s, it) => s + (Number(it.qty) || 1), 0);
-            const flags = getRequestStatusFlags(ord);
-            const ts = ord.orderedAt ? Date.parse(ord.orderedAt) : 0;
+            const tongSoLuong = dsSP.reduce((tong, sp) => tong + (Number(sp.soluong) || 1), 0);
+            const coTT = layCoTrangThaiYeuCau(dh);
+            const mocTG = dh.thoigiandat ? Date.parse(dh.thoigiandat) : 0;
 
-            requests.push({
-                kind: 'order',
-                realIdx: realIdx,
-                code: ord.code || `DH-${realIdx + 1}`,
-                title: `Đơn hàng ${ord.code || ''} (${totalQty} sản phẩm)`,
-                items: items,
-                price: Number(ord.totalAmount || 0),
-                dateLabel: ord.orderedAt ? new Date(ord.orderedAt).toLocaleString('vi-VN') : (ord.date || '—'),
-                sortTs: isNaN(ts) ? 0 : ts,
-                customerName: ord.customerName || bucket.name,
-                customerEmail: ord.customerEmail || bucket.email,
-                customerPhone: ord.customerPhone || bucket.phone,
-                customerAddress: ord.customerAddress || bucket.address,
-                customerAvatar: bucket.avatar,
-                isRecalled: flags.isRecalled,
-                isConfirmed: flags.isConfirmed,
-                confirmedBy: ord.confirmedBy || '',
-                confirmedAt: ord.confirmedAt || '',
-                recalledBy: ord.recalledBy || '',
-                recalledAt: ord.recalledAt || '',
-                recallMessage: ord.recallMessage || '',
-                raw: ord
+            danhSachYeuCau.push({
+                loai: 'donhang',
+                chiSoThuc: chiSoThuc,
+                ma: dh.madon || `DH-${chiSoThuc + 1}`,
+                tieude: `Đơn hàng ${dh.madon || ''} (${tongSoLuong} sản phẩm)`,
+                danhsachsanpham: dsSP,
+                gia: Number(dh.tongtien || 0),
+                nhanngay: dh.thoigiandat ? new Date(dh.thoigiandat).toLocaleString('vi-VN') : (dh.ngay || '—'),
+                mocSapXep: isNaN(mocTG) ? 0 : mocTG,
+                tenkhachhang: dh.tenkhachhang || nhom.hoten,
+                emailkhachhang: dh.emailkhachhang || nhom.email,
+                sdtkhachhang: dh.sdtkhachhang || nhom.sodienthoai,
+                diachikhachhang: dh.diachigiao || nhom.diachi,
+                anhkhachhang: nhom.anhdaidien,
+                daThuHoi: coTT.daThuHoi,
+                daXacNhan: coTT.daXacNhan,
+                nguoixacnhan: dh.nguoixacnhan || '',
+                thoigianxacnhan: dh.thoigianxacnhan || '',
+                nguoithuhoi: dh.nguoithuhoi || '',
+                thoigianthuhoi: dh.thoigianthuhoi || '',
+                loinhanthuhoi: dh.loinhanthuhoi || '',
+                trangthaithanhtoan: dh.trangthaithanhtoan || '',
+                hinhthucthanhtoan: dh.hinhthucthanhtoan || '',
+                thoigianthanhtoan: dh.thoigianthanhtoan || '',
+                magiamgia: dh.magiamgia || '',
+                tiengiam: Number(dh.tiengiam || 0),
+                dulieugoc: dh
             });
         });
 
-        if (customersMap.size === 0 && legacyProfile && (legacyProfile.fullname || legacyProfile.phone || legacyProfile.address)) {
-            ensureCustomerBucket('__legacy__', {
-                email: legacyProfile.email || '',
-                name: legacyProfile.fullname || 'Khách hàng',
-                phone: legacyProfile.phone || 'Chưa cập nhật',
-                dob: legacyProfile.dob || 'Chưa cập nhật',
-                address: legacyProfile.address || 'Chưa cập nhật',
-                avatar: legacyProfile.avatar || ''
+        if (banDoKhach.size === 0 && hoSoCu && (hoSoCu.hoten || hoSoCu.sodienthoai || hoSoCu.diachi)) {
+            damBaoNhomKhach('__cucbo__', {
+                email: hoSoCu.email || '',
+                hoten: hoSoCu.hoten || 'Khách hàng',
+                sodienthoai: hoSoCu.sodienthoai || 'Chưa cập nhật',
+                ngaysinh: hoSoCu.ngaysinh || 'Chưa cập nhật',
+                diachi: hoSoCu.diachi || 'Chưa cập nhật',
+                anhdaidien: hoSoCu.anhdaidien || ''
             });
         }
 
-        const statusRank = r => (r.isRecalled ? 2 : (r.isConfirmed ? 1 : 0));
-        requests.sort((a, b) => {
-            const ra = statusRank(a);
-            const rb = statusRank(b);
-            if (ra !== rb) return ra - rb;
-            return b.sortTs - a.sortTs;
+        const hangTrangThai = y => (y.daThuHoi ? 2 : (y.daXacNhan ? 1 : 0));
+        danhSachYeuCau.sort((a, b) => {
+            const ha = hangTrangThai(a);
+            const hb = hangTrangThai(b);
+            if (ha !== hb) return ha - hb;
+            return b.mocSapXep - a.mocSapXep;
         });
 
-        const countPending = list => list.filter(x => getRequestStatusFlags(x).isPending).length;
-        const customers = Array.from(customersMap.values()).sort((a, b) => {
-            const aPending = countPending(a.services) + countPending(a.orders);
-            const bPending = countPending(b.services) + countPending(b.orders);
-            if (bPending !== aPending) return bPending - aPending;
-            return (b.services.length + b.orders.length) - (a.services.length + a.orders.length);
+        const demCho = ds => ds.filter(x => layCoTrangThaiYeuCau(x).dangCho).length;
+        const danhSachKhach = Array.from(banDoKhach.values()).sort((a, b) => {
+            const choA = demCho(a.dichvu) + demCho(a.donhang);
+            const choB = demCho(b.dichvu) + demCho(b.donhang);
+            if (choB !== choA) return choB - choA;
+            return (b.dichvu.length + b.donhang.length) - (a.dichvu.length + a.donhang.length);
         });
 
-        return { requests: requests, customers: customers };
+        return { danhsachyeucau: danhSachYeuCau, danhsachkhach: danhSachKhach };
     }
 
-    function confirmCustomerRequest(kind, realIdx) {
-        const isService = kind === 'service';
-        const store = getRequestStore(kind);
-        const list = store.load();
-        const item = list[realIdx];
-        if (!item) return;
+    function xacNhanYeuCauKhach(loai, chiSoThuc) {
+        const laDichVu = loai === 'dichvu';
+        const kho = layKhoDuLieuYeuCau(loai);
+        const danhSach = kho.tai();
+        const muc = danhSach[chiSoThuc];
+        if (!muc) return;
 
-        if (getRequestStatusFlags(item).isConfirmed) {
-            renderCustomerList();
-            AppUI.warning({
-                title: isService ? 'Dịch vụ đã được xác nhận' : 'Đơn hàng đã được xác nhận',
-                message: `${isService ? 'Dịch vụ' : 'Đơn hàng'} này đã được "${item.confirmedBy || 'Nhân viên'}" xác nhận trước đó.`
+        if (layCoTrangThaiYeuCau(muc).daXacNhan) {
+            hienThiDanhSachKhach();
+            GiaoDien.canhBao({
+                tieude: laDichVu ? 'Dịch vụ đã được xác nhận' : 'Đơn hàng đã được xác nhận',
+                noidung: `${laDichVu ? 'Dịch vụ' : 'Đơn hàng'} này đã được "${muc.nguoixacnhan || 'Nhân viên'}" xác nhận trước đó.`
             });
             return;
         }
 
-        const staffInfo = getStaffConfirmerInfo();
-        const nowIso = new Date().toISOString();
-        const titleLabel = isService
-            ? `dịch vụ "${item.name || 'Dịch vụ'}"`
-            : `đơn hàng ${item.code || ''} (${formatVnd(item.totalAmount)})`;
+        const thongTinNV = layThongTinNhanVienXacNhan();
+        const thoiDiemISO = new Date().toISOString();
+        const nhanTieuDe = laDichVu
+            ? `dịch vụ "${muc.ten || 'Dịch vụ'}"`
+            : `đơn hàng ${muc.madon || ''} (${dinhDangVnd(muc.tongtien)})`;
 
-        AppUI.confirm({
-            title: isService ? 'Xác nhận đăng ký dịch vụ' : `Xác nhận đơn hàng ${item.code || ''}`,
-            message: `Xác nhận ${isService ? 'tiếp nhận ' : ''}${titleLabel} của khách hàng "${item.customerName || item.customerEmail || 'Khách hàng'}"? Sau khi xác nhận, khách hàng sẽ thấy tên bạn và không thể tự hủy.`,
-            confirmText: isService ? 'Xác nhận ngay' : 'Xác nhận đơn hàng',
-            cancelText: 'Hủy',
-            onConfirm: function() {
-                const updated = updateRequestRecord(kind, realIdx, function(target) {
-                    if (getRequestStatusFlags(target).isConfirmed) return null;
+        GiaoDien.xacNhan({
+            tieude: laDichVu ? 'Xác nhận đăng ký dịch vụ' : `Xác nhận đơn hàng ${muc.madon || ''}`,
+            noidung: `Xác nhận ${laDichVu ? 'tiếp nhận ' : ''}${nhanTieuDe} của khách hàng "${muc.tenkhachhang || muc.emailkhachhang || 'Khách hàng'}"? Sau khi xác nhận, khách hàng sẽ thấy tên bạn và không thể tự hủy.`,
+            nutxacnhan: laDichVu ? 'Xác nhận ngay' : 'Xác nhận đơn hàng',
+            nuthuy: 'Hủy',
+            khixacnhan: function() {
+                const daCapNhat = capNhatBanGhiYeuCau(loai, chiSoThuc, function(mucTieu) {
+                    if (layCoTrangThaiYeuCau(mucTieu).daXacNhan) return null;
                     return {
-                        status: 'confirmed',
-                        confirmedBy: staffInfo.name,
-                        confirmedByEmail: staffInfo.email,
-                        confirmedByPhone: staffInfo.phone,
-                        confirmedAt: nowIso
+                        trangthai: 'daxacnhan',
+                        nguoixacnhan: thongTinNV.ten,
+                        emailxacnhan: thongTinNV.email,
+                        sdtxacnhan: thongTinNV.sodienthoai,
+                        thoigianxacnhan: thoiDiemISO
                     };
                 }, 'Không thể cập nhật trạng thái vào cơ sở dữ liệu.');
 
-                renderCustomerList();
-                if (!updated || updated.aborted) return;
+                hienThiDanhSachKhach();
+                if (!daCapNhat || daCapNhat.dahuybo) return;
 
-                AppUI.success({
-                    title: isService ? 'Đã xác nhận dịch vụ!' : 'Đã xác nhận đơn hàng!',
-                    message: 'Trạng thái đã xác nhận và tên nhân viên xử lý đã đồng bộ sang trang Khách Hàng.',
-                    details: isService
+                GiaoDien.thanhCong({
+                    tieude: laDichVu ? 'Đã xác nhận dịch vụ!' : 'Đã xác nhận đơn hàng!',
+                    noidung: 'Trạng thái đã xác nhận và tên nhân viên xử lý đã đồng bộ sang trang Khách Hàng.',
+                    chitiet: laDichVu
                         ? [
-                            ['Dịch vụ', updated.name || 'Dịch vụ'],
-                            ['Khách hàng', updated.customerName || updated.customerEmail || 'Chưa cập nhật'],
-                            ['Nhân viên xác nhận', staffInfo.name],
-                            ['Thời gian xác nhận', new Date(nowIso).toLocaleString('vi-VN')]
+                            ['Dịch vụ', daCapNhat.ten || 'Dịch vụ'],
+                            ['Khách hàng', daCapNhat.tenkhachhang || daCapNhat.emailkhachhang || 'Chưa cập nhật'],
+                            ['Nhân viên xác nhận', thongTinNV.ten],
+                            ['Thời gian xác nhận', new Date(thoiDiemISO).toLocaleString('vi-VN')]
                         ]
                         : [
-                            ['Mã đơn hàng', updated.code || '—'],
-                            ['Khách hàng', `${updated.customerName || 'Khách hàng'} (${updated.customerPhone || 'Chưa có SĐT'})`],
-                            ['Tổng thanh toán', formatVnd(updated.totalAmount)],
-                            ['Nhân viên xác nhận', staffInfo.name],
-                            ['Thời gian xác nhận', new Date(nowIso).toLocaleString('vi-VN')]
+                            ['Mã đơn hàng', daCapNhat.madon || '—'],
+                            ['Khách hàng', `${daCapNhat.tenkhachhang || 'Khách hàng'} (${daCapNhat.sdtkhachhang || 'Chưa có SĐT'})`],
+                            ['Tổng thanh toán', dinhDangVnd(daCapNhat.tongtien)],
+                            ['Nhân viên xác nhận', thongTinNV.ten],
+                            ['Thời gian xác nhận', new Date(thoiDiemISO).toLocaleString('vi-VN')]
                         ]
                 });
             }
         });
     }
 
-    function openRecallModal(req) {
-        const modal = document.getElementById('recall-modal');
-        const titleEl = document.getElementById('recall-modal-title');
-        const summaryEl = document.getElementById('recall-modal-summary');
-        const msgInput = document.getElementById('recall-message-input');
-        if (!modal || !req) return;
+    function moHopThoaiThuHoi(yeuCau) {
+        const hopThuHoi = document.getElementById('recall-modal');
+        const tieuDeEl = document.getElementById('recall-modal-title');
+        const tomTatEl = document.getElementById('recall-modal-summary');
+        const oLoiNhan = document.getElementById('recall-message-input');
+        if (!hopThuHoi || !yeuCau) return;
 
-        document.getElementById('recall-kind').value = req.kind;
-        document.getElementById('recall-real-index').value = String(req.realIdx);
-        if (titleEl) {
-            titleEl.textContent = req.kind === 'service' ? 'Thu Hồi Dịch Vụ Đã Xác Nhận' : 'Thu Hồi Đơn Hàng Đã Xác Nhận';
+        document.getElementById('recall-kind').value = yeuCau.loai;
+        document.getElementById('recall-real-index').value = String(yeuCau.chiSoThuc);
+        if (tieuDeEl) {
+            tieuDeEl.textContent = yeuCau.loai === 'dichvu' ? 'Thu Hồi Dịch Vụ Đã Xác Nhận' : 'Thu Hồi Đơn Hàng Đã Xác Nhận';
         }
-        if (summaryEl) {
-            summaryEl.innerHTML = `
-                <div><strong>${req.kind === 'service' ? 'Dịch vụ' : 'Đơn hàng'}:</strong> ${AppUI.escapeHtml(req.title)} (${AppUI.escapeHtml(req.code)})</div>
-                <div><strong>Khách hàng:</strong> ${AppUI.escapeHtml(req.customerName)} · <strong>SĐT:</strong> ${AppUI.escapeHtml(req.customerPhone)}</div>
-                ${req.confirmedBy ? `<div><strong>Đã xác nhận trước đó bởi:</strong> ${AppUI.escapeHtml(req.confirmedBy)}</div>` : ''}
+        if (tomTatEl) {
+            tomTatEl.innerHTML = `
+                <div><strong>${yeuCau.loai === 'dichvu' ? 'Dịch vụ' : 'Đơn hàng'}:</strong> ${GiaoDien.locMaHtml(yeuCau.tieude)} (${GiaoDien.locMaHtml(yeuCau.ma)})</div>
+                <div><strong>Khách hàng:</strong> ${GiaoDien.locMaHtml(yeuCau.tenkhachhang)} · <strong>SĐT:</strong> ${GiaoDien.locMaHtml(yeuCau.sdtkhachhang)}</div>
+                ${yeuCau.nguoixacnhan ? `<div><strong>Đã xác nhận trước đó bởi:</strong> ${GiaoDien.locMaHtml(yeuCau.nguoixacnhan)}</div>` : ''}
             `;
         }
-        if (msgInput) msgInput.value = '';
-        modal.classList.remove('hidden');
-        if (msgInput) msgInput.focus();
+        if (oLoiNhan) oLoiNhan.value = '';
+        hopThuHoi.classList.remove('hidden');
+        if (oLoiNhan) oLoiNhan.focus();
     }
 
-    function openRequestDetail(req) {
-        if (!req) return;
-        const confirmedTime = req.confirmedAt ? new Date(req.confirmedAt).toLocaleString('vi-VN') : '';
-        const recalledTime = req.recalledAt ? new Date(req.recalledAt).toLocaleString('vi-VN') : '';
-        const statusText = req.isRecalled
-            ? `Đã thu hồi bởi ${req.recalledBy}`
-            : (req.isConfirmed ? `Đã xác nhận bởi ${req.confirmedBy}` : 'Chờ nhân viên xác nhận');
+    function moChiTietYeuCau(yeuCau) {
+        if (!yeuCau) return;
+        const thoiGianXacNhan = yeuCau.thoigianxacnhan ? new Date(yeuCau.thoigianxacnhan).toLocaleString('vi-VN') : '';
+        const thoiGianThuHoi = yeuCau.thoigianthuhoi ? new Date(yeuCau.thoigianthuhoi).toLocaleString('vi-VN') : '';
+        const chuTrangThai = yeuCau.daThuHoi
+            ? `Đã thu hồi bởi ${yeuCau.nguoithuhoi}`
+            : (yeuCau.daXacNhan ? `Đã xác nhận bởi ${yeuCau.nguoixacnhan}` : 'Chờ nhân viên xác nhận');
 
-        if (req.kind === 'service') {
-            const benefits = Array.isArray(req.svcMeta && req.svcMeta.benefits) ? req.svcMeta.benefits : [];
-            const details = [
-                ['Mã đăng ký', req.code],
-                ['Trạng thái', statusText],
-                ['Thời gian đặt', req.dateLabel],
-                ['Giá gói', req.price > 0 ? formatVnd(req.price) : 'Liên hệ tư vấn'],
-                ['SĐT khách hàng', req.customerPhone],
-                ['Tài khoản', req.customerEmail || 'Hồ sơ cục bộ'],
-                ['Địa chỉ', req.customerAddress]
+        if (yeuCau.loai === 'dichvu') {
+            const quyenLoi = Array.isArray(yeuCau.thongTinDV && yeuCau.thongTinDV.quyenloi) ? yeuCau.thongTinDV.quyenloi : [];
+            const moTaThanhToan = yeuCau.daXacNhan
+                ? (yeuCau.trangthaithanhtoan === 'dathanhtoan'
+                    ? `Đã thanh toán (${yeuCau.hinhthucthanhtoan || 'Hoàn tất'}${yeuCau.thoigianthanhtoan ? ` · ${new Date(yeuCau.thoigianthanhtoan).toLocaleString('vi-VN')}` : ''})`
+                    : 'Chờ khách hàng thanh toán')
+                : 'Mở sau khi nhân viên xác nhận';
+            const lichHenStr = [yeuCau.ngayhen, yeuCau.khunggio].filter(Boolean).join(' · ');
+            const chiTiet = [
+                ['Mã đăng ký', yeuCau.ma],
+                ['Trạng thái', chuTrangThai],
+                ['Thanh toán', moTaThanhToan],
+                ['Thời gian đặt', yeuCau.nhanngay],
+                ['Giá gói', yeuCau.gia > 0 ? dinhDangVnd(yeuCau.gia) : 'Liên hệ tư vấn'],
+                ['SĐT khách hàng', yeuCau.sdtkhachhang],
+                ['Tài khoản', yeuCau.emailkhachhang || 'Hồ sơ cục bộ'],
+                ['Địa chỉ', yeuCau.diachikhachhang]
             ];
-            if (req.isConfirmed && confirmedTime) {
-                details.splice(2, 0, ['Thời gian xác nhận', confirmedTime]);
+            if (lichHenStr) chiTiet.splice(4, 0, ['Lịch hẹn dự kiến', lichHenStr]);
+            if (yeuCau.magiamgia && yeuCau.tiengiam > 0) {
+                chiTiet.splice(chiTiet.length - 3, 0, ['Mã ưu đãi', `${yeuCau.magiamgia} (-${dinhDangVnd(yeuCau.tiengiam)})`]);
             }
-            if (req.isRecalled) {
-                details.splice(2, 0, ['Lời nhắn thu hồi', req.recallMessage || 'Không có lời nhắn']);
-                if (recalledTime) details.splice(2, 0, ['Thời gian thu hồi', recalledTime]);
+            if (yeuCau.daXacNhan && thoiGianXacNhan) {
+                chiTiet.splice(2, 0, ['Thời gian xác nhận', thoiGianXacNhan]);
             }
-            AppUI.profile({
-                avatar: req.customerAvatar,
-                name: `${req.title} — ${req.customerName}`,
-                subtitle: req.subInfo,
-                details: details,
-                sections: [
+            if (yeuCau.daThuHoi) {
+                chiTiet.splice(2, 0, ['Lời nhắn thu hồi', yeuCau.loinhanthuhoi || 'Không có lời nhắn']);
+                if (thoiGianThuHoi) chiTiet.splice(2, 0, ['Thời gian thu hồi', thoiGianThuHoi]);
+            }
+            GiaoDien.hoSo({
+                anhdaidien: yeuCau.anhkhachhang,
+                hoten: `${yeuCau.tieude} — ${yeuCau.tenkhachhang}`,
+                phude: yeuCau.thongtinphu,
+                chitiet: chiTiet,
+                cacphan: [
                     {
-                        heading: `Quyền lợi gói dịch vụ (${benefits.length})`,
-                        table: benefits.length > 0 ? {
-                            headers: ['STT', 'Nội dung quyền lợi'],
-                            rows: benefits.map((b, i) => [String(i + 1), b])
+                        tieude: `Quyền lợi gói dịch vụ (${quyenLoi.length})`,
+                        bang: quyenLoi.length > 0 ? {
+                            tieude: ['STT', 'Nội dung quyền lợi'],
+                            dong: quyenLoi.map((ql, i) => [String(i + 1), ql])
                         } : null,
-                        emptyText: 'Không có ghi chú quyền lợi bổ sung.'
+                        trong: 'Không có ghi chú quyền lợi bổ sung.'
                     }
                 ]
             });
             return;
         }
 
-        const details = [
-            ['Mã đơn hàng', req.code],
-            ['Trạng thái', statusText],
-            ['Thời gian đặt', req.dateLabel],
-            ['Khách hàng', `${req.customerName} (${req.customerPhone})`],
-            ['Địa chỉ giao hàng', req.customerAddress],
-            ['Tổng thanh toán', formatVnd(req.price)]
+        const moTaTTDon = yeuCau.daXacNhan
+            ? (yeuCau.trangthaithanhtoan === 'dathanhtoan'
+                ? `Đã thanh toán (${yeuCau.hinhthucthanhtoan || 'Hoàn tất'}${yeuCau.thoigianthanhtoan ? ` · ${new Date(yeuCau.thoigianthanhtoan).toLocaleString('vi-VN')}` : ''})`
+                : 'Chờ khách hàng thanh toán')
+            : 'Mở sau khi nhân viên xác nhận';
+        const chiTiet = [
+            ['Mã đơn hàng', yeuCau.ma],
+            ['Trạng thái', chuTrangThai],
+            ['Thanh toán', moTaTTDon],
+            ['Thời gian đặt', yeuCau.nhanngay],
+            ['Khách hàng', `${yeuCau.tenkhachhang} (${yeuCau.sdtkhachhang})`],
+            ['Địa chỉ giao hàng', yeuCau.diachikhachhang],
+            ['Tổng thanh toán', dinhDangVnd(yeuCau.gia)]
         ];
-        if (req.isConfirmed && confirmedTime) {
-            details.splice(2, 0, ['Thời gian xác nhận', confirmedTime]);
+        if (yeuCau.magiamgia && yeuCau.tiengiam > 0) {
+            chiTiet.splice(chiTiet.length - 1, 0, ['Mã ưu đãi', `${yeuCau.magiamgia} (-${dinhDangVnd(yeuCau.tiengiam)})`]);
         }
-        if (req.isRecalled) {
-            details.splice(2, 0, ['Lời nhắn thu hồi', req.recallMessage || 'Không có lời nhắn']);
-            if (recalledTime) details.splice(2, 0, ['Thời gian thu hồi', recalledTime]);
+        if (yeuCau.daXacNhan && thoiGianXacNhan) {
+            chiTiet.splice(2, 0, ['Thời gian xác nhận', thoiGianXacNhan]);
+        }
+        if (yeuCau.daThuHoi) {
+            chiTiet.splice(2, 0, ['Lời nhắn thu hồi', yeuCau.loinhanthuhoi || 'Không có lời nhắn']);
+            if (thoiGianThuHoi) chiTiet.splice(2, 0, ['Thời gian thu hồi', thoiGianThuHoi]);
         }
 
-        AppUI.success({
-            title: `Chi tiết đơn hàng ${req.code}`,
-            message: 'Chi tiết đầy đủ sản phẩm và thông tin giao hàng của khách:',
-            details: details,
-            table: {
-                headers: ['Mã SP', 'Sản phẩm', 'Đơn giá', 'SL', 'Thành tiền'],
-                rows: (req.items || []).map(it => [
-                    it.code || '—',
-                    it.name || '',
-                    formatVnd(it.price),
-                    String(it.qty || 1),
-                    formatVnd((it.price || 0) * (it.qty || 1))
+        GiaoDien.thanhCong({
+            tieude: `Chi tiết đơn hàng ${yeuCau.ma}`,
+            noidung: 'Chi tiết đầy đủ sản phẩm và thông tin giao hàng của khách:',
+            chitiet: chiTiet,
+            bang: {
+                tieude: ['Mã SP', 'Sản phẩm', 'Đơn giá', 'SL', 'Thành tiền'],
+                dong: (yeuCau.danhsachsanpham || []).map(sp => [
+                    sp.ma || '—',
+                    sp.ten || '',
+                    dinhDangVnd(sp.gia),
+                    String(sp.soluong || 1),
+                    dinhDangVnd((sp.gia || 0) * (sp.soluong || 1))
                 ])
             }
         });
     }
 
-    function openCustomerDetail(cust) {
-        if (!cust) return;
-        const orderTotal = cust.orders
-            .filter(o => !getRequestStatusFlags(o).isRecalled)
-            .reduce((s, o) => s + (Number(o.totalAmount) || 0), 0);
-        const getRecStatusLabel = r => {
-            const f = getRequestStatusFlags(r);
-            return f.isRecalled ? 'Đã thu hồi' : (f.isConfirmed ? 'Đã xác nhận' : 'Chờ xác nhận');
+    function moChiTietKhachHang(khach) {
+        if (!khach) return;
+        const tongChiTieu = khach.donhang
+            .filter(o => !layCoTrangThaiYeuCau(o).daThuHoi)
+            .reduce((s, o) => s + (Number(o.tongtien) || 0), 0);
+        const nhanTrangThai = r => {
+            const co = layCoTrangThaiYeuCau(r);
+            return co.daThuHoi ? 'Đã thu hồi' : (co.daXacNhan ? 'Đã xác nhận' : 'Chờ xác nhận');
         };
-        const getRecStaffLabel = r => (getRequestStatusFlags(r).isRecalled ? `Thu hồi: ${r.recalledBy || '—'}` : (r.confirmedBy || '—'));
+        const nhanNguoiXuLy = r => (layCoTrangThaiYeuCau(r).daThuHoi ? `Thu hồi: ${r.nguoithuhoi || '—'}` : (r.nguoixacnhan || '—'));
 
-        AppUI.profile({
-            avatar: cust.avatar,
-            name: cust.name,
-            subtitle: cust.email ? `Tài khoản: ${cust.email}` : 'Khách hàng hệ thống',
-            details: [
-                ['Tài khoản / Email', cust.email || 'Chưa cập nhật'],
-                ['Số điện thoại', cust.phone],
-                ['Ngày sinh', cust.dob],
-                ['Địa chỉ', cust.address],
-                ['Tổng chi tiêu đơn SP', orderTotal > 0 ? formatVnd(orderTotal) : '0đ']
+        GiaoDien.hoSo({
+            anhdaidien: khach.anhdaidien,
+            hoten: khach.hoten,
+            phude: khach.email ? `Tài khoản: ${khach.email}` : 'Khách hàng hệ thống',
+            chitiet: [
+                ['Tài khoản / Email', khach.email || 'Chưa cập nhật'],
+                ['Số điện thoại', khach.sodienthoai],
+                ['Ngày sinh', khach.ngaysinh],
+                ['Địa chỉ', khach.diachi],
+                ['Tổng chi tiêu đơn SP', tongChiTieu > 0 ? dinhDangVnd(tongChiTieu) : '0đ']
             ],
-            sections: [
+            cacphan: [
                 {
-                    heading: `Dịch vụ đã đăng ký (${cust.services.length})`,
-                    table: cust.services.length > 0 ? {
-                        headers: ['Mã', 'Dịch vụ', 'Ngày đặt', 'Trạng thái', 'Nhân viên xử lý'],
-                        rows: cust.services.map(s => [
+                    tieude: `Dịch vụ đã đăng ký (${khach.dichvu.length})`,
+                    bang: khach.dichvu.length > 0 ? {
+                        tieude: ['Mã', 'Dịch vụ', 'Ngày đặt', 'Trạng thái', 'Nhân viên xử lý'],
+                        dong: khach.dichvu.map(s => [
                             s.id || '—',
-                            s.name || '',
-                            s.date || '',
-                            getRecStatusLabel(s),
-                            getRecStaffLabel(s)
+                            s.ten || '',
+                            s.ngay || '',
+                            nhanTrangThai(s),
+                            nhanNguoiXuLy(s)
                         ])
                     } : null,
-                    emptyText: 'Khách hàng chưa đặt dịch vụ nào.'
+                    trong: 'Khách hàng chưa đặt dịch vụ nào.'
                 },
                 {
-                    heading: `Đơn hàng sản phẩm (${cust.orders.length})`,
-                    table: cust.orders.length > 0 ? {
-                        headers: ['Mã đơn', 'Sản phẩm', 'Tổng tiền', 'Trạng thái', 'Nhân viên xử lý'],
-                        rows: cust.orders.map(o => [
-                            o.code || '—',
-                            Array.isArray(o.items) ? o.items.map(it => `${it.code ? `[${it.code}] ` : ''}${it.name} (×${it.qty || 1})`).join(', ') : '',
-                            formatVnd(o.totalAmount),
-                            getRecStatusLabel(o),
-                            getRecStaffLabel(o)
+                    tieude: `Đơn hàng sản phẩm (${khach.donhang.length})`,
+                    bang: khach.donhang.length > 0 ? {
+                        tieude: ['Mã đơn', 'Sản phẩm', 'Tổng tiền', 'Trạng thái', 'Nhân viên xử lý'],
+                        dong: khach.donhang.map(o => [
+                            o.madon || '—',
+                            Array.isArray(o.danhsachsanpham) ? o.danhsachsanpham.map(sp => `${sp.ma ? `[${sp.ma}] ` : ''}${sp.ten} (×${sp.soluong || 1})`).join(', ') : '',
+                            dinhDangVnd(o.tongtien),
+                            nhanTrangThai(o),
+                            nhanNguoiXuLy(o)
                         ])
                     } : null,
-                    emptyText: 'Khách hàng chưa đặt đơn hàng sản phẩm nào.'
+                    trong: 'Khách hàng chưa đặt đơn hàng sản phẩm nào.'
                 }
             ]
         });
     }
 
-    let currentRenderedRequests = [];
-    let currentFilteredCustomers = [];
+    let dsYeuCauDangHienThi = [];
+    let dsKhachDangLoc = [];
 
-    /* Kích hoạt tab quản lý khách hàng */
-    function setActiveCustomerTab(tabName) {
-        activeStaffCustTab = tabName || 'requests';
-        if (staffCustTabs) {
-            staffCustTabs.querySelectorAll('.staff-cust-tab').forEach(b => {
-                b.classList.toggle('active', b.getAttribute('data-tab') === activeStaffCustTab);
+    function taoKhoiTrongNV(tieuDe, moTa) {
+        return `
+            <div class="staff-empty-state">
+                <div class="staff-empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+                        <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+                        <line x1="9" y1="12" x2="15" y2="12"></line>
+                        <line x1="9" y1="16" x2="13" y2="16"></line>
+                    </svg>
+                </div>
+                <div class="staff-empty-title">${GiaoDien.locMaHtml(tieuDe)}</div>
+                ${moTa ? `<div class="staff-empty-sub">${GiaoDien.locMaHtml(moTa)}</div>` : ''}
+            </div>
+        `;
+    }
+
+    function datTabKhachHang(tenTab) {
+        tabKhachDangChon = tenTab || 'requests';
+        if (cacTabKhachNV) {
+            cacTabKhachNV.querySelectorAll('.staff-cust-tab').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-tab') === tabKhachDangChon);
             });
         }
     }
 
-    /* Render KPI, danh sách yêu cầu và hồ sơ khách hàng theo batch */
-    function renderCustomerList() {
-        const snapshot = loadCustomerManagementSnapshot();
-        const pendingCount = snapshot.requests.filter(r => !r.isConfirmed && !r.isRecalled).length;
-        const confirmedCount = snapshot.requests.filter(r => r.isConfirmed).length;
-        const recalledCount = snapshot.requests.filter(r => r.isRecalled).length;
-        const ordersRevenue = snapshot.requests
-            .filter(r => r.kind === 'order' && !r.isRecalled)
-            .reduce((s, r) => s + r.price, 0);
+    function hienThiDanhSachKhach() {
+        const banTongHop = taiBanTongHopKhachHang();
+        const soCho = banTongHop.danhsachyeucau.filter(r => !r.daXacNhan && !r.daThuHoi).length;
+        const soDaXacNhan = banTongHop.danhsachyeucau.filter(r => r.daXacNhan).length;
+        const soDaThuHoi = banTongHop.danhsachyeucau.filter(r => r.daThuHoi).length;
+        const doanhThuDonSP = banTongHop.danhsachyeucau
+            .filter(r => r.loai === 'donhang' && !r.daThuHoi)
+            .reduce((s, r) => s + r.gia, 0);
 
-        updateBadge('hero-pending-count', `${pendingCount} yêu cầu`);
-        updateBadge('hero-confirmed-count', `${confirmedCount} yêu cầu`);
-        updateBadge('hero-customers-count', `${snapshot.customers.length} khách`);
-        updateBadge('side-req-pending-count', pendingCount);
-        updateBadge('side-req-confirmed-count', confirmedCount);
-        updateBadge('side-req-recalled-count', recalledCount);
-        updateBadge('side-customers-count', snapshot.customers.length);
+        capNhatNhan('hero-pending-count', `${soCho} yêu cầu`);
+        capNhatNhan('hero-confirmed-count', `${soDaXacNhan} yêu cầu`);
+        capNhatNhan('hero-customers-count', `${banTongHop.danhsachkhach.length} khách`);
+        capNhatNhan('side-req-pending-count', soCho);
+        capNhatNhan('side-req-confirmed-count', soDaXacNhan);
+        capNhatNhan('side-req-recalled-count', soDaThuHoi);
+        capNhatNhan('side-customers-count', banTongHop.danhsachkhach.length);
 
-        const pendingBadge = document.getElementById('side-pending-badge');
-        if (pendingBadge) {
-            pendingBadge.textContent = String(pendingCount);
-            pendingBadge.classList.toggle('hidden', pendingCount <= 0);
+        const huyHieuCho = document.getElementById('side-pending-badge');
+        if (huyHieuCho) {
+            huyHieuCho.textContent = String(soCho);
+            huyHieuCho.classList.toggle('hidden', soCho <= 0);
         }
 
-        if (staffCustKpis) {
-            const kpiItems = [
-                ['Khách hàng', snapshot.customers.length, '#ff4d8d', 'var(--text-main)'],
-                ['Chờ xác nhận', pendingCount, '#d97706', '#d97706'],
-                ['Đã xác nhận', confirmedCount, '#10b981', '#059669'],
-                ['Đã thu hồi', recalledCount, '#ef4444', '#dc2626'],
-                ['Giá trị đơn SP', formatVnd(ordersRevenue), '#0284c7', 'var(--primary)']
+        if (khuKpiKhachNV) {
+            const cacKpi = [
+                ['Khách hàng', banTongHop.danhsachkhach.length, '#ff4d8d', 'var(--text-main)'],
+                ['Chờ xác nhận', soCho, '#d97706', '#d97706'],
+                ['Đã xác nhận', soDaXacNhan, '#10b981', '#059669'],
+                ['Đã thu hồi', soDaThuHoi, '#ef4444', '#dc2626'],
+                ['Giá trị đơn SP', dinhDangVnd(doanhThuDonSP), '#0284c7', 'var(--primary)']
             ];
-            staffCustKpis.innerHTML = kpiItems.map(([label, val, dotColor, valColor]) => `
+            khuKpiKhachNV.innerHTML = cacKpi.map(([nhan, giaTri, mauCham, mauChu]) => `
                 <div class="staff-cust-kpi">
                     <div class="kpi-top">
-                        <div class="staff-cust-kpi-label">${label}</div>
-                        <span class="kpi-dot" style="background: ${dotColor};"></span>
+                        <div class="staff-cust-kpi-label">${nhan}</div>
+                        <span class="kpi-dot" style="background: ${mauCham};"></span>
                     </div>
-                    <div class="staff-cust-kpi-val" style="color: ${valColor};">${val}</div>
+                    <div class="staff-cust-kpi-val" style="color: ${mauChu};">${giaTri}</div>
                 </div>
             `).join('');
         }
 
-        if (staffRequestTypeFilter) {
-            staffRequestTypeFilter.classList.toggle('hidden', activeStaffCustTab !== 'requests');
+        if (boLocLoaiYeuCau) {
+            boLocLoaiYeuCau.classList.toggle('hidden', tabKhachDangChon !== 'requests');
         }
-        if (staffRequestStatusFilter) {
-            staffRequestStatusFilter.classList.toggle('hidden', activeStaffCustTab !== 'requests');
+        if (boLocTrangThaiYeuCau) {
+            boLocTrangThaiYeuCau.classList.toggle('hidden', tabKhachDangChon !== 'requests');
         }
 
-        const query = (staffCustomerSearch ? staffCustomerSearch.value : '').trim().toLowerCase();
+        const tuKhoa = (oTimKiemKhachNV ? oTimKiemKhachNV.value : '').trim().toLowerCase();
 
-        if (activeStaffCustTab === 'requests') {
-            const typeVal = staffRequestTypeFilter ? staffRequestTypeFilter.value : 'all';
-            const statusVal = staffRequestStatusFilter ? staffRequestStatusFilter.value : 'all';
+        if (tabKhachDangChon === 'requests') {
+            const giaTriLoai = boLocLoaiYeuCau ? boLocLoaiYeuCau.value : 'all';
+            const giaTriTT = boLocTrangThaiYeuCau ? boLocTrangThaiYeuCau.value : 'all';
 
-            const filteredReqs = snapshot.requests.filter(req => {
-                if (typeVal !== 'all' && req.kind !== typeVal) return false;
-                if (statusVal === 'pending' && (req.isConfirmed || req.isRecalled)) return false;
-                if (statusVal === 'confirmed' && !req.isConfirmed) return false;
-                if (statusVal === 'recalled' && !req.isRecalled) return false;
-                if (query) {
-                    const itemNames = Array.isArray(req.items)
-                        ? req.items.map(it => `${it.code || ''} ${it.name || ''}`).join(' ')
+            const dsYeuCauLoc = banTongHop.danhsachyeucau.filter(req => {
+                if (giaTriLoai === 'service' && req.loai !== 'dichvu') return false;
+                if (giaTriLoai === 'order' && req.loai !== 'donhang') return false;
+                if (giaTriTT === 'pending' && (req.daXacNhan || req.daThuHoi)) return false;
+                if (giaTriTT === 'confirmed' && !req.daXacNhan) return false;
+                if (giaTriTT === 'recalled' && !req.daThuHoi) return false;
+                if (tuKhoa) {
+                    const tenSPs = Array.isArray(req.danhsachsanpham)
+                        ? req.danhsachsanpham.map(sp => `${sp.ma || ''} ${sp.ten || ''}`).join(' ')
                         : '';
-                    const hay = `${req.code} ${req.title} ${req.customerName} ${req.customerPhone} ${req.customerEmail} ${req.customerAddress} ${req.confirmedBy} ${req.recalledBy} ${req.recallMessage} ${itemNames}`.toLowerCase();
-                    if (hay.indexOf(query) === -1) return false;
+                    const chuoiTim = `${req.ma} ${req.tieude} ${req.tenkhachhang} ${req.sdtkhachhang} ${req.emailkhachhang} ${req.diachikhachhang} ${req.nguoixacnhan} ${req.nguoithuhoi} ${req.loinhanthuhoi} ${tenSPs}`.toLowerCase();
+                    if (chuoiTim.indexOf(tuKhoa) === -1) return false;
                 }
                 return true;
             });
 
-            currentRenderedRequests = filteredReqs;
-            const isReqFiltered = Boolean(query || typeVal !== 'all' || statusVal !== 'all');
-            updateBadge('req-count-pill', isReqFiltered ? `${filteredReqs.length}/${snapshot.requests.length} yêu cầu` : `${snapshot.requests.length} yêu cầu`);
+            dsYeuCauDangHienThi = dsYeuCauLoc;
+            const dangLoc = Boolean(tuKhoa || giaTriLoai !== 'all' || giaTriTT !== 'all');
+            capNhatNhan('req-count-pill', dangLoc ? `${dsYeuCauLoc.length}/${banTongHop.danhsachyeucau.length} yêu cầu` : `${banTongHop.danhsachyeucau.length} yêu cầu`);
 
-            if (filteredReqs.length === 0) {
-                customerListContainer.innerHTML = `<p style="color: var(--text-muted); font-style: italic; padding: 12px 0;">${snapshot.requests.length === 0 ? 'Hiện chưa có đơn hàng hoặc đăng ký dịch vụ nào từ khách hàng.' : 'Không có bản ghi nào khớp với bộ lọc hiện tại.'}</p>`;
+            if (dsYeuCauLoc.length === 0) {
+                khungDanhSachKhach.innerHTML = taoKhoiTrongNV(
+                    banTongHop.danhsachyeucau.length === 0 ? 'Chưa có đơn hàng hoặc đăng ký dịch vụ nào' : 'Không có bản ghi nào khớp bộ lọc',
+                    banTongHop.danhsachyeucau.length === 0 ? 'Khi khách hàng đặt mua sản phẩm hoặc đặt lịch chăm sóc, yêu cầu sẽ xuất hiện tại đây để bạn xác nhận.' : 'Thử thay đổi từ khóa tìm kiếm hoặc chọn trạng thái khác.'
+                );
                 return;
             }
 
-            customerListContainer.innerHTML = `<div class="staff-req-list">${filteredReqs.map((req, idx) => {
-                const cardStateClass = req.isRecalled ? ' is-recalled' : (req.isConfirmed ? ' is-confirmed' : '');
-                const kindLabel = req.kind === 'service' ? 'Đăng ký dịch vụ' : 'Đơn hàng sản phẩm';
-                const kindClass = req.kind === 'service' ? 'kind-service' : 'kind-order';
-                const statusBadge = req.isRecalled
-                    ? `<span class="staff-req-status recalled">! Đã thu hồi bởi ${AppUI.escapeHtml(req.recalledBy)}</span>`
-                    : (req.isConfirmed
-                        ? `<span class="staff-req-status confirmed">✓ Đã xác nhận bởi ${AppUI.escapeHtml(req.confirmedBy)}</span>`
+            khungDanhSachKhach.innerHTML = `<div class="staff-req-list">${dsYeuCauLoc.map((req, idx) => {
+                const lopTrangThai = req.daThuHoi ? ' is-recalled' : (req.daXacNhan ? ' is-confirmed' : '');
+                const nhanLoai = req.loai === 'dichvu' ? 'Đăng ký dịch vụ' : 'Đơn hàng sản phẩm';
+                const lopLoai = req.loai === 'dichvu' ? 'kind-service' : 'kind-order';
+                const huyHieuTT = req.daThuHoi
+                    ? `<span class="staff-req-status recalled">Đã thu hồi bởi ${GiaoDien.locMaHtml(req.nguoithuhoi)}</span>`
+                    : (req.daXacNhan
+                        ? `<span class="staff-req-status confirmed">Đã xác nhận bởi ${GiaoDien.locMaHtml(req.nguoixacnhan)}</span>`
                         : `<span class="staff-req-status pending">Chờ xác nhận</span>`);
 
-                const recalledAtText = req.recalledAt ? new Date(req.recalledAt).toLocaleString('vi-VN') : '';
-                const recallNoteBlock = req.isRecalled
-                    ? `<div class="staff-recalled-note"><strong>Đã thu hồi bởi ${AppUI.escapeHtml(req.recalledBy)}</strong>${recalledAtText ? ` (${AppUI.escapeHtml(recalledAtText)})` : ''} · <strong>Lời nhắn gửi khách:</strong> "${AppUI.escapeHtml(req.recallMessage || 'Không có lời nhắn')}"</div>`
+                const huyHieuThanhToan = req.daXacNhan
+                    ? (req.trangthaithanhtoan === 'dathanhtoan'
+                        ? `<span class="staff-req-status confirmed">✓ Đã TT: ${GiaoDien.locMaHtml(req.hinhthucthanhtoan || 'Hoàn tất')}</span>`
+                        : `<span class="staff-req-status pending">Chờ khách TT</span>`)
                     : '';
 
-                const contentHtml = req.kind === 'service'
+                const chuThuHoiLuc = req.thoigianthuhoi ? new Date(req.thoigianthuhoi).toLocaleString('vi-VN') : '';
+                const khoiLoiNhanThuHoi = req.daThuHoi
+                    ? `<div class="staff-recalled-note"><strong>Đã thu hồi bởi ${GiaoDien.locMaHtml(req.nguoithuhoi)}</strong>${chuThuHoiLuc ? ` (${GiaoDien.locMaHtml(chuThuHoiLuc)})` : ''} · <strong>Lời nhắn gửi khách:</strong> "${GiaoDien.locMaHtml(req.loinhanthuhoi || 'Không có lời nhắn')}"</div>`
+                    : '';
+
+                const noiDungHtml = req.loai === 'dichvu'
                     ? `
                         <div class="staff-req-content-box">
-                            <div style="font-weight: 700; color: var(--primary); font-size: 0.95rem;">${AppUI.escapeHtml(req.title)}</div>
-                            <div style="color: var(--text-muted); font-size: 0.82rem;">${AppUI.escapeHtml(req.subInfo)}</div>
+                            <div class="staff-box-eyebrow">Gói dịch vụ đăng ký</div>
+                            <div class="staff-req-service-row">
+                                ${req.hinhanh ? `<img src="${GiaoDien.locMaHtml(req.hinhanh)}" alt="${GiaoDien.locMaHtml(req.tieude)}" class="staff-req-thumb" decoding="async">` : ''}
+                                <div>
+                                    <div style="font-weight: 700; color: var(--primary); font-size: 0.96rem; margin-bottom: 5px;">${GiaoDien.locMaHtml(req.tieude)}</div>
+                                    <div class="staff-req-chips">
+                                        ${(Array.isArray(req.cacChip) && req.cacChip.length > 0 ? req.cacChip : [req.thongtinphu]).map(c => `<span class="staff-req-chip">${GiaoDien.locMaHtml(c)}</span>`).join('')}
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     `
                     : `
                         <div class="staff-req-content-box">
-                            <div style="font-weight: 700; color: var(--text-main);">${AppUI.escapeHtml(req.title)}</div>
+                            <div class="staff-box-eyebrow">Chi tiết sản phẩm (${(req.danhsachsanpham || []).reduce((s, sp) => s + (Number(sp.soluong) || 1), 0)} SP)</div>
                             <div class="staff-req-item-list">
-                                ${(req.items || []).map(it => `
+                                ${(req.danhsachsanpham || []).map(sp => `
                                     <div class="staff-req-item-row">
-                                        <span>${it.code ? `<strong>[${AppUI.escapeHtml(it.code)}]</strong> ` : ''}${AppUI.escapeHtml(it.name)} × ${it.qty || 1}</span>
-                                        <span style="font-weight: 600;">${formatVnd((it.price || 0) * (it.qty || 1))}</span>
+                                        <div class="staff-req-item-left">
+                                            ${sp.hinhanh ? `<img src="${GiaoDien.locMaHtml(sp.hinhanh)}" alt="${GiaoDien.locMaHtml(sp.ten)}" class="staff-req-item-thumb" decoding="async">` : ''}
+                                            <div>
+                                                <div class="staff-req-item-name">${GiaoDien.locMaHtml(sp.ten)}</div>
+                                                <div class="staff-req-item-sub">${sp.ma ? `<span class="staff-item-code">${GiaoDien.locMaHtml(sp.ma)}</span>` : ''}${dinhDangVnd(sp.gia || 0)} × ${sp.soluong || 1}</div>
+                                            </div>
+                                        </div>
+                                        <span class="staff-req-item-total">${dinhDangVnd((sp.gia || 0) * (sp.soluong || 1))}</span>
                                     </div>
                                 `).join('')}
                             </div>
                         </div>
                     `;
 
-                const confirmedAtText = req.confirmedAt ? new Date(req.confirmedAt).toLocaleString('vi-VN') : '';
-                let rightActionHtml = '';
-                if (req.isRecalled) {
-                    rightActionHtml = `<span class="staff-req-status recalled">Đã thu hồi</span>`;
-                } else if (req.isConfirmed) {
-                    rightActionHtml = `
-                        <span class="staff-confirmed-tag">✓ Đã xác nhận bởi: ${AppUI.escapeHtml(req.confirmedBy)}${confirmedAtText ? ` (${AppUI.escapeHtml(confirmedAtText)})` : ''}</span>
+                const chuXacNhanLuc = req.thoigianxacnhan ? new Date(req.thoigianxacnhan).toLocaleString('vi-VN') : '';
+                let nutPhaiHtml = '';
+                if (req.daThuHoi) {
+                    nutPhaiHtml = `<span class="staff-req-status recalled">Đã thu hồi</span>`;
+                } else if (req.daXacNhan) {
+                    nutPhaiHtml = `
+                        <span class="staff-confirmed-tag">Đã xác nhận bởi: ${GiaoDien.locMaHtml(req.nguoixacnhan)}${chuXacNhanLuc ? ` (${GiaoDien.locMaHtml(chuXacNhanLuc)})` : ''}</span>
                         <button type="button" class="btn-recall-req" data-req-idx="${idx}">Thu hồi</button>
                     `;
                 } else {
-                    rightActionHtml = `<button type="button" class="btn-confirm-req" data-req-idx="${idx}">${req.kind === 'service' ? 'Xác nhận dịch vụ' : 'Xác nhận đơn hàng'}</button>`;
+                    nutPhaiHtml = `<button type="button" class="btn-confirm-req" data-req-idx="${idx}">${req.loai === 'dichvu' ? 'Xác nhận dịch vụ' : 'Xác nhận đơn hàng'}</button>`;
                 }
 
-                const priceText = req.kind === 'service'
-                    ? (req.price > 0 ? `Giá gói: ${formatVnd(req.price)}` : 'Liên hệ tư vấn')
-                    : `Tổng tiền: ${formatVnd(req.price)}`;
+                const tagUuDai = (req.magiamgia && req.tiengiam > 0)
+                    ? ` <small style="font-size:0.76rem;color:#059669;font-weight:700;">(Mã ${GiaoDien.locMaHtml(req.magiamgia)} -${dinhDangVnd(req.tiengiam)})</small>`
+                    : '';
+                const chuGia = req.loai === 'dichvu'
+                    ? (req.gia > 0 ? `<span class="staff-amount-label">Giá gói:</span> ${dinhDangVnd(req.gia)}${tagUuDai}` : '<span class="staff-amount-label">Chi phí:</span> Liên hệ tư vấn')
+                    : `<span class="staff-amount-label">Tổng thanh toán:</span> ${dinhDangVnd(req.gia)}${tagUuDai}`;
 
                 return `
-                    <div class="staff-req-card${cardStateClass}">
+                    <div class="staff-req-card${lopTrangThai}">
                         <div class="staff-req-top">
                             <div class="staff-req-badges">
-                                <span class="staff-req-kind ${kindClass}">${kindLabel}</span>
-                                <span class="staff-req-code">${AppUI.escapeHtml(req.code)}</span>
-                                <span class="staff-req-time">· ${AppUI.escapeHtml(req.dateLabel)}</span>
+                                <span class="staff-req-kind ${lopLoai}">${nhanLoai}</span>
+                                <span class="staff-req-code">${GiaoDien.locMaHtml(req.ma)}</span>
+                                <span class="staff-req-time">· ${GiaoDien.locMaHtml(req.nhanngay)}</span>
                             </div>
-                            ${statusBadge}
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                                ${huyHieuTT}
+                                ${huyHieuThanhToan}
+                            </div>
                         </div>
-                        ${recallNoteBlock}
+                        ${khoiLoiNhanThuHoi}
                         <div class="staff-req-body">
                             <div class="staff-req-customer-box">
-                                ${AppUI.avatarHtml(req.customerAvatar, req.customerName, 38)}
+                                ${GiaoDien.htmlAnhDaiDien(req.anhkhachhang, req.tenkhachhang, 40)}
                                 <div class="staff-req-customer-meta">
-                                    <div class="staff-req-customer-name">${AppUI.escapeHtml(req.customerName)}</div>
-                                    <div><strong>SĐT:</strong> ${AppUI.escapeHtml(req.customerPhone)}</div>
-                                    <div><strong>Tài khoản:</strong> ${AppUI.escapeHtml(req.customerEmail || 'Khách hàng')}</div>
-                                    <div><strong>Địa chỉ:</strong> ${AppUI.escapeHtml(req.customerAddress)}</div>
+                                    <div class="staff-req-customer-name">${GiaoDien.locMaHtml(req.tenkhachhang)}</div>
+                                    <div><strong>SĐT:</strong> ${GiaoDien.locMaHtml(req.sdtkhachhang)}</div>
+                                    <div><strong>Tài khoản:</strong> ${GiaoDien.locMaHtml(req.emailkhachhang || 'Khách hàng')}</div>
+                                    <div><strong>Địa chỉ:</strong> ${GiaoDien.locMaHtml(req.diachikhachhang)}</div>
                                 </div>
                             </div>
-                            ${contentHtml}
+                            ${noiDungHtml}
                         </div>
                         <div class="staff-req-footer">
-                            <span class="staff-req-amount">${priceText}</span>
+                            <span class="staff-req-amount">${chuGia}</span>
                             <div class="staff-req-actions">
-                                <button type="button" class="btn-secondary btn-view-req" data-req-idx="${idx}" style="padding: 6px 12px; font-size: 0.84rem;">Xem chi tiết</button>
-                                ${rightActionHtml}
+                                <button type="button" class="btn-view-req" data-req-idx="${idx}">Xem chi tiết</button>
+                                ${nutPhaiHtml}
                             </div>
                         </div>
                     </div>
@@ -1504,23 +1593,26 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        const filteredCustomers = snapshot.customers.filter(cust => {
-            if (!query) return true;
-            const svcText = cust.services.map(s => s.name || '').join(' ');
-            const ordText = cust.orders.map(o => `${o.code || ''} ${Array.isArray(o.items) ? o.items.map(it => it.name).join(' ') : ''}`).join(' ');
-            const hay = `${cust.name} ${cust.email} ${cust.phone} ${cust.dob} ${cust.address} ${svcText} ${ordText}`.toLowerCase();
-            return hay.indexOf(query) !== -1;
+        const dsKhachLoc = banTongHop.danhsachkhach.filter(khach => {
+            if (!tuKhoa) return true;
+            const tenDVs = khach.dichvu.map(s => s.ten || '').join(' ');
+            const tenDonSPs = khach.donhang.map(o => `${o.madon || ''} ${Array.isArray(o.danhsachsanpham) ? o.danhsachsanpham.map(sp => sp.ten).join(' ') : ''}`).join(' ');
+            const chuoiTim = `${khach.hoten} ${khach.email} ${khach.sodienthoai} ${khach.ngaysinh} ${khach.diachi} ${tenDVs} ${tenDonSPs}`.toLowerCase();
+            return chuoiTim.indexOf(tuKhoa) !== -1;
         });
 
-        currentFilteredCustomers = filteredCustomers;
-        updateBadge('req-count-pill', query ? `${filteredCustomers.length}/${snapshot.customers.length} khách hàng` : `${snapshot.customers.length} khách hàng`);
+        dsKhachDangLoc = dsKhachLoc;
+        capNhatNhan('req-count-pill', tuKhoa ? `${dsKhachLoc.length}/${banTongHop.danhsachkhach.length} khách hàng` : `${banTongHop.danhsachkhach.length} khách hàng`);
 
-        if (filteredCustomers.length === 0) {
-            customerListContainer.innerHTML = `<p style="color: var(--text-muted); font-style: italic; padding: 12px 0;">${snapshot.customers.length === 0 ? 'Chưa có dữ liệu khách hàng trong hệ thống.' : 'Không tìm thấy khách hàng phù hợp.'}</p>`;
+        if (dsKhachLoc.length === 0) {
+            khungDanhSachKhach.innerHTML = taoKhoiTrongNV(
+                banTongHop.danhsachkhach.length === 0 ? 'Chưa có dữ liệu khách hàng' : 'Không tìm thấy khách hàng phù hợp',
+                banTongHop.danhsachkhach.length === 0 ? 'Hồ sơ khách hàng mới đăng ký sẽ tự động hiển thị tại đây.' : 'Vui lòng thử từ khóa tìm kiếm khác.'
+            );
             return;
         }
 
-        customerListContainer.innerHTML = `
+        khungDanhSachKhach.innerHTML = `
             <div class="table-scroll-wrap">
                 <table class="staff-data-table">
                     <thead>
@@ -1533,33 +1625,33 @@ document.addEventListener('DOMContentLoaded', function() {
                         </tr>
                     </thead>
                     <tbody>
-                        ${filteredCustomers.map((cust, idx) => {
-                            const svcConfirmed = cust.services.filter(s => getRequestStatusFlags(s).isConfirmed).length;
-                            const ordConfirmed = cust.orders.filter(o => getRequestStatusFlags(o).isConfirmed).length;
-                            const ordTotal = cust.orders.filter(o => !getRequestStatusFlags(o).isRecalled).reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
+                        ${dsKhachLoc.map((khach, idx) => {
+                            const dvDaXacNhan = khach.dichvu.filter(s => layCoTrangThaiYeuCau(s).daXacNhan).length;
+                            const donDaXacNhan = khach.donhang.filter(o => layCoTrangThaiYeuCau(o).daXacNhan).length;
+                            const tongTienDon = khach.donhang.filter(o => !layCoTrangThaiYeuCau(o).daThuHoi).reduce((tong, o) => tong + (Number(o.tongtien) || 0), 0);
                             return `
                                 <tr>
                                     <td>
                                         <div class="customer-name-cell">
-                                            ${AppUI.avatarHtml(cust.avatar, cust.name, 34)}
+                                            ${GiaoDien.htmlAnhDaiDien(khach.anhdaidien, khach.hoten, 34)}
                                             <div>
-                                                <div style="font-weight: 700; color: var(--primary);">${AppUI.escapeHtml(cust.name)}</div>
-                                                <div style="font-size: 0.78rem; color: var(--text-muted);">${AppUI.escapeHtml(cust.email || 'Hồ sơ cục bộ')}</div>
+                                                <div style="font-weight: 700; color: var(--primary);">${GiaoDien.locMaHtml(khach.hoten)}</div>
+                                                <div style="font-size: 0.78rem; color: var(--text-muted);">${GiaoDien.locMaHtml(khach.email || 'Hồ sơ cục bộ')}</div>
                                             </div>
                                         </div>
                                     </td>
                                     <td style="font-size: 0.85rem;">
-                                        <div><strong>SĐT:</strong> ${AppUI.escapeHtml(cust.phone)}</div>
-                                        <div><strong>Ngày sinh:</strong> ${AppUI.escapeHtml(cust.dob)}</div>
-                                        <div style="color: var(--text-muted);"><strong>ĐC:</strong> ${AppUI.escapeHtml(cust.address)}</div>
+                                        <div><strong>SĐT:</strong> ${GiaoDien.locMaHtml(khach.sodienthoai)}</div>
+                                        <div><strong>Ngày sinh:</strong> ${GiaoDien.locMaHtml(khach.ngaysinh)}</div>
+                                        <div style="color: var(--text-muted);"><strong>ĐC:</strong> ${GiaoDien.locMaHtml(khach.diachi)}</div>
                                     </td>
                                     <td style="font-size: 0.85rem;">
-                                        <div><strong>${cust.services.length}</strong> gói dịch vụ</div>
-                                        <div style="color: #059669; font-size: 0.78rem;">Đã xác nhận: ${svcConfirmed}/${cust.services.length}</div>
+                                        <div><strong>${khach.dichvu.length}</strong> gói dịch vụ</div>
+                                        <div style="color: #059669; font-size: 0.78rem;">Đã xác nhận: ${dvDaXacNhan}/${khach.dichvu.length}</div>
                                     </td>
                                     <td style="font-size: 0.85rem;">
-                                        <div><strong>${cust.orders.length}</strong> đơn (${formatVnd(ordTotal)})</div>
-                                        <div style="color: #059669; font-size: 0.78rem;">Đã xác nhận: ${ordConfirmed}/${cust.orders.length}</div>
+                                        <div><strong>${khach.donhang.length}</strong> đơn (${dinhDangVnd(tongTienDon)})</div>
+                                        <div style="color: #059669; font-size: 0.78rem;">Đã xác nhận: ${donDaXacNhan}/${khach.donhang.length}</div>
                                     </td>
                                     <td style="text-align: center; white-space: nowrap;">
                                         <button type="button" class="btn-view-customer btn-primary" data-cust-idx="${idx}" style="padding: 5px 12px; font-size: 0.82rem;">Xem chi tiết</button>
@@ -1573,179 +1665,176 @@ document.addEventListener('DOMContentLoaded', function() {
         `;
     }
 
-    /* Event delegation xử lý yêu cầu và hồ sơ khách hàng */
-    if (customerListContainer) {
-        customerListContainer.addEventListener('click', function(e) {
-            const viewReqBtn = e.target.closest('.btn-view-req');
-            if (viewReqBtn) {
-                const req = currentRenderedRequests[parseInt(viewReqBtn.getAttribute('data-req-idx'), 10)];
-                if (req) openRequestDetail(req);
+    if (khungDanhSachKhach) {
+        khungDanhSachKhach.addEventListener('click', function(e) {
+            const nutXemYC = e.target.closest('.btn-view-req');
+            if (nutXemYC) {
+                const req = dsYeuCauDangHienThi[parseInt(nutXemYC.getAttribute('data-req-idx'), 10)];
+                if (req) moChiTietYeuCau(req);
                 return;
             }
-            const confirmBtn = e.target.closest('.btn-confirm-req');
-            if (confirmBtn) {
-                const req = currentRenderedRequests[parseInt(confirmBtn.getAttribute('data-req-idx'), 10)];
-                if (req) confirmCustomerRequest(req.kind, req.realIdx);
+            const nutXacNhanYC = e.target.closest('.btn-confirm-req');
+            if (nutXacNhanYC) {
+                const req = dsYeuCauDangHienThi[parseInt(nutXacNhanYC.getAttribute('data-req-idx'), 10)];
+                if (req) xacNhanYeuCauKhach(req.loai, req.chiSoThuc);
                 return;
             }
-            const recallBtn = e.target.closest('.btn-recall-req');
-            if (recallBtn) {
-                const req = currentRenderedRequests[parseInt(recallBtn.getAttribute('data-req-idx'), 10)];
-                if (req) openRecallModal(req);
+            const nutThuHoiYC = e.target.closest('.btn-recall-req');
+            if (nutThuHoiYC) {
+                const req = dsYeuCauDangHienThi[parseInt(nutThuHoiYC.getAttribute('data-req-idx'), 10)];
+                if (req) moHopThoaiThuHoi(req);
                 return;
             }
-            const viewCustBtn = e.target.closest('.btn-view-customer');
-            if (viewCustBtn) {
-                const cust = currentFilteredCustomers[parseInt(viewCustBtn.getAttribute('data-cust-idx'), 10)];
-                if (cust) openCustomerDetail(cust);
+            const nutXemKhach = e.target.closest('.btn-view-customer');
+            if (nutXemKhach) {
+                const khach = dsKhachDangLoc[parseInt(nutXemKhach.getAttribute('data-cust-idx'), 10)];
+                if (khach) moChiTietKhachHang(khach);
             }
         });
     }
 
-    if (staffCustTabs) {
-        staffCustTabs.querySelectorAll('.staff-cust-tab').forEach(tabBtn => {
+    if (cacTabKhachNV) {
+        cacTabKhachNV.querySelectorAll('.staff-cust-tab').forEach(tabBtn => {
             tabBtn.addEventListener('click', function() {
-                setActiveCustomerTab(tabBtn.getAttribute('data-tab') || 'requests');
-                renderCustomerList();
+                datTabKhachHang(tabBtn.getAttribute('data-tab') || 'requests');
+                hienThiDanhSachKhach();
             });
         });
     }
 
-    const staffGlobalSearch = document.getElementById('staff-global-search');
-    const staffGlobalSearchForm = document.getElementById('staff-global-search-form');
-    const debouncedRenderCustomerList = debounceStaff(renderCustomerList, 120);
+    const oTimKiemToanTrang = document.getElementById('staff-global-search');
+    const formTimKiemToanTrang = document.getElementById('staff-global-search-form');
+    const hienThiDanhSachKhachTriHoan = triHoanNhanVien(hienThiDanhSachKhach, 120);
 
-    if (staffCustomerSearch) {
-        staffCustomerSearch.addEventListener('input', function() {
-            if (staffGlobalSearch) staffGlobalSearch.value = staffCustomerSearch.value;
-            debouncedRenderCustomerList();
+    if (oTimKiemKhachNV) {
+        oTimKiemKhachNV.addEventListener('input', function() {
+            if (oTimKiemToanTrang) oTimKiemToanTrang.value = oTimKiemKhachNV.value;
+            hienThiDanhSachKhachTriHoan();
         });
     }
-    if (staffGlobalSearch) {
-        staffGlobalSearch.addEventListener('input', debounceStaff(function() {
-            if (staffCustomerSearch) staffCustomerSearch.value = staffGlobalSearch.value;
-            renderCustomerList();
+    if (oTimKiemToanTrang) {
+        oTimKiemToanTrang.addEventListener('input', triHoanNhanVien(function() {
+            if (oTimKiemKhachNV) oTimKiemKhachNV.value = oTimKiemToanTrang.value;
+            hienThiDanhSachKhach();
         }, 140));
     }
-    if (staffGlobalSearchForm) {
-        staffGlobalSearchForm.addEventListener('submit', function(e) {
+    if (formTimKiemToanTrang) {
+        formTimKiemToanTrang.addEventListener('submit', function(e) {
             e.preventDefault();
-            if (staffCustomerSearch && staffGlobalSearch) {
-                staffCustomerSearch.value = staffGlobalSearch.value;
+            if (oTimKiemKhachNV && oTimKiemToanTrang) {
+                oTimKiemKhachNV.value = oTimKiemToanTrang.value;
             }
-            renderCustomerList();
-            scrollToStaffSection('quan-ly-khach-hang');
+            hienThiDanhSachKhach();
+            cuonDenMucNhanVien('quan-ly-khach-hang');
         });
     }
-    if (staffRequestTypeFilter) {
-        staffRequestTypeFilter.addEventListener('change', renderCustomerList);
+    if (boLocLoaiYeuCau) {
+        boLocLoaiYeuCau.addEventListener('change', hienThiDanhSachKhach);
     }
-    if (staffRequestStatusFilter) {
-        staffRequestStatusFilter.addEventListener('change', renderCustomerList);
+    if (boLocTrangThaiYeuCau) {
+        boLocTrangThaiYeuCau.addEventListener('change', hienThiDanhSachKhach);
     }
 
-    /* Điều hướng sidebar, nút Hero và làm mới CSDL */
-    document.querySelectorAll('.staff-sidebar [data-scroll-target]').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const targetId = btn.getAttribute('data-scroll-target');
-            if (targetId) scrollToStaffSection(targetId);
+    document.querySelectorAll('.staff-sidebar [data-scroll-target]').forEach(nut => {
+        nut.addEventListener('click', function() {
+            const idDich = nut.getAttribute('data-scroll-target');
+            if (idDich) cuonDenMucNhanVien(idDich);
         });
     });
 
-    function openPendingRequestsFilter(statusVal) {
-        setActiveCustomerTab('requests');
-        if (staffRequestStatusFilter) {
-            staffRequestStatusFilter.value = statusVal || 'pending';
+    function moLocYeuCauTheoTrangThai(giaTriTT) {
+        datTabKhachHang('requests');
+        if (boLocTrangThaiYeuCau) {
+            boLocTrangThaiYeuCau.value = giaTriTT || 'pending';
         }
-        renderCustomerList();
-        scrollToStaffSection('quan-ly-khach-hang');
+        hienThiDanhSachKhach();
+        cuonDenMucNhanVien('quan-ly-khach-hang');
     }
 
-    document.querySelectorAll('[data-filter-req]').forEach(btn => {
-        btn.addEventListener('click', function() {
-            openPendingRequestsFilter(btn.getAttribute('data-filter-req') || 'all');
+    document.querySelectorAll('[data-filter-req]').forEach(nut => {
+        nut.addEventListener('click', function() {
+            moLocYeuCauTheoTrangThai(nut.getAttribute('data-filter-req') || 'all');
         });
     });
 
-    document.querySelectorAll('[data-open-tab]').forEach(btn => {
-        btn.addEventListener('click', function() {
-            setActiveCustomerTab(btn.getAttribute('data-open-tab') || 'profiles');
-            renderCustomerList();
-            scrollToStaffSection('quan-ly-khach-hang');
+    document.querySelectorAll('[data-open-tab]').forEach(nut => {
+        nut.addEventListener('click', function() {
+            datTabKhachHang(nut.getAttribute('data-open-tab') || 'profiles');
+            hienThiDanhSachKhach();
+            cuonDenMucNhanVien('quan-ly-khach-hang');
         });
     });
 
-    const btnHeaderRefresh = document.getElementById('btn-header-refresh');
-    if (btnHeaderRefresh) {
-        btnHeaderRefresh.addEventListener('click', function() {
-            if (typeof AppData.refreshFromDatabase === 'function') {
-                AppData.refreshFromDatabase();
+    const nutLamMoiHeader = document.getElementById('btn-header-refresh');
+    if (nutLamMoiHeader) {
+        nutLamMoiHeader.addEventListener('click', function() {
+            if (typeof DuLieuUngDung.lamMoiDuLieu === 'function') {
+                DuLieuUngDung.lamMoiDuLieu();
             }
-            updateStaffDatabasePill();
-            loadStaffProfile();
-            renderTimetable();
-            if (!shiftForm.classList.contains('hidden')) {
-                renderShiftPicker();
+            taiHoSoNhanVien();
+            hienThiThoiKhoaBieu();
+            if (!bieuMauCaTruc.classList.contains('hidden')) {
+                hienThiBangChonCaTruc();
             }
-            renderCustomerList();
+            hienThiDanhSachKhach();
         });
     }
 
-    const btnHeroPendingReqs = document.getElementById('btn-hero-pending-reqs');
-    if (btnHeroPendingReqs) {
-        btnHeroPendingReqs.addEventListener('click', function() {
-            openPendingRequestsFilter('pending');
+    const nutHeroChoXacNhan = document.getElementById('btn-hero-pending-reqs');
+    if (nutHeroChoXacNhan) {
+        nutHeroChoXacNhan.addEventListener('click', function() {
+            moLocYeuCauTheoTrangThai('pending');
         });
     }
 
-    [document.getElementById('btn-hero-add-shift'), document.getElementById('btn-side-add-shift')].forEach(btn => {
-        if (!btn) return;
-        btn.addEventListener('click', function() {
-            scrollToStaffSection('ca-truc');
-            if (btnAddShift) btnAddShift.click();
+    [document.getElementById('btn-hero-add-shift'), document.getElementById('btn-side-add-shift')].forEach(nut => {
+        if (!nut) return;
+        nut.addEventListener('click', function() {
+            cuonDenMucNhanVien('ca-truc');
+            if (nutThemCa) nutThemCa.click();
         });
     });
 
-    const btnSideThisWeek = document.getElementById('btn-side-this-week');
-    if (btnSideThisWeek) {
-        btnSideThisWeek.addEventListener('click', function() {
-            scrollToStaffSection('ca-truc');
-            if (btnThisWeek) btnThisWeek.click();
+    const nutTuanNaySidebar = document.getElementById('btn-side-this-week');
+    if (nutTuanNaySidebar) {
+        nutTuanNaySidebar.addEventListener('click', function() {
+            cuonDenMucNhanVien('ca-truc');
+            if (nutTuanNay) nutTuanNay.click();
         });
     }
 
-    const btnHeroEditProfile = document.getElementById('btn-hero-edit-profile');
-    if (btnHeroEditProfile) {
-        btnHeroEditProfile.addEventListener('click', function() {
-            scrollToStaffSection('thong-tin');
-            if (staffForm && staffForm.classList.contains('hidden') && btnEditStaff) {
-                btnEditStaff.click();
+    const nutHeroSuaHoSo = document.getElementById('btn-hero-edit-profile');
+    if (nutHeroSuaHoSo) {
+        nutHeroSuaHoSo.addEventListener('click', function() {
+            cuonDenMucNhanVien('thong-tin');
+            if (bieuMauNV && bieuMauNV.classList.contains('hidden') && nutSuaNV) {
+                nutSuaNV.click();
             }
         });
     }
 
-    const recallModal = document.getElementById('recall-modal');
-    const recallModalForm = document.getElementById('recall-modal-form');
-    const btnCloseRecallModal = document.getElementById('btn-close-recall-modal');
-    const recallMsgInput = document.getElementById('recall-message-input');
+    const hopThuHoi = document.getElementById('recall-modal');
+    const bieuMauThuHoi = document.getElementById('recall-modal-form');
+    const nutDongHopThuHoi = document.getElementById('btn-close-recall-modal');
+    const oLoiNhanThuHoi = document.getElementById('recall-message-input');
 
-    document.querySelectorAll('.recall-preset-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            if (!recallMsgInput) return;
-            recallMsgInput.value = btn.getAttribute('data-text') || '';
-            recallMsgInput.focus();
+    document.querySelectorAll('.recall-preset-btn').forEach(nut => {
+        nut.addEventListener('click', function() {
+            if (!oLoiNhanThuHoi) return;
+            oLoiNhanThuHoi.value = nut.getAttribute('data-text') || '';
+            oLoiNhanThuHoi.focus();
         });
     });
 
-    if (btnCloseRecallModal && recallModal) {
-        btnCloseRecallModal.addEventListener('click', function() {
-            recallModal.classList.add('hidden');
+    if (nutDongHopThuHoi && hopThuHoi) {
+        nutDongHopThuHoi.addEventListener('click', function() {
+            hopThuHoi.classList.add('hidden');
         });
     }
-    if (recallModal) {
-        recallModal.addEventListener('click', function(e) {
-            if (e.target === recallModal) {
-                recallModal.classList.add('hidden');
+    if (hopThuHoi) {
+        hopThuHoi.addEventListener('click', function(e) {
+            if (e.target === hopThuHoi) {
+                hopThuHoi.classList.add('hidden');
             }
         });
     }
@@ -1753,84 +1842,83 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('keydown', function(e) {
         if (e.key !== 'Escape') return;
         if (document.querySelector('.app-modal-overlay')) return;
-        if (recallModal && !recallModal.classList.contains('hidden')) {
-            recallModal.classList.add('hidden');
+        if (hopThuHoi && !hopThuHoi.classList.contains('hidden')) {
+            hopThuHoi.classList.add('hidden');
             return;
         }
-        if (shiftForm && !shiftForm.classList.contains('hidden')) {
-            selectedSlots.clear();
-            shiftForm.classList.add('hidden');
+        if (bieuMauCaTruc && !bieuMauCaTruc.classList.contains('hidden')) {
+            cacOCaDaChon.clear();
+            bieuMauCaTruc.classList.add('hidden');
         }
     });
 
-    if (recallModalForm) {
-        recallModalForm.addEventListener('submit', function(e) {
+    if (bieuMauThuHoi) {
+        bieuMauThuHoi.addEventListener('submit', function(e) {
             e.preventDefault();
-            const kind = document.getElementById('recall-kind').value;
-            const realIdx = parseInt(document.getElementById('recall-real-index').value, 10);
-            const recallMessage = (recallMsgInput ? recallMsgInput.value : '').trim();
-            if (!recallMessage) return;
+            const loai = document.getElementById('recall-kind').value;
+            const chiSoThuc = parseInt(document.getElementById('recall-real-index').value, 10);
+            const loiNhan = (oLoiNhanThuHoi ? oLoiNhanThuHoi.value : '').trim();
+            if (!loiNhan) return;
 
-            const isService = kind === 'service';
-            const staffInfo = getStaffConfirmerInfo();
-            const nowIso = new Date().toISOString();
+            const laDichVu = loai === 'dichvu';
+            const thongTinNV = layThongTinNhanVienXacNhan();
+            const thoiDiemISO = new Date().toISOString();
 
-            const updated = updateRequestRecord(kind, realIdx, function() {
+            const daCapNhat = capNhatBanGhiYeuCau(loai, chiSoThuc, function() {
                 return {
-                    status: 'recalled',
-                    recalledBy: staffInfo.name,
-                    recalledByEmail: staffInfo.email,
-                    recalledByPhone: staffInfo.phone,
-                    recalledAt: nowIso,
-                    recallMessage: recallMessage,
-                    recallSeenByCustomer: false
+                    trangthai: 'dathuhoi',
+                    nguoithuhoi: thongTinNV.ten,
+                    emailthuhoi: thongTinNV.email,
+                    sdtthuhoi: thongTinNV.sodienthoai,
+                    thoigianthuhoi: thoiDiemISO,
+                    loinhanthuhoi: loiNhan,
+                    khachdaxemthuhoi: false
                 };
-            }, `Không thể lưu thông tin thu hồi ${isService ? 'dịch vụ' : 'đơn hàng'} vào cơ sở dữ liệu.`);
+            }, `Không thể lưu thông tin thu hồi ${laDichVu ? 'dịch vụ' : 'đơn hàng'} vào cơ sở dữ liệu.`);
 
-            if (!updated || updated.aborted) return;
+            if (!daCapNhat || daCapNhat.dahuybo) return;
 
-            if (recallModal) recallModal.classList.add('hidden');
-            renderCustomerList();
+            if (hopThuHoi) hopThuHoi.classList.add('hidden');
+            hienThiDanhSachKhach();
 
-            AppUI.success({
-                title: isService ? 'Đã thu hồi dịch vụ thành công!' : 'Đã thu hồi đơn hàng thành công!',
-                message: 'Thông báo thu hồi kèm lời nhắn của bạn sẽ hiển thị ngay khi khách hàng mở trang.',
-                details: isService
+            GiaoDien.thanhCong({
+                tieude: laDichVu ? 'Đã thu hồi dịch vụ thành công!' : 'Đã thu hồi đơn hàng thành công!',
+                noidung: 'Thông báo thu hồi kèm lời nhắn của bạn sẽ hiển thị ngay khi khách hàng mở trang.',
+                chitiet: laDichVu
                     ? [
-                        ['Dịch vụ', updated.name || 'Dịch vụ'],
-                        ['Khách hàng', updated.customerName || updated.customerEmail || 'Khách hàng'],
-                        ['Nhân viên thu hồi', staffInfo.name],
-                        ['Lời nhắn gửi khách', recallMessage]
+                        ['Dịch vụ', daCapNhat.ten || 'Dịch vụ'],
+                        ['Khách hàng', daCapNhat.tenkhachhang || daCapNhat.emailkhachhang || 'Khách hàng'],
+                        ['Nhân viên thu hồi', thongTinNV.ten],
+                        ['Lời nhắn gửi khách', loiNhan]
                     ]
                     : [
-                        ['Mã đơn hàng', updated.code || '—'],
-                        ['Khách hàng', `${updated.customerName || 'Khách hàng'} (${updated.customerPhone || 'Chưa có SĐT'})`],
-                        ['Nhân viên thu hồi', staffInfo.name],
-                        ['Lời nhắn gửi khách', recallMessage]
+                        ['Mã đơn hàng', daCapNhat.madon || '—'],
+                        ['Khách hàng', `${daCapNhat.tenkhachhang || 'Khách hàng'} (${daCapNhat.sdtkhachhang || 'Chưa có SĐT'})`],
+                        ['Nhân viên thu hồi', thongTinNV.ten],
+                        ['Lời nhắn gửi khách', loiNhan]
                     ]
             });
         });
     }
 
-    renderCustomerList();
+    hienThiDanhSachKhach();
 
     window.addEventListener('storage', function(e) {
-        updateStaffDatabasePill();
         if (
-            e.key === 'myServices' ||
-            e.key === AppData.PRODUCT_ORDERS_KEY ||
-            e.key === 'users' ||
-            e.key === 'khachHangProfile' ||
-            e.key === AppData.SERVICES_KEY ||
-            e.key === AppData.PRODUCTS_KEY
+            e.key === DuLieuUngDung.KHOA_DANGKYDICHVU ||
+            e.key === DuLieuUngDung.KHOA_DONHANG ||
+            e.key === DuLieuUngDung.KHOA_NGUOIDUNG ||
+            e.key === KHOA_HOSO_KHACHHANG ||
+            e.key === DuLieuUngDung.KHOA_DICHVU ||
+            e.key === DuLieuUngDung.KHOA_SANPHAM
         ) {
-            renderCustomerList();
+            hienThiDanhSachKhach();
         }
-        if (e.key === AppData.SHIFTS_KEY || e.key === 'facilityStaffList') {
-            loadStaffProfile();
-            renderTimetable();
-            if (!shiftForm.classList.contains('hidden')) {
-                renderShiftPicker();
+        if (e.key === DuLieuUngDung.KHOA_CATRUC || e.key === DuLieuUngDung.KHOA_NHANVIEN) {
+            taiHoSoNhanVien();
+            hienThiThoiKhoaBieu();
+            if (!bieuMauCaTruc.classList.contains('hidden')) {
+                hienThiBangChonCaTruc();
             }
         }
     });

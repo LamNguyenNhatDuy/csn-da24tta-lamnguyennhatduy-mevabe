@@ -1,11 +1,11 @@
 (function (global) {
     'use strict';
 
-    let activeModal = null;
+    let hopThoaiDangMo = null;
 
-    function escapeHtml(str) {
-        if (str === null || str === undefined) return '';
-        return String(str)
+    function locMaHtml(chuoi) {
+        if (chuoi === null || chuoi === undefined) return '';
+        return String(chuoi)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
@@ -13,394 +13,397 @@
             .replace(/'/g, '&#39;');
     }
 
-    function getInitial(name) {
-        if (!name || typeof name !== 'string') return '?';
-        const trimmed = name.trim();
-        if (!trimmed) return '?';
-        const parts = trimmed.split(/\s+/);
-        const lastWord = parts[parts.length - 1];
-        const firstChar = Array.from(lastWord)[0];
-        return firstChar ? firstChar.toUpperCase() : '?';
+    function layChuCaiDau(hoTen) {
+        if (!hoTen || typeof hoTen !== 'string') return '?';
+        const daCat = hoTen.trim();
+        if (!daCat) return '?';
+        const cacTu = daCat.split(/\s+/);
+        const tuCuoi = cacTu[cacTu.length - 1] || '';
+        const khopTuCuoi = tuCuoi.match(/[0-9A-Za-zÀ-ỹ]/);
+        if (khopTuCuoi) return khopTuCuoi[0].toUpperCase();
+        const khopToanChuoi = daCat.match(/[0-9A-Za-zÀ-ỹ]/);
+        return khopToanChuoi ? khopToanChuoi[0].toUpperCase() : '?';
     }
 
-    function createAvatar(src, name, size) {
-        const px = typeof size === 'number' && size > 0 ? size : 40;
-        const span = document.createElement('span');
-        span.className = 'app-avatar';
-        span.style.width = px + 'px';
-        span.style.height = px + 'px';
-        span.style.fontSize = Math.max(12, Math.round(px * 0.42)) + 'px';
+    function taoAnhDaiDienDOM(duongDan, hoTen, kichThuoc) {
+        const px = typeof kichThuoc === 'number' && kichThuoc > 0 ? kichThuoc : 40;
+        const the = document.createElement('span');
+        the.className = 'app-avatar';
+        the.style.width = px + 'px';
+        the.style.height = px + 'px';
+        the.style.fontSize = Math.max(12, Math.round(px * 0.42)) + 'px';
 
-        if (src && typeof src === 'string' && src.trim()) {
-            const img = document.createElement('img');
-            img.src = src;
-            img.alt = name ? String(name) : 'Ảnh đại diện';
-            img.addEventListener('error', function () {
-                span.textContent = getInitial(name);
+        if (duongDan && typeof duongDan === 'string' && duongDan.trim()) {
+            const hinh = document.createElement('img');
+            hinh.src = duongDan;
+            hinh.alt = hoTen ? String(hoTen) : 'Ảnh đại diện';
+            hinh.addEventListener('error', function () {
+                the.textContent = layChuCaiDau(hoTen);
             });
-            span.appendChild(img);
+            the.appendChild(hinh);
         } else {
-            span.textContent = getInitial(name);
+            the.textContent = layChuCaiDau(hoTen);
         }
 
-        return span;
+        return the;
     }
 
-    function avatarHtml(src, name, size) {
-        const px = typeof size === 'number' && size > 0 ? size : 40;
-        const fontSize = Math.max(12, Math.round(px * 0.42));
-        const inner = (src && typeof src === 'string' && src.trim())
-            ? '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(name || 'Ảnh đại diện') + '">'
-            : escapeHtml(getInitial(name));
-        return '<span class="app-avatar" style="width:' + px + 'px;height:' + px + 'px;font-size:' + fontSize + 'px;">' + inner + '</span>';
+    function htmlAnhDaiDien(duongDan, hoTen, kichThuoc) {
+        const px = typeof kichThuoc === 'number' && kichThuoc > 0 ? kichThuoc : 40;
+        const coChu = Math.max(12, Math.round(px * 0.42));
+        const noiDung = (duongDan && typeof duongDan === 'string' && duongDan.trim())
+            ? '<img src="' + locMaHtml(duongDan) + '" alt="' + locMaHtml(hoTen || 'Ảnh đại diện') + '">'
+            : locMaHtml(layChuCaiDau(hoTen));
+        return '<span class="app-avatar" style="width:' + px + 'px;height:' + px + 'px;font-size:' + coChu + 'px;">' + noiDung + '</span>';
     }
 
-    function readImageFile(file, maxSize) {
-        const limit = typeof maxSize === 'number' && maxSize > 0 ? maxSize : 256;
+    function docTepAnh(tep, kichThuocToiDa) {
+        const gioiHan = typeof kichThuocToiDa === 'number' && kichThuocToiDa > 0 ? kichThuocToiDa : 256;
         return new Promise(function (resolve, reject) {
-            if (!file) {
+            if (!tep) {
                 reject(new Error('Không tìm thấy tệp hình ảnh.'));
                 return;
             }
-            if (!file.type || file.type.indexOf('image/') !== 0) {
+            if (!tep.type || tep.type.indexOf('image/') !== 0) {
                 reject(new Error('Vui lòng chọn đúng tệp hình ảnh (JPG, PNG, WebP...).'));
                 return;
             }
-            if (file.size > 5 * 1024 * 1024) {
+            if (tep.size > 5 * 1024 * 1024) {
                 reject(new Error('Dung lượng ảnh vượt quá 5MB. Vui lòng chọn ảnh nhỏ hơn.'));
                 return;
             }
 
-            const reader = new FileReader();
-            reader.onload = function (ev) {
-                const img = new Image();
-                img.onload = function () {
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > limit || h > limit) {
-                        if (w >= h) {
-                            h = Math.round((h * limit) / w);
-                            w = limit;
+            const trinhDoc = new FileReader();
+            trinhDoc.onload = function (suKien) {
+                const anh = new Image();
+                anh.onload = function () {
+                    let rong = anh.width;
+                    let cao = anh.height;
+                    if (rong > gioiHan || cao > gioiHan) {
+                        if (rong >= cao) {
+                            cao = Math.round((cao * gioiHan) / rong);
+                            rong = gioiHan;
                         } else {
-                            w = Math.round((w * limit) / h);
-                            h = limit;
+                            rong = Math.round((rong * gioiHan) / cao);
+                            cao = gioiHan;
                         }
                     }
 
-                    const canvas = document.createElement('canvas');
-                    canvas.width = Math.max(1, w);
-                    canvas.height = Math.max(1, h);
-                    const ctx = canvas.getContext('2d');
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const khungVe = document.createElement('canvas');
+                    khungVe.width = Math.max(1, rong);
+                    khungVe.height = Math.max(1, cao);
+                    const nguCanh = khungVe.getContext('2d');
+                    nguCanh.fillStyle = '#ffffff';
+                    nguCanh.fillRect(0, 0, khungVe.width, khungVe.height);
+                    nguCanh.drawImage(anh, 0, 0, khungVe.width, khungVe.height);
 
                     try {
-                        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-                        resolve(dataUrl);
-                    } catch (err) {
+                        const duLieuAnh = khungVe.toDataURL('image/jpeg', 0.85);
+                        resolve(duLieuAnh);
+                    } catch (loi) {
                         reject(new Error('Không thể xử lý hình ảnh này.'));
                     }
                 };
-                img.onerror = function () {
+                anh.onerror = function () {
                     reject(new Error('Tệp ảnh không hợp lệ hoặc bị hỏng.'));
                 };
-                img.src = ev.target.result;
+                anh.src = suKien.target.result;
             };
-            reader.onerror = function () {
+            trinhDoc.onerror = function () {
                 reject(new Error('Không thể đọc tệp ảnh từ thiết bị.'));
             };
-            reader.readAsDataURL(file);
+            trinhDoc.readAsDataURL(tep);
         });
     }
 
-    function closeActiveModal(triggerCallback) {
-        if (!activeModal) return;
-        const current = activeModal;
-        activeModal = null;
+    function dongHopThoaiHienTai(kichHoatThoat) {
+        if (!hopThoaiDangMo) return;
+        const hienTai = hopThoaiDangMo;
+        hopThoaiDangMo = null;
 
-        document.removeEventListener('keydown', current.onKeyDown);
-        if (current.overlay.parentNode) {
-            current.overlay.parentNode.removeChild(current.overlay);
+        document.removeEventListener('keydown', hienTai.xuLyPhim);
+        if (hienTai.lopPhu.parentNode) {
+            hienTai.lopPhu.parentNode.removeChild(hienTai.lopPhu);
         }
-        document.body.style.overflow = current.prevOverflow;
+        document.body.style.overflow = hienTai.cuonTruocDo;
 
-        if (triggerCallback && typeof current.onDismiss === 'function') {
-            current.onDismiss();
+        if (kichHoatThoat && typeof hienTai.khiDong === 'function') {
+            hienTai.khiDong();
         }
     }
 
-    function buildDetailsElement(details) {
-        if (!Array.isArray(details) || details.length === 0) return null;
-        const box = document.createElement('div');
-        box.className = 'app-modal-details';
+    function taoKhoiChiTiet(danhSachChiTiet) {
+        if (!Array.isArray(danhSachChiTiet) || danhSachChiTiet.length === 0) return null;
+        const hop = document.createElement('div');
+        hop.className = 'app-modal-details';
 
-        details.forEach(function (pair) {
-            if (!Array.isArray(pair) || pair.length < 2) return;
-            const row = document.createElement('div');
-            row.className = 'app-modal-detail-row';
+        danhSachChiTiet.forEach(function (capGiaTri) {
+            if (!Array.isArray(capGiaTri) || capGiaTri.length < 2) return;
+            const dong = document.createElement('div');
+            dong.className = 'app-modal-detail-row';
 
-            const labelEl = document.createElement('span');
-            labelEl.className = 'app-modal-detail-label';
-            labelEl.textContent = String(pair[0]);
+            const nhan = document.createElement('span');
+            nhan.className = 'app-modal-detail-label';
+            nhan.textContent = String(capGiaTri[0]);
 
-            const valueEl = document.createElement('span');
-            valueEl.className = 'app-modal-detail-value';
-            valueEl.textContent = pair[1] !== null && pair[1] !== undefined && pair[1] !== '' ? String(pair[1]) : 'Chưa cập nhật';
+            const giaTri = document.createElement('span');
+            giaTri.className = 'app-modal-detail-value';
+            giaTri.textContent = capGiaTri[1] !== null && capGiaTri[1] !== undefined && capGiaTri[1] !== ''
+                ? String(capGiaTri[1])
+                : 'Chưa cập nhật';
 
-            row.appendChild(labelEl);
-            row.appendChild(valueEl);
-            box.appendChild(row);
+            dong.appendChild(nhan);
+            dong.appendChild(giaTri);
+            hop.appendChild(dong);
         });
 
-        return box;
+        return hop;
     }
 
-    function buildTableElement(tableData) {
-        if (!tableData || !Array.isArray(tableData.rows) || tableData.rows.length === 0) return null;
+    function taoKhoiBang(duLieuBang) {
+        if (!duLieuBang || !Array.isArray(duLieuBang.dong) || duLieuBang.dong.length === 0) return null;
 
-        const wrap = document.createElement('div');
-        wrap.className = 'app-modal-table-wrap';
+        const khung = document.createElement('div');
+        khung.className = 'app-modal-table-wrap';
 
-        const table = document.createElement('table');
-        table.className = 'app-modal-table';
+        const bang = document.createElement('table');
+        bang.className = 'app-modal-table';
 
-        if (Array.isArray(tableData.headers) && tableData.headers.length > 0) {
-            const thead = document.createElement('thead');
-            const trHead = document.createElement('tr');
-            tableData.headers.forEach(function (h) {
+        if (Array.isArray(duLieuBang.tieude) && duLieuBang.tieude.length > 0) {
+            const phanDau = document.createElement('thead');
+            const dongTieuDe = document.createElement('tr');
+            duLieuBang.tieude.forEach(function (cot) {
                 const th = document.createElement('th');
-                th.textContent = String(h);
-                trHead.appendChild(th);
+                th.textContent = String(cot);
+                dongTieuDe.appendChild(th);
             });
-            thead.appendChild(trHead);
-            table.appendChild(thead);
+            phanDau.appendChild(dongTieuDe);
+            bang.appendChild(phanDau);
         }
 
-        const tbody = document.createElement('tbody');
-        tableData.rows.forEach(function (rowData) {
+        const phanThan = document.createElement('tbody');
+        duLieuBang.dong.forEach(function (duLieuDong) {
             const tr = document.createElement('tr');
-            (Array.isArray(rowData) ? rowData : []).forEach(function (cell) {
+            (Array.isArray(duLieuDong) ? duLieuDong : []).forEach(function (o) {
                 const td = document.createElement('td');
-                td.textContent = cell !== null && cell !== undefined ? String(cell) : '';
+                td.textContent = o !== null && o !== undefined ? String(o) : '';
                 tr.appendChild(td);
             });
-            tbody.appendChild(tr);
+            phanThan.appendChild(tr);
         });
-        table.appendChild(tbody);
-        wrap.appendChild(table);
+        bang.appendChild(phanThan);
+        khung.appendChild(bang);
 
-        return wrap;
+        return khung;
     }
 
-    function openModal(modalBox, onDismiss) {
-        closeActiveModal(false);
+    function moHopThoai(hopThoai, khiDong) {
+        dongHopThoaiHienTai(false);
 
-        const overlay = document.createElement('div');
-        overlay.className = 'app-modal-overlay';
-        modalBox.setAttribute('role', 'dialog');
-        modalBox.setAttribute('aria-modal', 'true');
-        overlay.appendChild(modalBox);
+        const lopPhu = document.createElement('div');
+        lopPhu.className = 'app-modal-overlay';
+        hopThoai.setAttribute('role', 'dialog');
+        hopThoai.setAttribute('aria-modal', 'true');
+        lopPhu.appendChild(hopThoai);
 
-        const prevOverflow = document.body.style.overflow;
+        const cuonTruocDo = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
 
-        function onKeyDown(e) {
+        function xuLyPhim(e) {
             if (e.key === 'Escape') {
-                closeActiveModal(true);
+                dongHopThoaiHienTai(true);
             }
         }
 
-        overlay.addEventListener('click', function (e) {
-            if (e.target === overlay) {
-                closeActiveModal(true);
+        lopPhu.addEventListener('click', function (e) {
+            if (e.target === lopPhu) {
+                dongHopThoaiHienTai(true);
             }
         });
 
-        document.addEventListener('keydown', onKeyDown);
-        document.body.appendChild(overlay);
+        document.addEventListener('keydown', xuLyPhim);
+        document.body.appendChild(lopPhu);
 
-        activeModal = {
-            overlay: overlay,
-            prevOverflow: prevOverflow,
-            onKeyDown: onKeyDown,
-            onDismiss: onDismiss
+        hopThoaiDangMo = {
+            lopPhu: lopPhu,
+            cuonTruocDo: cuonTruocDo,
+            xuLyPhim: xuLyPhim,
+            khiDong: khiDong
         };
     }
 
-    function createBtn(className, label, onClick) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'app-btn ' + className;
-        btn.textContent = label;
-        btn.addEventListener('click', onClick);
-        return btn;
+    function taoNut(lopCss, nhanNut, khiNhan) {
+        const nut = document.createElement('button');
+        nut.type = 'button';
+        nut.className = 'app-btn ' + lopCss;
+        nut.textContent = nhanNut;
+        nut.addEventListener('click', khiNhan);
+        return nut;
     }
 
-    function buildModalBody(kind, iconText, defaultTitle, options) {
-        const box = document.createElement('div');
-        box.className = 'app-modal';
+    function taoBieuTuongTrangThai(loai) {
+        if (loai === 'success') {
+            return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        }
+        if (loai === 'error') {
+            return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+        }
+        return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="8" x2="12" y2="13"></line><circle cx="12" cy="17" r="1"></circle></svg>';
+    }
 
-        const header = document.createElement('div');
-        header.className = 'app-modal-header';
+    function taoThanHopThoai(loai, tieuDeMacDinh, tuyChon) {
+        const cauHinh = tuyChon || {};
+        const hop = document.createElement('div');
+        hop.className = 'app-modal';
 
-        const icon = document.createElement('div');
-        icon.className = 'app-modal-icon ' + kind;
-        icon.textContent = iconText;
+        const phanDau = document.createElement('div');
+        phanDau.className = 'app-modal-header';
 
-        const title = document.createElement('h3');
-        title.className = 'app-modal-title';
-        title.textContent = options.title || defaultTitle;
+        const khungBieuTuong = document.createElement('div');
+        khungBieuTuong.className = 'app-modal-icon ' + loai;
+        khungBieuTuong.innerHTML = taoBieuTuongTrangThai(loai);
 
-        header.appendChild(icon);
-        header.appendChild(title);
-        box.appendChild(header);
+        const tieuDe = document.createElement('div');
+        tieuDe.className = 'app-modal-title';
+        tieuDe.textContent = cauHinh.tieude || tieuDeMacDinh;
 
-        if (options.message) {
-            const msg = document.createElement('p');
-            msg.className = 'app-modal-message';
-            msg.textContent = String(options.message);
-            box.appendChild(msg);
+        phanDau.appendChild(khungBieuTuong);
+        phanDau.appendChild(tieuDe);
+        hop.appendChild(phanDau);
+
+        if (cauHinh.noidung) {
+            const loiNhan = document.createElement('div');
+            loiNhan.className = 'app-modal-message';
+            loiNhan.textContent = cauHinh.noidung;
+            hop.appendChild(loiNhan);
         }
 
-        const detailsEl = buildDetailsElement(options.details);
-        if (detailsEl) box.appendChild(detailsEl);
+        const khoiChiTiet = taoKhoiChiTiet(cauHinh.chitiet);
+        if (khoiChiTiet) hop.appendChild(khoiChiTiet);
 
-        const tableEl = buildTableElement(options.table);
-        if (tableEl) box.appendChild(tableEl);
+        const khoiBang = taoKhoiBang(cauHinh.bang);
+        if (khoiBang) hop.appendChild(khoiBang);
 
-        return box;
+        return hop;
     }
 
-    function showNotice(kind, opts) {
-        const options = opts || {};
-        const iconText = kind === 'success' ? '✓' : (kind === 'error' ? '✕' : '!');
-        const defaultTitle = kind === 'success' ? 'Thành công' : (kind === 'error' ? 'Đã xảy ra lỗi' : 'Thông báo');
-        const box = buildModalBody(kind, iconText, defaultTitle, options);
+    function hienThongBao(loai, tieuDeMacDinh, tuyChon) {
+        const cauHinh = typeof tuyChon === 'string' ? { noidung: tuyChon } : (tuyChon || {});
+        const hop = taoThanHopThoai(loai, tieuDeMacDinh, cauHinh);
 
-        const actions = document.createElement('div');
-        actions.className = 'app-modal-actions centered';
+        const hangNut = document.createElement('div');
+        hangNut.className = 'app-modal-actions centered';
+        hangNut.appendChild(taoNut('app-btn-primary', cauHinh.nutdong || 'Đóng', function () {
+            dongHopThoaiHienTai(false);
+            if (typeof cauHinh.khidong === 'function') cauHinh.khidong();
+        }));
+        hop.appendChild(hangNut);
 
-        const btnClose = createBtn('app-btn-primary', options.buttonText || 'Đóng', function () {
-            closeActiveModal(true);
-        });
-
-        actions.appendChild(btnClose);
-        box.appendChild(actions);
-
-        openModal(box, options.onClose);
-        btnClose.focus();
+        moHopThoai(hop, cauHinh.khidong);
     }
 
-    function confirmModal(opts) {
-        const options = opts || {};
-        const box = buildModalBody('warning', '!', 'Xác nhận thao tác', options);
+    function hopThoaiXacNhan(tuyChon) {
+        const cauHinh = tuyChon || {};
+        const hop = taoThanHopThoai(cauHinh.loai || 'warning', 'Xác nhận thao tác', cauHinh);
 
-        const actions = document.createElement('div');
-        actions.className = 'app-modal-actions';
+        const hangNut = document.createElement('div');
+        hangNut.className = 'app-modal-actions centered';
+        hangNut.appendChild(taoNut('app-btn-secondary', cauHinh.nuthuy || 'Hủy', function () {
+            dongHopThoaiHienTai(false);
+            if (typeof cauHinh.khihuy === 'function') cauHinh.khihuy();
+        }));
+        hangNut.appendChild(taoNut(cauHinh.loainutxacnhan || 'app-btn-primary', cauHinh.nutxacnhan || 'Xác nhận', function () {
+            dongHopThoaiHienTai(false);
+            if (typeof cauHinh.khixacnhan === 'function') cauHinh.khixacnhan();
+        }));
+        hop.appendChild(hangNut);
 
-        const btnCancel = createBtn('app-btn-secondary', options.cancelText || 'Hủy', function () {
-            closeActiveModal(true);
-        });
-        const btnConfirm = createBtn(options.danger ? 'app-btn-danger' : 'app-btn-primary', options.confirmText || 'Xác nhận', function () {
-            closeActiveModal(false);
-            if (typeof options.onConfirm === 'function') {
-                options.onConfirm();
-            }
-        });
-
-        actions.appendChild(btnCancel);
-        actions.appendChild(btnConfirm);
-        box.appendChild(actions);
-
-        openModal(box, options.onClose);
-        btnConfirm.focus();
+        moHopThoai(hop, cauHinh.khihuy);
     }
 
-    function profileModal(opts) {
-        const options = opts || {};
-        const box = document.createElement('div');
-        box.className = 'app-modal app-modal-profile';
+    function hopThoaiHoSo(tuyChon) {
+        const cauHinh = tuyChon || {};
+        const hop = document.createElement('div');
+        hop.className = 'app-modal app-modal-profile';
 
-        const header = document.createElement('div');
-        header.className = 'app-profile-header';
-        header.appendChild(createAvatar(options.avatar, options.name, 88));
+        const phanDau = document.createElement('div');
+        phanDau.className = 'app-profile-header';
 
-        const meta = document.createElement('div');
-        meta.className = 'app-profile-meta';
+        const anh = taoAnhDaiDienDOM(cauHinh.anhdaidien, cauHinh.hoten, 68);
+        phanDau.appendChild(anh);
 
-        const nameEl = document.createElement('h3');
-        nameEl.className = 'app-profile-name';
-        nameEl.textContent = options.name || 'Chưa cập nhật';
-        meta.appendChild(nameEl);
+        const thongTin = document.createElement('div');
+        thongTin.className = 'app-profile-meta';
 
-        if (options.subtitle) {
-            const subEl = document.createElement('p');
-            subEl.className = 'app-profile-subtitle';
-            subEl.textContent = String(options.subtitle);
-            meta.appendChild(subEl);
+        const tieuDe = document.createElement('div');
+        tieuDe.className = 'app-profile-name';
+        tieuDe.textContent = cauHinh.hoten || cauHinh.tieude || 'Thông tin tài khoản';
+        thongTin.appendChild(tieuDe);
+
+        const phuDeText = cauHinh.phude || cauHinh.vaitro || '';
+        if (phuDeText) {
+            const phuDe = document.createElement('div');
+            phuDe.className = 'app-profile-subtitle';
+            phuDe.textContent = phuDeText;
+            thongTin.appendChild(phuDe);
         }
 
-        header.appendChild(meta);
-        box.appendChild(header);
+        phanDau.appendChild(thongTin);
+        hop.appendChild(phanDau);
 
-        const detailsEl = buildDetailsElement(options.details);
-        if (detailsEl) box.appendChild(detailsEl);
+        const khoiChiTiet = taoKhoiChiTiet(cauHinh.chitiet);
+        if (khoiChiTiet) hop.appendChild(khoiChiTiet);
 
-        if (Array.isArray(options.sections)) {
-            options.sections.forEach(function (sec) {
-                if (!sec) return;
-                const secEl = document.createElement('div');
-                secEl.className = 'app-profile-section';
+        const khoiBang = taoKhoiBang(cauHinh.bang);
+        if (khoiBang) hop.appendChild(khoiBang);
 
-                if (sec.heading) {
-                    const headingEl = document.createElement('h4');
-                    headingEl.className = 'app-profile-section-title';
-                    headingEl.textContent = String(sec.heading);
-                    secEl.appendChild(headingEl);
+        if (Array.isArray(cauHinh.cacphan)) {
+            cauHinh.cacphan.forEach(function (phan) {
+                if (!phan) return;
+                const muc = document.createElement('div');
+                muc.className = 'app-profile-section';
+
+                if (phan.tieude) {
+                    const tieuDeMuc = document.createElement('div');
+                    tieuDeMuc.className = 'app-profile-section-title';
+                    tieuDeMuc.textContent = String(phan.tieude);
+                    muc.appendChild(tieuDeMuc);
                 }
 
-                const secTableEl = buildTableElement(sec.table);
-                if (secTableEl) {
-                    secEl.appendChild(secTableEl);
-                } else if (sec.emptyText) {
-                    const emptyEl = document.createElement('p');
-                    emptyEl.className = 'app-profile-empty';
-                    emptyEl.textContent = String(sec.emptyText);
-                    secEl.appendChild(emptyEl);
+                const bangMuc = taoKhoiBang(phan.bang);
+                if (bangMuc) {
+                    muc.appendChild(bangMuc);
+                } else if (phan.trong) {
+                    const dongTrong = document.createElement('div');
+                    dongTrong.className = 'app-profile-empty';
+                    dongTrong.textContent = String(phan.trong);
+                    muc.appendChild(dongTrong);
                 }
 
-                box.appendChild(secEl);
+                hop.appendChild(muc);
             });
         }
 
-        const actions = document.createElement('div');
-        actions.className = 'app-modal-actions';
+        const hangNut = document.createElement('div');
+        hangNut.className = 'app-modal-actions';
+        hangNut.appendChild(taoNut('app-btn-primary', cauHinh.nutdong || 'Đóng', function () {
+            dongHopThoaiHienTai(false);
+            if (typeof cauHinh.khidong === 'function') cauHinh.khidong();
+        }));
+        hop.appendChild(hangNut);
 
-        const btnClose = document.createElement('button');
-        btnClose.type = 'button';
-        btnClose.className = 'app-btn app-btn-secondary';
-        btnClose.textContent = options.buttonText || 'Đóng';
-        btnClose.addEventListener('click', function () {
-            closeActiveModal(true);
-        });
-
-        actions.appendChild(btnClose);
-        box.appendChild(actions);
-
-        openModal(box, options.onClose);
-        btnClose.focus();
+        moHopThoai(hop, cauHinh.khidong);
     }
 
-    global.AppUI = {
-        escapeHtml: escapeHtml,
-        createAvatar: createAvatar,
-        avatarHtml: avatarHtml,
-        readImageFile: readImageFile,
-        success: function (opts) { showNotice('success', opts); },
-        error: function (opts) { showNotice('error', opts); },
-        warning: function (opts) { showNotice('warning', opts); },
-        confirm: confirmModal,
-        profile: profileModal
+    global.GiaoDien = {
+        locMaHtml: locMaHtml,
+        taoAnhDaiDienDOM: taoAnhDaiDienDOM,
+        htmlAnhDaiDien: htmlAnhDaiDien,
+        docTepAnh: docTepAnh,
+        thanhCong: function (tuyChon) { hienThongBao('success', 'Thành công', tuyChon); },
+        loi: function (tuyChon) { hienThongBao('error', 'Có lỗi xảy ra', tuyChon); },
+        canhBao: function (tuyChon) { hienThongBao('warning', 'Lưu ý', tuyChon); },
+        xacNhan: hopThoaiXacNhan,
+        hoSo: hopThoaiHoSo
     };
 })(window);
