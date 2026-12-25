@@ -4,28 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trang Nhân Viên - Mẹ &amp; Bé</title>
-    <link rel="stylesheet" href="../../css/css-nhom-nguoi-dung/nhanvien.css?v=20261212_final">
-    <link rel="stylesheet" href="../../css/app-ui.css?v=20261212_final2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/css-nhom-nguoi-dung/nhanvien.css?v=20261225_nv3">
+    <link rel="stylesheet" href="../../css/app-ui.css?v=20261225_sync1">
 </head>
 <body>
 
-    <!-- Thanh tiện ích đầu trang -->
-    <div id="staff-top-strip" class="staff-top-strip">
-        <div class="staff-top-inner">
-            <div class="staff-top-left">
-                <span>Hệ thống <strong>Mẹ &amp; Bé · Chi nhánh Trà Vinh</strong></span>
-                <span class="strip-sep" aria-hidden="true">|</span>
-                <span>Hotline điều phối: <strong>0326483623</strong></span>
-            </div>
-            <div class="staff-top-links">
-                <a href="#quan-ly-khach-hang" class="nav-link">Đơn &amp; Khách hàng</a>
-                <a href="#ca-truc" class="nav-link">Lịch ca trực</a>
-                <a href="#thong-tin" class="nav-link">Hồ sơ cá nhân</a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Header nhân viên -->
+    <!-- Header nhân viên 1 hàng đồng bộ với Trang Khách hàng -->
     <header class="header">
         <div class="header-container">
             <a href="nhanvien.html" class="logo">
@@ -34,9 +21,9 @@
             </a>
 
             <form id="staff-global-search-form" class="header-search-form" role="search">
-                <input type="text" id="staff-global-search" class="header-search-input" placeholder="Tìm mã đơn, tên khách, SĐT, dịch vụ..." autocomplete="off">
+                <input type="text" id="staff-global-search" class="header-search-input" placeholder="Tìm mã đơn, tên khách, SĐT, email, dịch vụ/sản phẩm..." autocomplete="off">
                 <button type="submit" class="header-search-btn" aria-label="Tìm kiếm">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="7"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
@@ -45,10 +32,9 @@
 
             <div class="header-right">
                 <button type="button" id="btn-header-refresh" class="header-sync-btn" title="Làm mới dữ liệu từ LocalStorage">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polyline points="23 4 23 10 17 10"></polyline>
-                        <polyline points="1 20 1 14 7 14"></polyline>
-                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                        <path d="M21 3v5h-5"></path>
                     </svg>
                     <span>Làm mới dữ liệu</span>
                 </button>
@@ -153,37 +139,21 @@
         <!-- Vùng làm việc chính -->
         <main class="container">
 
-            <!-- Banner tổng quan ca trực & công việc -->
-            <section class="staff-hero-card" aria-label="Tổng quan công việc nhân viên">
-                <div class="staff-hero-left">
-                    <span class="staff-hero-tag">Bảng Làm Việc Nhân Viên</span>
-                    <h1 id="hero-staff-greeting" class="staff-hero-title">Xin chào, Nhân viên!</h1>
-                    <p class="staff-hero-sub">Tiếp nhận và xác nhận đơn hàng sản phẩm, dịch vụ chăm sóc Mẹ &amp; Bé theo thời gian thực và quản lý lịch ca trực tuần.</p>
-                    <div class="staff-hero-actions">
-                        <button type="button" id="btn-hero-pending-reqs" class="btn-hero-white">Xử lý đơn chờ</button>
-                        <button type="button" id="btn-hero-add-shift" class="btn-hero-outline">+ Đăng ký ca trực</button>
-                        <button type="button" id="btn-hero-edit-profile" class="btn-hero-outline">Cập nhật hồ sơ</button>
-                    </div>
-                </div>
-                <div class="staff-hero-metrics">
-                    <div class="hero-metric-box">
-                        <span>Đơn / DV chờ xử lý</span>
-                        <strong id="hero-pending-count">0 yêu cầu</strong>
-                    </div>
-                    <div class="hero-metric-box">
-                        <span>Đã xác nhận</span>
-                        <strong id="hero-confirmed-count">0 yêu cầu</strong>
-                    </div>
-                    <div class="hero-metric-box">
-                        <span>Ca trực tuần này</span>
-                        <strong id="hero-week-shifts">0 ca (0 giờ)</strong>
-                    </div>
-                    <div class="hero-metric-box">
-                        <span>Khách hàng hệ thống</span>
-                        <strong id="hero-customers-count">0 khách</strong>
-                    </div>
-                </div>
-            </section>
+            <!-- Hàng tiêu đề chào mừng gọn gàng -->
+            <div class="staff-welcome-bar" aria-label="Chào mừng nhân viên">
+                <h1 id="hero-staff-greeting" class="staff-welcome-title">Xin chào, Nhân viên!</h1>
+                <button type="button" id="btn-hero-add-shift" class="btn-welcome-shift">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                        <line x1="12" y1="14" x2="12" y2="18"></line>
+                        <line x1="10" y1="16" x2="14" y2="16"></line>
+                    </svg>
+                    <span>+ Đăng ký ca trực</span>
+                </button>
+            </div>
 
             <!-- Quản lý khách hàng & xác nhận đơn hàng -->
             <section id="quan-ly-khach-hang" class="card">
@@ -197,24 +167,25 @@
                 <div class="card-content">
                     <div id="staff-cust-kpis" class="staff-cust-kpis"></div>
 
-                    <div id="staff-cust-tabs" class="staff-cust-tabs">
-                        <button type="button" class="staff-cust-tab active" data-tab="requests">Xác nhận Đơn hàng &amp; Dịch vụ</button>
-                        <button type="button" class="staff-cust-tab" data-tab="profiles">Hồ sơ chi tiết Khách hàng</button>
-                    </div>
+                    <div class="staff-cust-bar">
+                        <div id="staff-cust-tabs" class="staff-cust-tabs">
+                            <button type="button" class="staff-cust-tab active" data-tab="requests">Xác nhận Đơn hàng &amp; Dịch vụ</button>
+                            <button type="button" class="staff-cust-tab" data-tab="profiles">Hồ sơ chi tiết Khách hàng</button>
+                        </div>
 
-                    <div class="staff-cust-toolbar">
-                        <input type="text" id="staff-customer-search" class="staff-cust-search" placeholder="Tìm theo tên, SĐT, email, địa chỉ, mã đơn hoặc tên dịch vụ/sản phẩm...">
-                        <select id="staff-request-type-filter" class="shift-select">
-                            <option value="all">Tất cả loại</option>
-                            <option value="service">Đăng ký dịch vụ</option>
-                            <option value="order">Đơn hàng sản phẩm</option>
-                        </select>
-                        <select id="staff-request-status-filter" class="shift-select">
-                            <option value="all">Tất cả trạng thái</option>
-                            <option value="pending">Chờ xác nhận</option>
-                            <option value="confirmed">Đã xác nhận</option>
-                            <option value="recalled">Đã thu hồi</option>
-                        </select>
+                        <div class="staff-cust-filters">
+                            <select id="staff-request-type-filter" class="shift-select" aria-label="Lọc theo loại yêu cầu">
+                                <option value="all">Tất cả loại</option>
+                                <option value="service">Đăng ký dịch vụ</option>
+                                <option value="order">Đơn hàng sản phẩm</option>
+                            </select>
+                            <select id="staff-request-status-filter" class="shift-select" aria-label="Lọc theo trạng thái">
+                                <option value="all">Tất cả trạng thái</option>
+                                <option value="pending">Chờ xác nhận</option>
+                                <option value="confirmed">Đã xác nhận</option>
+                                <option value="recalled">Đã thu hồi</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div id="customer-list-container" class="customer-list-wrap"></div>
@@ -404,8 +375,8 @@
         </div>
     </div>
 
-    <script src="../../js/app-ui.js?v=20261205_ui2"></script>
-    <script src="../../js/app-data.js?v=20261205_p2"></script>
-    <script src="../../js/js-nhom-nguoi-dung/nhanvien.js?v=20261206_pay1"></script>
+    <script src="../../js/app-ui.js?v=20261225_sync1"></script>
+    <script src="../../js/app-data.js?v=20261225_sync1"></script>
+    <script src="../../js/js-nhom-nguoi-dung/nhanvien.js?v=20261225_nv4"></script>
 </body>
 </html>
