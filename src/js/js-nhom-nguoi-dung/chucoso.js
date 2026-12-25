@@ -376,16 +376,11 @@ function hienThiXemTruocAnhDichVu(nguon, ten, duPhong) {
     );
 }
 
-/* Đồng bộ chỉ số Hero và Sidebar theo báo cáo */
+/* Đồng bộ chỉ số Sidebar theo báo cáo */
 function capNhatThongKeTongQuanChuCoSo(duLieu) {
     if (!duLieu) return;
     const soDichVu = DuLieuUngDung.taiDichVu().length;
     const soSanPham = Array.isArray(duLieu.tatCaSanPham) ? duLieu.tatCaSanPham.length : DuLieuUngDung.taiSanPham().length;
-
-    capNhatHuyHieuDem("hero-rev-value", dinhDangTienDanhMuc(duLieu.doanhThuSanPham));
-    capNhatHuyHieuDem("hero-orders-pending", `${duLieu.soDonChoXacNhan} đơn`);
-    capNhatHuyHieuDem("hero-staff-count", `${duLieu.tongNhanVien} người`);
-    capNhatHuyHieuDem("hero-catalog-count", `${soSanPham} SP · ${soDichVu} DV`);
 
     capNhatHuyHieuDem("side-staff-count", duLieu.tongNhanVien);
     capNhatHuyHieuDem("side-service-count", soDichVu);
@@ -1964,66 +1959,103 @@ function hienThiBaoCao() {
     capNhatThongKeTongQuanChuCoSo(duLieu);
 
     khungKpi.innerHTML = `
-        <div class="report-kpi-card" data-kpi="staff" role="button" tabindex="0" title="Bấm để xem chi tiết nhân viên">
+        <div class="report-kpi-card kpi-tone-pink" data-kpi="staff" role="button" tabindex="0" title="Bấm để xem chi tiết nhân viên">
             <div>
                 <div class="report-kpi-top">
                     <div class="report-kpi-label">Tổng nhân viên</div>
-                    <span class="report-kpi-dot" style="background: #ff4d8d;"></span>
+                    <span class="report-kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </span>
                 </div>
                 <div class="report-kpi-value">${duLieu.tongNhanVien}</div>
                 <div class="report-kpi-sub">Đang có trong danh sách cơ sở</div>
             </div>
             <div class="report-kpi-hint">Xem chi tiết &rarr;</div>
         </div>
-        <div class="report-kpi-card" data-kpi="customers" role="button" tabindex="0" title="Bấm để xem chi tiết khách hàng &amp; tài khoản">
+        <div class="report-kpi-card kpi-tone-rose" data-kpi="customers" role="button" tabindex="0" title="Bấm để xem chi tiết khách hàng &amp; tài khoản">
             <div>
                 <div class="report-kpi-top">
                     <div class="report-kpi-label">Khách hàng</div>
-                    <span class="report-kpi-dot" style="background: #0284c7;"></span>
+                    <span class="report-kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 21a8 8 0 0 1 13.292-6"></path>
+                            <circle cx="10" cy="8" r="5"></circle>
+                            <path d="m16 19 2 2 4-4"></path>
+                        </svg>
+                    </span>
                 </div>
                 <div class="report-kpi-value">${duLieu.soKhachHang}</div>
                 <div class="report-kpi-sub">Tài khoản khách hàng đã đăng ký</div>
             </div>
             <div class="report-kpi-hint">Xem chi tiết &rarr;</div>
         </div>
-        <div class="report-kpi-card" data-kpi="bookings" role="button" tabindex="0" title="Bấm để xem chi tiết lượt đăng ký dịch vụ">
+        <div class="report-kpi-card kpi-tone-violet" data-kpi="bookings" role="button" tabindex="0" title="Bấm để xem chi tiết lượt đăng ký dịch vụ">
             <div>
                 <div class="report-kpi-top">
                     <div class="report-kpi-label">Lượt đăng ký dịch vụ</div>
-                    <span class="report-kpi-dot" style="background: #7c3aed;"></span>
+                    <span class="report-kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 2v4"></path>
+                            <path d="M16 2v4"></path>
+                            <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                            <path d="M3 10h18"></path>
+                            <path d="m9 16 2 2 4-4"></path>
+                        </svg>
+                    </span>
                 </div>
                 <div class="report-kpi-value">${duLieu.soDangKy}</div>
                 <div class="report-kpi-sub">Trong kỳ báo cáo đang chọn</div>
             </div>
             <div class="report-kpi-hint">Xem chi tiết &rarr;</div>
         </div>
-        <div class="report-kpi-card" data-kpi="orders" role="button" tabindex="0" title="Bấm để xem chi tiết &amp; xử lý đơn hàng sản phẩm">
+        <div class="report-kpi-card kpi-tone-peach" data-kpi="orders" role="button" tabindex="0" title="Bấm để xem chi tiết &amp; xử lý đơn hàng sản phẩm">
             <div>
                 <div class="report-kpi-top">
                     <div class="report-kpi-label">Đơn hàng sản phẩm</div>
-                    <span class="report-kpi-dot" style="background: #d97706;"></span>
+                    <span class="report-kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                            <path d="M3 6h18"></path>
+                            <path d="M16 10a4 4 0 0 1-8 0"></path>
+                        </svg>
+                    </span>
                 </div>
                 <div class="report-kpi-value">${duLieu.soDonHang}</div>
                 <div class="report-kpi-sub">${duLieu.soDonDaXacNhan} xác nhận · ${duLieu.soDonChoXacNhan} chờ · ${duLieu.soDonDaThuHoi} thu hồi</div>
             </div>
             <div class="report-kpi-hint">Xem chi tiết &rarr;</div>
         </div>
-        <div class="report-kpi-card" data-kpi="products" role="button" tabindex="0" title="Bấm để xem thống kê chi tiết từng sản phẩm">
+        <div class="report-kpi-card kpi-tone-mint" data-kpi="products" role="button" tabindex="0" title="Bấm để xem thống kê chi tiết từng sản phẩm">
             <div>
                 <div class="report-kpi-top">
                     <div class="report-kpi-label">Doanh thu sản phẩm</div>
-                    <span class="report-kpi-dot" style="background: #16a34a;"></span>
+                    <span class="report-kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
+                            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
+                        </svg>
+                    </span>
                 </div>
-                <div class="report-kpi-value" style="color: var(--primary);">${dinhDangTienDanhMuc(duLieu.doanhThuSanPham)}</div>
+                <div class="report-kpi-value" style="color: var(--primary-dark);">${dinhDangTienDanhMuc(duLieu.doanhThuSanPham)}</div>
                 <div class="report-kpi-sub">${duLieu.soSanPhamDaBan} sản phẩm đã bán · ${duLieu.tatCaSanPham.length} mẫu SP</div>
             </div>
             <div class="report-kpi-hint">Xem chi tiết &rarr;</div>
         </div>
-        <div class="report-kpi-card" data-kpi="shifts" role="button" tabindex="0" title="Bấm để xem chi tiết các ca trực">
+        <div class="report-kpi-card kpi-tone-teal" data-kpi="shifts" role="button" tabindex="0" title="Bấm để xem chi tiết các ca trực">
             <div>
                 <div class="report-kpi-top">
                     <div class="report-kpi-label">Ca trực trong kỳ</div>
-                    <span class="report-kpi-dot" style="background: #0d9488;"></span>
+                    <span class="report-kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </span>
                 </div>
                 <div class="report-kpi-value">${duLieu.soCaTruc}</div>
                 <div class="report-kpi-sub">${dinhDangSoGio(duLieu.tongGioTruc)} giờ · ${duLieu.soCaHoanThanh} hoàn thành · ${duLieu.soCaSapToi} sắp tới</div>
@@ -2994,10 +3026,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     /* Báo cáo, tìm kiếm và điều hướng nhanh */
     const chonKyBaoCao = document.getElementById("report-period");
-    const nutLamMoiBaoCao = document.getElementById("btn-report-refresh");
     const nutLamMoiHeader = document.getElementById("btn-header-refresh");
     const nutXuatCsvBaoCao = document.getElementById("btn-report-export");
-    const nutXuatCsvHero = document.getElementById("btn-hero-export");
     const nutInBaoCao = document.getElementById("btn-report-print");
 
     function lamMoiKhongGianChuCoSo() {
@@ -3014,17 +3044,11 @@ document.addEventListener("DOMContentLoaded", function () {
     if (chonKyBaoCao) {
         chonKyBaoCao.addEventListener("change", hienThiBaoCao);
     }
-    if (nutLamMoiBaoCao) {
-        nutLamMoiBaoCao.addEventListener("click", lamMoiKhongGianChuCoSo);
-    }
     if (nutLamMoiHeader) {
         nutLamMoiHeader.addEventListener("click", lamMoiKhongGianChuCoSo);
     }
     if (nutXuatCsvBaoCao) {
         nutXuatCsvBaoCao.addEventListener("click", xuatBaoCaoCsv);
-    }
-    if (nutXuatCsvHero) {
-        nutXuatCsvHero.addEventListener("click", xuatBaoCaoCsv);
     }
     if (nutInBaoCao) {
         nutInBaoCao.addEventListener("click", function () {
@@ -3072,16 +3096,65 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const cacMucSidebar = document.querySelectorAll(".owner-sidebar [data-scroll-target]");
+    const cacMucCuonChuCoSo = ["baocao", "nhan-su", "dich-vu", "san-pham", "thong-tin"];
+    let khoaScrollSpyChuCoSoDen = 0;
+
+    function capNhatSidebarChuCoSoActive(idMuc) {
+        if (!idMuc) return;
+        cacMucSidebar.forEach(muc => {
+            muc.classList.toggle("active", muc.getAttribute("data-scroll-target") === idMuc);
+        });
+    }
+
+    function dongBoSidebarChuCoSoTheoCuon() {
+        if (Date.now() < khoaScrollSpyChuCoSoDen) return;
+        if (window.scrollY < 32) {
+            capNhatSidebarChuCoSoActive("baocao");
+            return;
+        }
+        const vh = window.innerHeight || document.documentElement.clientHeight || 768;
+        const headerBottom = 72;
+        if ((vh + window.scrollY) >= (document.documentElement.scrollHeight - 24)) {
+            const mucCuoi = document.getElementById("thong-tin");
+            if (mucCuoi && mucCuoi.getBoundingClientRect().top < vh - 80) {
+                capNhatSidebarChuCoSoActive("thong-tin");
+                return;
+            }
+        }
+        let mucTotNhat = "baocao";
+        let maxVisible = -1;
+        cacMucCuonChuCoSo.forEach(idMuc => {
+            const el = document.getElementById(idMuc);
+            if (!el) return;
+            const rect = el.getBoundingClientRect();
+            const vis = Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, headerBottom));
+            if (vis > maxVisible) {
+                maxVisible = vis;
+                mucTotNhat = idMuc;
+            }
+        });
+        capNhatSidebarChuCoSoActive(mucTotNhat);
+    }
+
+    let choFrameCuonCCS = false;
+    window.addEventListener("scroll", function () {
+        if (choFrameCuonCCS) return;
+        choFrameCuonCCS = true;
+        window.requestAnimationFrame(function () {
+            choFrameCuonCCS = false;
+            dongBoSidebarChuCoSoTheoCuon();
+        });
+    }, { passive: true });
+
     document.querySelectorAll("[data-scroll-target]").forEach(nut => {
         nut.addEventListener("click", function (e) {
             const idDich = nut.getAttribute("data-scroll-target");
             const mucDich = idDich ? document.getElementById(idDich) : null;
             if (!mucDich) return;
             e.preventDefault();
+            capNhatSidebarChuCoSoActive(idDich);
+            khoaScrollSpyChuCoSoDen = Date.now() + 700;
             mucDich.scrollIntoView({ behavior: "smooth", block: "start" });
-            cacMucSidebar.forEach(muc => {
-                muc.classList.toggle("active", muc.getAttribute("data-scroll-target") === idDich);
-            });
         });
     });
 
@@ -3093,11 +3166,8 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     [
-        ["btn-side-add-staff", "btn-open-staff-modal"],
         ["btn-hero-add-staff", "btn-open-staff-modal"],
-        ["btn-side-add-service", "btn-open-service-modal"],
         ["btn-hero-add-service", "btn-open-service-modal"],
-        ["btn-side-add-product", "btn-open-product-modal"],
         ["btn-hero-add-product", "btn-open-product-modal"]
     ].forEach(([idKichHoat, idNutDich]) => {
         const nutKichHoat = document.getElementById(idKichHoat);
@@ -3110,6 +3180,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     hienThiBaoCao();
+    dongBoSidebarChuCoSoTheoCuon();
 
     const hopChiTietBaoCao = document.getElementById("report-detail-modal");
     const nutDongChiTietBaoCao = document.getElementById("btn-close-report-detail");

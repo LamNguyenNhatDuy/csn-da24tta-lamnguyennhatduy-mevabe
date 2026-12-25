@@ -4,30 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chủ Cơ Sở - Mẹ &amp; Bé</title>
-    <link rel="stylesheet" href="../../css/css-nhom-nguoi-dung/chucoso.css?v=20261212_final">
-    <link rel="stylesheet" href="../../css/app-ui.css?v=20261212_final2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/css-nhom-nguoi-dung/chucoso.css?v=20261225_ccs1">
+    <link rel="stylesheet" href="../../css/app-ui.css?v=20261225_sync1">
 </head>
 <body>
 
-    <!-- Thanh tiện ích quản trị -->
-    <div id="owner-top-strip" class="owner-top-strip">
-        <div class="owner-top-inner">
-            <div class="owner-top-left">
-                <span>Hệ thống <strong>Mẹ &amp; Bé · Chi nhánh Trà Vinh</strong></span>
-                <span class="strip-sep" aria-hidden="true">|</span>
-                <span>Hotline CSKH: <strong>0326483623</strong></span>
-            </div>
-            <div class="owner-top-links">
-                <a href="#baocao" class="nav-link">Báo cáo</a>
-                <a href="#nhan-su" class="nav-link">Nhân sự</a>
-                <a href="#dich-vu" class="nav-link">Dịch vụ</a>
-                <a href="#san-pham" class="nav-link">Sản phẩm</a>
-                <a href="#thong-tin" class="nav-link">Cơ sở</a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Header quản trị -->
+    <!-- Header quản trị 1 hàng đồng bộ với Trang Khách hàng & Nhân viên -->
     <header class="header">
         <div class="header-container">
             <a href="chucoso.html" class="logo">
@@ -38,7 +23,7 @@
             <form id="owner-global-search-form" class="header-search-form" role="search">
                 <input type="text" id="owner-global-search" class="header-search-input" placeholder="Tìm nhân viên, dịch vụ, mã SP..." autocomplete="off">
                 <button type="submit" class="header-search-btn" aria-label="Tìm kiếm">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="7"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
@@ -47,10 +32,9 @@
 
             <div class="header-right">
                 <button type="button" id="btn-header-refresh" class="header-sync-btn" title="Làm mới dữ liệu từ LocalStorage">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polyline points="23 4 23 10 17 10"></polyline>
-                        <polyline points="1 20 1 14 7 14"></polyline>
-                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                        <path d="M21 3v5h-5"></path>
                     </svg>
                     <span>Làm mới dữ liệu</span>
                 </button>
@@ -66,14 +50,21 @@
     <!-- Bố cục 2 cột Admin: Sidebar trái + Workspace phải -->
     <div class="owner-shell">
 
-        <!-- Sidebar điều hướng trái -->
+        <!-- Sidebar điều hướng trái (Lucide Icons nét mảnh đồng bộ pastel) -->
         <aside class="owner-sidebar" aria-label="Menu quản trị Chủ cơ sở">
             <div class="owner-side-section-label">Điều hành</div>
             <ul id="owner-sidebar-nav" class="owner-side-list">
                 <li>
                     <button type="button" class="owner-side-item active" data-scroll-target="baocao">
                         <span class="owner-side-left">
-                            <span class="owner-side-dot" style="background:#ff4d8d;"></span>
+                            <span class="owner-side-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 3v18h18"></path>
+                                    <path d="M18 17V9"></path>
+                                    <path d="M13 17V5"></path>
+                                    <path d="M8 17v-3"></path>
+                                </svg>
+                            </span>
                             <span>Tổng quan &amp; Báo cáo</span>
                         </span>
                         <span class="owner-side-arrow" aria-hidden="true">&rsaquo;</span>
@@ -82,7 +73,17 @@
                 <li>
                     <button type="button" class="owner-side-item" data-scroll-target="thong-tin">
                         <span class="owner-side-left">
-                            <span class="owner-side-dot" style="background:#64748b;"></span>
+                            <span class="owner-side-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path>
+                                    <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path>
+                                    <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path>
+                                    <path d="M10 6h4"></path>
+                                    <path d="M10 10h4"></path>
+                                    <path d="M10 14h4"></path>
+                                    <path d="M10 18h4"></path>
+                                </svg>
+                            </span>
                             <span>Thông tin cơ sở</span>
                         </span>
                         <span class="owner-side-arrow" aria-hidden="true">&rsaquo;</span>
@@ -96,7 +97,14 @@
                 <li>
                     <button type="button" class="owner-side-item" data-scroll-target="nhan-su">
                         <span class="owner-side-left">
-                            <span class="owner-side-dot" style="background:#0284c7;"></span>
+                            <span class="owner-side-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                            </span>
                             <span>Quản lý nhân sự</span>
                         </span>
                         <span id="side-staff-count" class="owner-side-count">0</span>
@@ -105,7 +113,11 @@
                 <li>
                     <button type="button" class="owner-side-item" data-scroll-target="dich-vu">
                         <span class="owner-side-left">
-                            <span class="owner-side-dot" style="background:#db2777;"></span>
+                            <span class="owner-side-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                                </svg>
+                            </span>
                             <span>Quản lý dịch vụ</span>
                         </span>
                         <span id="side-service-count" class="owner-side-count">0</span>
@@ -114,7 +126,14 @@
                 <li>
                     <button type="button" class="owner-side-item" data-scroll-target="san-pham">
                         <span class="owner-side-left">
-                            <span class="owner-side-dot" style="background:#d97706;"></span>
+                            <span class="owner-side-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m7.5 4.27 9 5.15"></path>
+                                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+                                    <path d="m3.3 7 8.7 5 8.7-5"></path>
+                                    <path d="M12 22V12"></path>
+                                </svg>
+                            </span>
                             <span>Quản lý sản phẩm</span>
                         </span>
                         <span id="side-product-count" class="owner-side-count">0</span>
@@ -128,7 +147,12 @@
                 <li>
                     <button type="button" class="owner-side-item" data-open-kpi="customers">
                         <span class="owner-side-left">
-                            <span class="owner-side-dot" style="background:#8b5cf6;"></span>
+                            <span class="owner-side-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="8" r="5"></circle>
+                                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                                </svg>
+                            </span>
                             <span>Khách hàng &amp; TK</span>
                         </span>
                         <span class="owner-side-arrow" aria-hidden="true">&rsaquo;</span>
@@ -137,7 +161,13 @@
                 <li>
                     <button type="button" class="owner-side-item" data-open-kpi="orders">
                         <span class="owner-side-left">
-                            <span class="owner-side-dot" style="background:#10b981;"></span>
+                            <span class="owner-side-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                                    <path d="M3 6h18"></path>
+                                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                                </svg>
+                            </span>
                             <span>Đơn hàng sản phẩm</span>
                         </span>
                         <span class="owner-side-right">
@@ -149,7 +179,15 @@
                 <li>
                     <button type="button" class="owner-side-item" data-open-kpi="bookings">
                         <span class="owner-side-left">
-                            <span class="owner-side-dot" style="background:#ec4899;"></span>
+                            <span class="owner-side-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M8 2v4"></path>
+                                    <path d="M16 2v4"></path>
+                                    <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                                    <path d="M3 10h18"></path>
+                                    <path d="m9 16 2 2 4-4"></path>
+                                </svg>
+                            </span>
                             <span>Đăng ký dịch vụ</span>
                         </span>
                         <span class="owner-side-arrow" aria-hidden="true">&rsaquo;</span>
@@ -158,68 +196,56 @@
                 <li>
                     <button type="button" class="owner-side-item" data-open-kpi="shifts">
                         <span class="owner-side-left">
-                            <span class="owner-side-dot" style="background:#0891b2;"></span>
+                            <span class="owner-side-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                            </span>
                             <span>Ca trực nhân viên</span>
                         </span>
                         <span class="owner-side-arrow" aria-hidden="true">&rsaquo;</span>
                     </button>
                 </li>
             </ul>
-
-            <div class="owner-side-quick-box">
-                <div class="owner-side-quick-title">Thao tác tạo nhanh</div>
-                <div class="owner-side-quick-btns">
-                    <button type="button" id="btn-side-add-staff" class="owner-quick-chip">+ Nhân viên</button>
-                    <button type="button" id="btn-side-add-service" class="owner-quick-chip">+ Dịch vụ</button>
-                    <button type="button" id="btn-side-add-product" class="owner-quick-chip">+ Sản phẩm</button>
-                </div>
-            </div>
         </aside>
 
         <!-- Vùng nội dung chính -->
         <main class="container">
 
-            <!-- Banner tổng quan điều hành -->
-            <section class="owner-hero-card" aria-label="Tổng quan điều hành">
-                <div class="owner-hero-left">
-                    <span class="owner-hero-tag">Bảng Điều Khiển Chủ Cơ Sở</span>
-                    <h1 class="owner-hero-title">Quản Trị Hệ Thống Mẹ &amp; Bé</h1>
-                    <p class="owner-hero-sub">Theo dõi doanh thu sản phẩm, đơn đặt hàng, lịch trực điều dưỡng và đồng bộ danh mục trực tiếp sang trang Nhân viên &amp; Khách hàng.</p>
-                    <div class="owner-hero-actions">
-                        <button type="button" id="btn-hero-add-product" class="btn-hero-white">+ Thêm Sản Phẩm</button>
-                        <button type="button" id="btn-hero-add-service" class="btn-hero-outline">+ Thêm Dịch Vụ</button>
-                        <button type="button" id="btn-hero-add-staff" class="btn-hero-outline">+ Mở TK Nhân Viên</button>
-                        <button type="button" id="btn-hero-export" class="btn-hero-outline">Xuất CSV</button>
-                    </div>
+            <!-- Hàng tiêu đề gọn gàng + cụm nút thao tác nhanh -->
+            <div class="owner-page-head" aria-label="Tiêu đề và thao tác nhanh">
+                <div>
+                    <h1 class="owner-page-title">Tổng quan &amp; Báo cáo Hệ thống</h1>
+                    <p class="owner-page-sub">Nhấp vào 6 thẻ chỉ số bên dưới để xem chi tiết, sửa hoặc xóa dữ liệu hệ thống.</p>
                 </div>
-                <div class="owner-hero-metrics">
-                    <div class="hero-metric-box">
-                        <span>Doanh thu SP trong kỳ</span>
-                        <strong id="hero-rev-value">0đ</strong>
-                    </div>
-                    <div class="hero-metric-box">
-                        <span>Đơn hàng chờ xử lý</span>
-                        <strong id="hero-orders-pending">0 đơn</strong>
-                    </div>
-                    <div class="hero-metric-box">
-                        <span>Nhân sự cơ sở</span>
-                        <strong id="hero-staff-count">0 người</strong>
-                    </div>
-                    <div class="hero-metric-box">
-                        <span>Danh mục đang bán</span>
-                        <strong id="hero-catalog-count">0 SP · 0 DV</strong>
-                    </div>
+                <div class="owner-quick-actions">
+                    <button type="button" id="btn-hero-add-product" class="btn-quick-primary">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14"></path>
+                            <path d="M12 5v14"></path>
+                        </svg>
+                        <span>Sản phẩm</span>
+                    </button>
+                    <button type="button" id="btn-hero-add-service" class="btn-quick-soft">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14"></path>
+                            <path d="M12 5v14"></path>
+                        </svg>
+                        <span>Dịch vụ</span>
+                    </button>
+                    <button type="button" id="btn-hero-add-staff" class="btn-quick-soft">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14"></path>
+                            <path d="M12 5v14"></path>
+                        </svg>
+                        <span>Nhân viên</span>
+                    </button>
                 </div>
-            </section>
+            </div>
 
             <!-- Báo cáo & thống kê -->
-            <section id="baocao" class="card">
-                <div class="section-head-row">
-                    <div>
-                        <h2 class="card-title section-head-title">Báo Cáo &amp; Thống Kê</h2>
-                        <p class="section-head-sub">Nhấp vào 6 thẻ chỉ số bên dưới để xem chi tiết, sửa hoặc xóa dữ liệu hệ thống.</p>
-                    </div>
-                </div>
+            <section id="baocao" class="card card-report">
                 <div class="card-content">
                     <div class="report-toolbar">
                         <div class="report-filter">
@@ -232,9 +258,22 @@
                             </select>
                         </div>
                         <div class="report-actions">
-                            <button type="button" id="btn-report-refresh" class="btn-secondary">Làm mới</button>
-                            <button type="button" id="btn-report-export" class="btn-primary">Xuất CSV</button>
-                            <button type="button" id="btn-report-print" class="btn-secondary">In báo cáo</button>
+                            <button type="button" id="btn-report-export" class="btn-primary">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                <span>Xuất CSV</span>
+                            </button>
+                            <button type="button" id="btn-report-print" class="btn-secondary">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                                    <rect width="12" height="8" x="6" y="14"></rect>
+                                </svg>
+                                <span>In báo cáo</span>
+                            </button>
                         </div>
                     </div>
 
@@ -960,8 +999,8 @@
         </div>
     </div>
 
-    <script src="../../js/app-ui.js?v=20261205_ui2"></script>
-    <script src="../../js/app-data.js?v=20261205_p2"></script>
-    <script src="../../js/js-nhom-nguoi-dung/chucoso.js?v=20261206_pay1"></script>
+    <script src="../../js/app-ui.js?v=20261225_sync1"></script>
+    <script src="../../js/app-data.js?v=20261225_sync1"></script>
+    <script src="../../js/js-nhom-nguoi-dung/chucoso.js?v=20261225_ccs1"></script>
 </body>
 </html>
