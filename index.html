@@ -4,31 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mẹ &amp; Bé - Chăm Sóc Tận Tâm &amp; Mua Sắm Chính Hãng</title>
-    <link rel="stylesheet" href="./src/css/css-nhom-nguoi-dung/khachhang.css?v=20261212_final3">
-    <link rel="stylesheet" href="./src/css/app-ui.css?v=20261212_final2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./src/css/css-nhom-nguoi-dung/khachhang.css?v=20261225_sync2">
+    <link rel="stylesheet" href="./src/css/app-ui.css?v=20261225_sync1">
 </head>
 <body data-base-path="./src/" data-guest-preview="true">
 
-    <!-- Thanh tiện ích trên cùng -->
-    <div class="top-promo-strip">
-        <div class="top-strip-inner">
-            <div class="top-strip-left">
-                <span>Mua hàng &amp; CSKH: <strong>0326483623</strong> <span class="strip-free-pill">Free</span></span>
-                <span class="strip-sep" aria-hidden="true">|</span>
-                <span>Chi nhánh Trà Vinh · Đường D5, Hòa Thuận</span>
-                <span class="strip-sep" aria-hidden="true">|</span>
-                <span>Giao hàng Siêu tốc 1H &amp; Chăm sóc tại nhà</span>
-            </div>
-            <nav class="top-strip-nav" aria-label="Điều hướng nhanh">
-                <a href="#dich-vu" class="nav-link">Dịch vụ</a>
-                <a href="#san-pham" class="nav-link">Sản phẩm</a>
-                <a href="#thong-tin" class="nav-link" data-jump-tab="offers">Ưu đãi</a>
-                <a href="#lien-he" class="nav-link">Liên hệ</a>
-            </nav>
-        </div>
-    </div>
-
-    <!-- Header chính -->
+    <!-- Header 1 hàng duy nhất đồng bộ -->
     <header class="header">
         <div class="header-container">
             <a href="index.html" class="logo">
@@ -38,17 +22,22 @@
             <form id="header-search-form" class="header-search-form" role="search">
                 <input type="text" id="header-search-input" class="header-search-input" placeholder="Tìm sản phẩm, dịch vụ Mẹ &amp; Bé..." autocomplete="off">
                 <button type="submit" id="btn-header-search" class="header-search-btn" aria-label="Tìm kiếm">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="7"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
                 </button>
             </form>
 
+            <nav class="header-quick-nav" aria-label="Điều hướng chính">
+                <a href="#dich-vu" class="header-nav-btn is-service active" data-header-nav="dichvu">Dịch vụ</a>
+                <a href="#san-pham" class="header-nav-btn is-product" data-header-nav="sanpham">Sản phẩm</a>
+            </nav>
+
             <div class="header-right">
                 <button type="button" id="btn-open-cart" class="header-action-btn" aria-label="Mở giỏ hàng">
                     <span class="header-icon-wrap">
-                        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="9" cy="21" r="1"></circle>
                             <circle cx="20" cy="21" r="1"></circle>
                             <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
@@ -60,7 +49,7 @@
 
                 <button type="button" id="btn-open-offers" class="header-action-btn" aria-label="Xem ưu đãi">
                     <span class="header-icon-wrap">
-                        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                         </svg>
@@ -69,19 +58,17 @@
                     <span class="header-action-label">Ưu đãi</span>
                 </button>
 
-                <div class="header-promo-pill" title="Ưu đãi Mẹ &amp; Bé">
-                    <span>CHĂM SÓC TẬN TÂM</span>
+                <div class="header-auth-slot">
+                    <div id="guest-auth-actions" class="guest-auth-actions">
+                        <a href="./src/html/html-dangki-dangnhap/login.html" class="btn-guest-login">Đăng nhập</a>
+                        <a href="./src/html/html-dangki-dangnhap/register.html" class="btn-guest-register">Đăng ký</a>
+                    </div>
+                    <a href="#thong-tin" class="header-user hidden" data-jump-tab="profile">
+                        <span id="header-avatar"></span>
+                        <span id="header-username">Khách hàng</span>
+                    </a>
+                    <button type="button" id="btn-logout" class="btn-logout hidden">Đăng xuất</button>
                 </div>
-
-                <div id="guest-auth-actions" class="guest-auth-actions">
-                    <a href="./src/html/html-dangki-dangnhap/login.html" class="btn-guest-login">Đăng nhập</a>
-                    <a href="./src/html/html-dangki-dangnhap/register.html" class="btn-guest-register">Đăng ký</a>
-                </div>
-                <a href="#thong-tin" class="header-user hidden" data-jump-tab="profile">
-                    <span id="header-avatar"></span>
-                    <span id="header-username">Khách hàng</span>
-                </a>
-                <button type="button" id="btn-logout" class="btn-logout hidden">Đăng xuất</button>
             </div>
         </div>
     </header>
@@ -186,9 +173,9 @@
                     </button>
                 </li>
 
-                <li class="kh-sidebar-divider" aria-hidden="true"></li>
+                <li class="kh-sidebar-divider kh-sidebar-member-only hidden" aria-hidden="true"></li>
 
-                <li>
+                <li class="kh-sidebar-member-only hidden">
                     <button type="button" class="kh-sidebar-item" data-side-action="tab" data-value="orders">
                         <span class="kh-side-left">
                             <span class="kh-side-dot" style="background:#f59e0b;"></span>
@@ -197,7 +184,7 @@
                         <span class="kh-side-arrow" aria-hidden="true">&rsaquo;</span>
                     </button>
                 </li>
-                <li>
+                <li class="kh-sidebar-member-only hidden">
                     <button type="button" class="kh-sidebar-item" data-side-action="tab" data-value="services">
                         <span class="kh-side-left">
                             <span class="kh-side-dot" style="background:#7c3aed;"></span>
@@ -206,7 +193,7 @@
                         <span class="kh-side-arrow" aria-hidden="true">&rsaquo;</span>
                     </button>
                 </li>
-                <li>
+                <li class="kh-sidebar-member-only hidden">
                     <button type="button" class="kh-sidebar-item" data-side-action="tab" data-value="offers">
                         <span class="kh-side-left">
                             <span class="kh-side-dot" style="background:#ec4899;"></span>
@@ -215,7 +202,7 @@
                         <span class="kh-side-arrow" aria-hidden="true">&rsaquo;</span>
                     </button>
                 </li>
-                <li>
+                <li class="kh-sidebar-member-only hidden">
                     <button type="button" class="kh-sidebar-item" data-side-action="tab" data-value="profile">
                         <span class="kh-side-left">
                             <span class="kh-side-dot" style="background:#64748b;"></span>
@@ -235,55 +222,29 @@
                 <div id="hero-main-slider" class="hero-main-slider"></div>
                 <div class="hero-side-banners">
                     <div id="hero-side-slider-top" class="hero-mini-slider"></div>
-                    <div id="hero-side-slider-bottom" class="hero-mini-slider hero-mini-slider-blue"></div>
+                    <div id="hero-side-slider-bottom" class="hero-mini-slider hero-mini-slider-mint"></div>
                 </div>
             </section>
-
-            <!-- Thanh giới thiệu chế độ xem trước -->
-            <div id="guest-welcome-bar" class="guest-welcome-bar">
-                <div class="guest-welcome-left">
-                    <span class="guest-welcome-badge">Chế độ xem trước</span>
-                    <span>Quý khách đang xem danh mục sản phẩm, dịch vụ &amp; ưu đãi Mẹ &amp; Bé. Đăng nhập để mua hàng &amp; đặt lịch tận nhà.</span>
-                </div>
-                <a href="./src/html/html-dangki-dangnhap/login.html" id="guest-bar-login-btn" class="btn-guest-login">Đăng nhập ngay</a>
-            </div>
 
             <!-- Dịch vụ -->
             <section id="dich-vu" class="card product-section-card">
                 <div class="product-section-top">
-                    <div>
-                        <h2 class="card-title" style="border-bottom: none; margin-bottom: 4px; padding-bottom: 0;">Dịch Vụ Chăm Sóc Mẹ &amp; Bé</h2>
+                    <div class="section-heading-inline">
+                        <h2 class="card-title section-heading-title">Dịch Vụ Chăm Sóc Mẹ &amp; Bé</h2>
                         <p id="service-result-count" class="product-result-count">Đang hiển thị 9 dịch vụ chăm sóc</p>
                     </div>
                     <div class="product-top-actions">
-                        <div class="product-search-wrap">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="11" cy="11" r="8"></circle>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                            </svg>
-                            <input type="text" id="service-search" placeholder="Tìm tắm bé, thông tia sữa, bảo mẫu...">
-                        </div>
                         <a href="#thong-tin" id="btn-view-booked-services" class="btn-primary btn-cart-inline" data-jump-tab="services">
                             Đã đăng ký (<span id="inline-service-count">0</span>)
                         </a>
                     </div>
                 </div>
 
-                <!-- Bộ lọc dịch vụ -->
+                <!-- Bộ lọc dịch vụ gọn gàng -->
                 <div class="product-filter-bar">
-                    <div class="filter-groups-row">
-                        <div class="filter-group">
-                            <div class="filter-group-label">Nhóm dịch vụ</div>
-                            <div class="filter-pills" id="filter-service-category-pills">
-                                <button type="button" class="filter-pill active" data-filter="category" data-value="all">Tất cả</button>
-                                <button type="button" class="filter-pill" data-filter="category" data-value="Chăm sóc Bé">Chăm sóc Bé</button>
-                                <button type="button" class="filter-pill" data-filter="category" data-value="Chăm sóc Mẹ">Chăm sóc Mẹ</button>
-                                <button type="button" class="filter-pill" data-filter="category" data-value="Y tế &amp; Dinh dưỡng">Y tế &amp; Dinh dưỡng</button>
-                            </div>
-                        </div>
-
-                        <div class="filter-group">
-                            <div class="filter-group-label">Đối tượng</div>
+                    <div class="filter-groups-row is-compact-row">
+                        <div class="filter-group is-inline-group">
+                            <span class="filter-group-label">Đối tượng:</span>
                             <div class="filter-pills" id="filter-service-target-pills">
                                 <button type="button" class="filter-pill" data-filter="target" data-value="Bé sơ sinh">Bé sơ sinh</button>
                                 <button type="button" class="filter-pill" data-filter="target" data-value="Trẻ nhỏ">Trẻ nhỏ</button>
@@ -292,8 +253,10 @@
                             </div>
                         </div>
 
-                        <div class="filter-group">
-                            <div class="filter-group-label">Hình thức</div>
+                        <span class="filter-inline-sep" aria-hidden="true"></span>
+
+                        <div class="filter-group is-inline-group">
+                            <span class="filter-group-label">Hình thức:</span>
                             <div class="filter-pills" id="filter-service-location-pills">
                                 <button type="button" class="filter-pill" data-filter="location" data-value="Tại nhà">Tại nhà</button>
                                 <button type="button" class="filter-pill" data-filter="location" data-value="Tại cơ sở">Tại cơ sở</button>
@@ -301,7 +264,7 @@
                         </div>
 
                         <button type="button" id="btn-reset-service-filters" class="btn-filter-all" title="Xóa tất cả bộ lọc">
-                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
                             </svg>
                             <span>Tất cả</span>
@@ -348,41 +311,22 @@
             <!-- Sản phẩm -->
             <section id="san-pham" class="card product-section-card">
                 <div class="product-section-top">
-                    <div>
-                        <h2 class="card-title" style="border-bottom: none; margin-bottom: 4px; padding-bottom: 0;">Sản Phẩm Thiết Yếu Cho Mẹ &amp; Bé</h2>
+                    <div class="section-heading-inline">
+                        <h2 class="card-title section-heading-title">Sản Phẩm Thiết Yếu Cho Mẹ &amp; Bé</h2>
                         <p id="product-result-count" class="product-result-count">Đang hiển thị 12 sản phẩm</p>
                     </div>
                     <div class="product-top-actions">
-                        <div class="product-search-wrap">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="11" cy="11" r="8"></circle>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                            </svg>
-                            <input type="text" id="product-search" placeholder="Tìm sữa, tã bỉm, bình sữa...">
-                        </div>
                         <button type="button" id="btn-open-cart-inline" class="btn-primary btn-cart-inline">
                             Giỏ hàng (<span id="inline-cart-count">0</span>)
                         </button>
                     </div>
                 </div>
 
-                <!-- Bộ lọc sản phẩm -->
+                <!-- Bộ lọc sản phẩm gọn gàng -->
                 <div class="product-filter-bar">
-                    <div class="filter-groups-row">
-                        <div class="filter-group">
-                            <div class="filter-group-label">Dòng sản phẩm</div>
-                            <div class="filter-pills" id="filter-category-pills">
-                                <button type="button" class="filter-pill active" data-filter="category" data-value="all">Tất cả</button>
-                                <button type="button" class="filter-pill" data-filter="category" data-value="Sữa &amp; Dinh dưỡng">Sữa &amp; Dinh dưỡng</button>
-                                <button type="button" class="filter-pill" data-filter="category" data-value="Tã &amp; Bỉm">Tã &amp; Bỉm</button>
-                                <button type="button" class="filter-pill" data-filter="category" data-value="Bình sữa &amp; Ăn dặm">Bình sữa &amp; Ăn dặm</button>
-                                <button type="button" class="filter-pill" data-filter="category" data-value="Chăm sóc da &amp; Tắm gội">Chăm sóc da</button>
-                                <button type="button" class="filter-pill" data-filter="category" data-value="Mẹ bầu &amp; Sau sinh">Mẹ bầu &amp; Sau sinh</button>
-                            </div>
-                        </div>
-
-                        <div class="filter-group">
-                            <div class="filter-group-label">Theo tuổi</div>
+                    <div class="filter-groups-row is-compact-row">
+                        <div class="filter-group is-inline-group">
+                            <span class="filter-group-label">Theo tuổi:</span>
                             <div class="filter-pills" id="filter-age-pills">
                                 <button type="button" class="filter-pill" data-filter="age" data-value="0 - 6 tháng">0 - 6 tháng</button>
                                 <button type="button" class="filter-pill" data-filter="age" data-value="6 - 12 tháng">6 - 12 tháng</button>
@@ -391,19 +335,10 @@
                             </div>
                         </div>
 
-                        <div class="filter-group">
-                            <div class="filter-group-label">Phân loại</div>
-                            <div class="filter-pills" id="filter-type-pills">
-                                <button type="button" class="filter-pill" data-filter="type" data-value="Hộp / Lon">Hộp / Lon</button>
-                                <button type="button" class="filter-pill" data-filter="type" data-value="Gói / Bịch">Gói / Bịch</button>
-                                <button type="button" class="filter-pill" data-filter="type" data-value="Combo / Thùng">Combo / Thùng</button>
-                                <button type="button" class="filter-pill" data-filter="type" data-value="Chai / Tuýp">Chai / Tuýp</button>
-                                <button type="button" class="filter-pill" data-filter="type" data-value="Dụng cụ">Dụng cụ</button>
-                            </div>
-                        </div>
+                        <span class="filter-inline-sep" aria-hidden="true"></span>
 
-                        <div class="filter-group">
-                            <div class="filter-group-label">Dịch Vụ Vận Chuyển</div>
+                        <div class="filter-group is-inline-group">
+                            <span class="filter-group-label">Vận chuyển:</span>
                             <div class="filter-pills" id="filter-shipping-pills">
                                 <button type="button" class="filter-pill" data-filter="shipping" data-value="Siêu tốc 1H">Siêu tốc 1H</button>
                                 <button type="button" class="filter-pill" data-filter="shipping" data-value="Giao nhanh trong ngày">Trong ngày</button>
@@ -411,7 +346,7 @@
                         </div>
 
                         <button type="button" id="btn-reset-filters" class="btn-filter-all" title="Xóa tất cả bộ lọc">
-                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
                             </svg>
                             <span>Tất cả</span>
@@ -704,8 +639,8 @@
     <!-- Toast thông báo -->
     <div id="kh-toast" class="kh-toast hidden" role="status" aria-live="polite"></div>
 
-    <script src="./src/js/app-ui.js?v=20261205_ui2"></script>
-    <script src="./src/js/app-data.js?v=20261205_p2"></script>
-    <script src="./src/js/js-nhom-nguoi-dung/khachhang.js?v=20261212_final"></script>
+    <script src="./src/js/app-ui.js?v=20261225_sync1"></script>
+    <script src="./src/js/app-data.js?v=20261225_sync1"></script>
+    <script src="./src/js/js-nhom-nguoi-dung/khachhang.js?v=20261225_sync1"></script>
 </body>
 </html>

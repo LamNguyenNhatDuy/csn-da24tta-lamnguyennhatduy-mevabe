@@ -4,30 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng Nhập - Mẹ &amp; Bé</title>
-    <link rel="stylesheet" href="../../css/css-dangki-dangnhap/auth.css?v=20261212_final3">
-    <link rel="stylesheet" href="../../css/app-ui.css?v=20261205_ui">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/css-dangki-dangnhap/auth.css?v=20261225_sync3">
+    <link rel="stylesheet" href="../../css/app-ui.css?v=20261225_sync1">
 </head>
 <body>
 
-    <div class="auth-top-strip">
-        Mẹ &amp; Bé Trà Vinh · Chăm sóc Mẹ &amp; Bé tận tâm tại nhà · Hotline: 0326483623
-    </div>
-
     <header class="header">
         <div class="header-container">
-            <a href="login.html" class="logo">
-                <span class="logo-icon"></span>
-                <span class="logo-text-group">
-                    <span class="logo-text">Mẹ &amp; Bé</span>
-                    <span class="logo-sub">Chăm sóc &amp; Sản phẩm thiết yếu</span>
-                </span>
+            <a href="../../../index.html" class="logo">
+                <span class="logo-text">Mẹ &amp; Bé</span>
             </a>
 
-            <nav class="nav">
+            <nav class="nav" aria-label="Điều hướng xác thực">
                 <a href="../../../index.html" class="nav-link">Trang chủ</a>
                 <a href="login.html" class="nav-link active">Đăng nhập</a>
                 <a href="register.html" class="nav-link">Đăng ký</a>
-                <a href="forgot-password.html" class="nav-link">Quên mật khẩu</a>
             </nav>
         </div>
     </header>
@@ -37,12 +31,24 @@
             <aside class="auth-showcase">
                 <div class="auth-showcase-top">
                     <span class="showcase-pill">Hệ Thống Mẹ &amp; Bé Chính Quy</span>
-                    <h2 class="showcase-title">Đồng hành chăm sóc Mẹ bầu, Mẹ sau sinh &amp; Bé yêu</h2>
+                    <h2 class="showcase-title">Chăm sóc Mẹ bầu, Mẹ sau sinh &amp; Bé yêu</h2>
                     <p class="showcase-desc">
-                        Đặt lịch điều dưỡng chăm sóc tại nhà, chọn mua sữa, tã bỉm, đồ ăn dặm chính hãng và quản lý lịch trình thuận tiện trên một nền tảng.
+                        Đặt lịch điều dưỡng chăm sóc tại nhà, chọn mua sữa, tã bỉm, đồ ăn dặm chính hãng và theo dõi lịch trình thuận tiện trên một nền tảng.
                     </p>
 
-                    <div id="auth-banner-slider" class="auth-banner-slider" data-page="login"></div>
+                    <div class="auth-visual-frame" aria-label="Hình ảnh chăm sóc Mẹ và Bé">
+                        <div class="auth-visual-main">
+                            <img src="../../assets/services/me-sau-sinh.jpg" alt="Chăm sóc phục hồi mẹ sau sinh dịu nhẹ">
+                        </div>
+                        <div class="auth-visual-side">
+                            <div class="auth-visual-sub">
+                                <img src="../../assets/services/tam-be.jpg" alt="Tắm bé sơ sinh thảo dược an toàn">
+                            </div>
+                            <div class="auth-visual-sub">
+                                <img src="../../assets/banners/hero-milk-diapers.jpg" alt="Sản phẩm Mẹ và Bé chính hãng">
+                            </div>
+                        </div>
+                    </div>
 
                     <div class="auth-trust-pills">
                         <span class="auth-trust-pill">Chính hãng 100%</span>
@@ -100,7 +106,11 @@
                     </div>
 
                     <div class="auth-inline-row">
-                        <a href="forgot-password.html" class="auth-link" style="font-size: 0.86rem;">Quên mật khẩu?</a>
+                        <label class="remember-check" for="remember-login">
+                            <input type="checkbox" id="remember-login">
+                            <span>Ghi nhớ đăng nhập</span>
+                        </label>
+                        <a href="forgot-password.html" class="auth-link auth-forgot-link">Quên mật khẩu?</a>
                     </div>
 
                     <div id="login-error" class="error-message"></div>
@@ -121,8 +131,8 @@
         © 2026 Mẹ &amp; Bé · Hệ thống chăm sóc sức khỏe &amp; mua sắm dành cho Mẹ và Bé.
     </footer>
 
-    <script src="../../js/app-ui.js?v=20261205_ui"></script>
-    <script src="../../js/app-data.js?v=20261205_p2"></script>
-    <script src="../../js/js-dangki-dangnhap/auth.js?v=20261212_final"></script>
+    <script src="../../js/app-ui.js?v=20261225_sync1"></script>
+    <script src="../../js/app-data.js?v=20261225_sync1"></script>
+    <script src="../../js/js-dangki-dangnhap/auth.js?v=20261225_sync3"></script>
 </body>
 </html>

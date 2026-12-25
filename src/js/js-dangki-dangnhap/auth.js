@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
+    const KHOA_GHI_NHO_TAI_KHOAN = "mevabe_ghinho_taikhoan";
     const nhanVaiTro = {
         khachhang: "Khách Hàng",
         nhanvien: "Nhân Viên",
@@ -45,196 +46,6 @@ document.addEventListener("DOMContentLoaded", function () {
         theLoi.textContent = thongBao;
         theLoi.style.display = "block";
     }
-
-    // Banner tự động chạy trang xác thực (đồng bộ phong cách sống động như trang Khách hàng)
-    (function khoiTaoBannerXacThuc() {
-        const khungBanner = document.getElementById("auth-banner-slider");
-        if (!khungBanner) return;
-
-        function chuanHoaAnhXacThuc(duongDanTuSrc) {
-            if (!duongDanTuSrc) return "";
-            if (window.DuLieuUngDung && typeof DuLieuUngDung.chuanHoaDuongDanAnh === "function") {
-                return DuLieuUngDung.chuanHoaDuongDanAnh(duongDanTuSrc);
-            }
-            const hauTo = String(duongDanTuSrc).indexOf("assets/products/") === 0 ? "?v=20261205_p2" : "?v=20261205_bn3";
-            return "../../" + String(duongDanTuSrc).replace(/^(?:\.\/|(?:\.\.\/)+)/, "") + hauTo;
-        }
-
-        const danhSachSlideGoc = [
-            {
-                fullPoster: true,
-                tieude: "Sữa Thùng Sale Đậm Đến 30% & 100% Quà To",
-                posterSrc: "assets/banners/hero-sua-thung-sale.jpg",
-                duongdan: "../../../index.html#san-pham"
-            },
-            {
-                nhan: "CHĂM SÓC MẸ SAU SINH",
-                tieude: "THÔNG TIA SỮA & XÔNG HƠI",
-                tiento: "GIẢM",
-                chiso: "20%",
-                tem: "SIÊU TỐC 1H",
-                phu: "& TẶNG LƯỢT KIỂM TRA SỮA MẸ",
-                thoigian: "Tại nhà 1H · Sóng siêu âm",
-                conDauGoc: "ĐẶT LỊCH 1H",
-                nut: "Đặt lịch ngay",
-                duongdan: "../../../index.html#dich-vu",
-                maunen: "radial-gradient(circle at 66% 42%, #ff7aa8 0%, #e11d48 54%, #9f1239 100%)",
-                hinhChinh: "assets/services/thong-sua.jpg",
-                hinhTrai: "assets/services/me-sau-sinh.jpg",
-                hinhPhai: "assets/products/sp-012.jpg"
-            },
-            {
-                nhan: "TẮM BÉ & THỦY LIỆU",
-                tieude: "TẮM BÉ CHUẨN Y KHOA",
-                tiento: "CHỈ TỪ",
-                chiso: "280K",
-                tem: "ƯU ĐÃI HOT",
-                phu: "& VỆ SINH RỐN + MASSAGE NGỦ NGON",
-                thoigian: "Tại nhà & Hồ thủy liệu 37°C",
-                conDauGoc: "VÔ TRÙNG 100%",
-                nut: "Xem dịch vụ bé",
-                duongdan: "../../../index.html#dich-vu",
-                maunen: "radial-gradient(circle at 66% 42%, #38bdf8 0%, #0284c7 55%, #1e40af 100%)",
-                hinhChinh: "assets/services/tam-be.jpg",
-                hinhTrai: "assets/services/boi-thuy-lieu.jpg",
-                hinhPhai: "assets/products/sp-009.jpg"
-            },
-            {
-                nhan: "BÌNH SỮA & ĂN DẶM",
-                tieude: "COMBO PHILIPS AVENT & HIPP",
-                tiento: "ĐẾN",
-                chiso: "21%",
-                tem: "CHÍNH HÃNG",
-                phu: "& TẶNG CỌ BÌNH + FREESHIP 1H",
-                thoigian: "Bảo hành 12 tháng · 1 đổi 1",
-                conDauGoc: "FREE SHIP 1H",
-                nut: "Săn combo ngay",
-                duongdan: "../../../index.html#san-pham",
-                maunen: "radial-gradient(circle at 66% 42%, #fbbf24 0%, #ea580c 55%, #b45309 100%)",
-                hinhChinh: "assets/products/sp-007.jpg",
-                hinhTrai: "assets/products/sp-006.jpg",
-                hinhPhai: "assets/products/sp-008.jpg"
-            },
-            {
-                nhan: "MẸ BẦU & DINH DƯỠNG",
-                tieude: "MÁY HÚT SỮA & MORINAGA",
-                tiento: "ĐẾN",
-                chiso: "22%",
-                tem: "QUÀ 305K",
-                phu: "& TẶNG 20 TÚI TRỮ SỮA MẸ CAO CẤP",
-                thoigian: "Đồng hành thai kỳ & kích sữa",
-                conDauGoc: "TẶNG QUÀ XINH",
-                nut: "Khám phá ngay",
-                duongdan: "../../../index.html#san-pham",
-                maunen: "radial-gradient(circle at 66% 42%, #d946ef 0%, #9333ea 54%, #6b21a8 100%)",
-                hinhChinh: "assets/products/sp-012.jpg",
-                hinhTrai: "assets/products/sp-011.jpg",
-                hinhPhai: "assets/services/massage-bau.jpg"
-            }
-        ];
-
-        const loaiTrang = khungBanner.getAttribute("data-page") || "login";
-        const danhSachSlide = loaiTrang === "register"
-            ? [danhSachSlideGoc[4], danhSachSlideGoc[0], danhSachSlideGoc[1], danhSachSlideGoc[2], danhSachSlideGoc[3]]
-            : (loaiTrang === "forgot"
-                ? [danhSachSlideGoc[1], danhSachSlideGoc[0], danhSachSlideGoc[2], danhSachSlideGoc[4], danhSachSlideGoc[3]]
-                : danhSachSlideGoc);
-
-        const locHtml = window.GiaoDien && typeof GiaoDien.locMaHtml === "function"
-            ? GiaoDien.locMaHtml
-            : s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
-
-        khungBanner.innerHTML = `
-            <div class="auth-banner-track">
-                ${danhSachSlide.map(function (s, idx) {
-                    if (s.fullPoster) {
-                        return `
-                            <div class="auth-banner-slide" data-href="${locHtml(s.duongdan)}" data-slide-idx="${idx}">
-                                <a href="${locHtml(s.duongdan)}" class="auth-poster-slide" title="${locHtml(s.tieude)}">
-                                    <img src="${locHtml(chuanHoaAnhXacThuc(s.posterSrc))}" alt="${locHtml(s.tieude)}" loading="eager">
-                                </a>
-                            </div>
-                        `;
-                    }
-                    const anhChinh = chuanHoaAnhXacThuc(s.hinhChinh);
-                    const anhTrai = chuanHoaAnhXacThuc(s.hinhTrai);
-                    const anhPhai = chuanHoaAnhXacThuc(s.hinhPhai);
-                    return `
-                        <div class="auth-banner-slide" data-href="${locHtml(s.duongdan)}" data-slide-idx="${idx}">
-                            <div class="auth-banner-card is-vivid" style="background: ${s.maunen};">
-                                ${s.conDauGoc ? `<span class="auth-corner-stamp">${locHtml(s.conDauGoc)}</span>` : ""}
-                                <div class="auth-promo-spotlight">
-                                    <span class="auth-banner-tag">${locHtml(s.nhan)}</span>
-                                    <div class="auth-promo-kicker">${locHtml(s.tieude)}</div>
-                                    <div class="auth-promo-metric-row">
-                                        <span class="auth-promo-prefix">${locHtml(s.tiento)}</span>
-                                        <span class="auth-promo-big">${locHtml(s.chiso)}</span>
-                                        ${s.tem ? `<span class="auth-promo-sticker">${locHtml(s.tem)}</span>` : ""}
-                                    </div>
-                                    <div class="auth-promo-sub">${locHtml(s.phu)}</div>
-                                    <div class="auth-promo-foot-row">
-                                        <a href="${locHtml(s.duongdan)}" class="auth-banner-link">${locHtml(s.nut)} &rarr;</a>
-                                        ${s.thoigian ? `<span class="auth-promo-period">${locHtml(s.thoigian)}</span>` : ""}
-                                    </div>
-                                </div>
-                                <div class="auth-collage">
-                                    ${anhTrai ? `<div class="auth-collage-item back-left"><img src="${locHtml(anhTrai)}" alt="Sản phẩm &amp; Dịch vụ Mẹ và Bé" loading="eager"></div>` : ""}
-                                    ${anhPhai ? `<div class="auth-collage-item back-right"><img src="${locHtml(anhPhai)}" alt="Ưu đãi Mẹ và Bé" loading="eager"></div>` : ""}
-                                    <div class="auth-collage-item front-main"><img src="${locHtml(anhChinh)}" alt="${locHtml(s.tieude)}" loading="eager"></div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join("")}
-            </div>
-            <button type="button" class="auth-banner-arrow prev" aria-label="Banner trước">&lsaquo;</button>
-            <button type="button" class="auth-banner-arrow next" aria-label="Banner sau">&rsaquo;</button>
-            <div class="auth-banner-dots">
-                ${danhSachSlide.map((_, i) => `<button type="button" class="auth-banner-dot${i === 0 ? " active" : ""}" data-idx="${i}" aria-label="Banner ${i + 1}"></button>`).join("")}
-            </div>
-        `;
-
-        khungBanner.querySelectorAll(".auth-banner-card.is-vivid").forEach(function (card) {
-            card.addEventListener("click", function (e) {
-                if (e.target.closest("a")) return;
-                const slide = card.closest(".auth-banner-slide");
-                const href = slide ? slide.getAttribute("data-href") : "";
-                if (href) window.location.href = href;
-            });
-        });
-
-        const thanhTruot = khungBanner.querySelector(".auth-banner-track");
-        const cacCham = khungBanner.querySelectorAll(".auth-banner-dot");
-        const nutTruoc = khungBanner.querySelector(".auth-banner-arrow.prev");
-        const nutSau = khungBanner.querySelector(".auth-banner-arrow.next");
-        let chiSo = 0;
-        let boDem = null;
-        let tamDung = false;
-
-        function chuyenDen(chiSoMoi) {
-            chiSo = ((chiSoMoi % danhSachSlide.length) + danhSachSlide.length) % danhSachSlide.length;
-            thanhTruot.style.transform = `translate3d(-${chiSo * 100}%, 0, 0)`;
-            cacCham.forEach((d, i) => d.classList.toggle("active", i === chiSo));
-        }
-
-        function batDauChay() {
-            clearInterval(boDem);
-            if (!tamDung && !document.hidden) {
-                boDem = setInterval(function () { chuyenDen(chiSo + 1); }, 4200);
-            }
-        }
-
-        if (nutTruoc) nutTruoc.addEventListener("click", function () { chuyenDen(chiSo - 1); batDauChay(); });
-        if (nutSau) nutSau.addEventListener("click", function () { chuyenDen(chiSo + 1); batDauChay(); });
-        cacCham.forEach(cham => cham.addEventListener("click", function () {
-            chuyenDen(parseInt(cham.getAttribute("data-idx"), 10) || 0);
-            batDauChay();
-        }));
-        khungBanner.addEventListener("mouseenter", function () { tamDung = true; clearInterval(boDem); });
-        khungBanner.addEventListener("mouseleave", function () { tamDung = false; batDauChay(); });
-        document.addEventListener("visibilitychange", batDauChay);
-        batDauChay();
-    })();
 
     // Ẩn hoặc hiện mật khẩu
     document.querySelectorAll(".btn-toggle-pw").forEach(function (nut) {
@@ -313,9 +124,21 @@ document.addEventListener("DOMContentLoaded", function () {
     // Đăng nhập hệ thống
     const bieuMauDangNhap = document.getElementById("login-form");
     if (bieuMauDangNhap) {
+        const oTaiKhoanDangNhap = document.getElementById("login-email");
+        const oGhiNho = document.getElementById("remember-login");
+        try {
+            const taiKhoanDaLuu = localStorage.getItem(KHOA_GHI_NHO_TAI_KHOAN);
+            if (taiKhoanDaLuu && oTaiKhoanDangNhap) {
+                oTaiKhoanDangNhap.value = taiKhoanDaLuu;
+                if (oGhiNho) oGhiNho.checked = true;
+            }
+        } catch (loi) {
+            // Bỏ qua nếu trình duyệt chặn LocalStorage
+        }
+
         bieuMauDangNhap.addEventListener("submit", function (e) {
             e.preventDefault();
-            const taiKhoan = document.getElementById("login-email").value.trim();
+            const taiKhoan = oTaiKhoanDangNhap.value.trim();
             const matKhau = document.getElementById("login-password").value;
             const khungLoi = document.getElementById("login-error");
             khungLoi.style.display = "none";
@@ -327,6 +150,16 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!nguoiDungKhop) {
                 hienThiLoiBieuMau(khungLoi, "Sai thông tin đăng nhập hoặc mật khẩu!");
                 return;
+            }
+
+            try {
+                if (oGhiNho && oGhiNho.checked) {
+                    localStorage.setItem(KHOA_GHI_NHO_TAI_KHOAN, taiKhoan);
+                } else {
+                    localStorage.removeItem(KHOA_GHI_NHO_TAI_KHOAN);
+                }
+            } catch (loi) {
+                // Bỏ qua lỗi lưu ghi nhớ
             }
 
             if (window.DuLieuUngDung && typeof DuLieuUngDung.datNguoiDungHienTai === "function") {

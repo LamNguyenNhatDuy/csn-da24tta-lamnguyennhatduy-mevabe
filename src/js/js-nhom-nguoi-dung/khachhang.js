@@ -35,6 +35,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (thanhChaoMungKhach) {
             thanhChaoMungKhach.classList.toggle('hidden', daDangNhapKhach);
         }
+        document.querySelectorAll('.kh-sidebar-member-only').forEach(muc => {
+            muc.classList.toggle('hidden', !daDangNhapKhach);
+        });
         if (daDangNhapKhach) {
             if (hopKhachChuaDangNhap) hopKhachChuaDangNhap.classList.add('hidden');
             if (lienKetNguoiDung) lienKetNguoiDung.classList.remove('hidden');
@@ -132,9 +135,38 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    const cacNutDieuHuongHeader = document.querySelectorAll('.header-nav-btn[data-header-nav]');
+    function dongBoNutDieuHuongHeader(loai) {
+        cacNutDieuHuongHeader.forEach(nut => {
+            nut.classList.toggle('active', nut.getAttribute('data-header-nav') === loai);
+        });
+    }
+
+    cacNutDieuHuongHeader.forEach(nut => {
+        nut.addEventListener('click', function(e) {
+            const loai = this.getAttribute('data-header-nav');
+            dongBoNutDieuHuongHeader(loai);
+            const mucTieu = loai === 'sanpham'
+                ? document.getElementById('san-pham')
+                : document.getElementById('dich-vu');
+            if (mucTieu) {
+                e.preventDefault();
+                mucTieu.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+
     document.querySelectorAll('[data-jump-tab]').forEach(el => {
         el.addEventListener('click', function(e) {
             const tab = this.getAttribute('data-jump-tab');
+            if (!daDangNhapKhach && tab !== 'offers') {
+                e.preventDefault();
+                const moTa = tab === 'services'
+                    ? 'xem danh sách dịch vụ đã đăng ký'
+                    : (tab === 'orders' ? 'xem đơn hàng của bạn' : 'xem và cập nhật thông tin cá nhân');
+                yeuCauDangNhap(moTa);
+                return;
+            }
             chuyenTabThongTin(tab);
             const khuThongTin = document.getElementById('thong-tin');
             if (khuThongTin) {
@@ -875,7 +907,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const tenHienThi = duLieu.hoten || nguoiDungHienTai.email || 'Khách hàng';
         if (anhDaiDienHeader) {
             anhDaiDienHeader.innerHTML = '';
-            anhDaiDienHeader.appendChild(GiaoDien.taoAnhDaiDienDOM(duLieu.anhdaidien, tenHienThi, 32));
+            anhDaiDienHeader.appendChild(GiaoDien.taoAnhDaiDienDOM(duLieu.anhdaidien, tenHienThi, 28));
         }
         if (tenNguoiDungHeader) {
             tenNguoiDungHeader.textContent = tenHienThi;
@@ -1510,10 +1542,10 @@ document.addEventListener('DOMContentLoaded', function() {
             nhan: 'SIÊU HỘI SỮA THÙNG',
             diemnhan: 'ĐẾN -30%',
             tieude: 'Sữa Dinh Dưỡng & Tã Bỉm Chính Hãng',
-            mota: 'Aptamil KID, GrowPLUS+, Enfagrow đồng loạt giảm sốc kèm quà tặng to tại Trà Vinh.',
+            mota: 'Aptamil KID, GrowPLUS+, Enfagrow ưu đãi hấp dẫn kèm quà tặng xinh cho bé yêu.',
             nut: 'Săn deal ngay',
             chuthich: 'Freeship 1H nội ô · Aptamil, GrowPLUS+, Huggies & Bobby giảm đến 30%',
-            maunen: 'linear-gradient(135deg, #dc2626 0%, #f43f5e 52%, #fb7185 100%)',
+            maunen: 'linear-gradient(135deg, #ffe7f1 0%, #fff2e8 55%, #fff8f2 100%)',
             danhmuc: 'Sữa & Dinh dưỡng',
             hinhChinh: 'assets/products/sp-002.jpg',
             hinhPhu: 'assets/products/sp-001.jpg'
@@ -1525,7 +1557,7 @@ document.addEventListener('DOMContentLoaded', function() {
             mota: 'Huggies Skin Perfect, Bobby Organic chính hãng giao nhanh 1H để mẹ luôn sẵn tã.',
             nut: 'Chọn bỉm ngay',
             chuthich: 'Combo Tã dán & Tã quần chính hãng tặng thêm khăn ướt Mamamy',
-            maunen: 'linear-gradient(135deg, #be185d 0%, #ec4899 55%, #f472b6 100%)',
+            maunen: 'linear-gradient(135deg, #ffeaf3 0%, #f5ecff 55%, #fff4f8 100%)',
             danhmuc: 'Tã & Bỉm',
             hinhChinh: 'assets/products/sp-004.jpg',
             hinhPhu: 'assets/products/sp-005.jpg'
@@ -1537,7 +1569,7 @@ document.addEventListener('DOMContentLoaded', function() {
             mota: 'Bộ đôi bình sữa mô phỏng tự nhiên, máy hâm 2in1 và bột ăn dặm hữu cơ HiPP.',
             nut: 'Khám phá ngay',
             chuthich: 'Chính hãng 100% · Tặng cọ rửa bình & Freeship tận nhà',
-            maunen: 'linear-gradient(135deg, #b45309 0%, #ea580c 55%, #f59e0b 100%)',
+            maunen: 'linear-gradient(135deg, #fff1e4 0%, #fff7ed 55%, #e8f8f2 100%)',
             danhmuc: 'Bình sữa & Ăn dặm',
             hinhChinh: 'assets/products/sp-007.jpg',
             hinhPhu: 'assets/products/sp-008.jpg'
@@ -1549,7 +1581,7 @@ document.addEventListener('DOMContentLoaded', function() {
             mota: 'Bổ sung dưỡng chất thai kỳ nhẹ bụng cùng máy hút sữa điện đôi êm ái không dây.',
             nut: 'Chọn mua',
             chuthich: 'Tặng 20 túi trữ sữa trị giá 305K khi mua Máy hút sữa rảnh tay',
-            maunen: 'linear-gradient(135deg, #7e22ce 0%, #a855f7 55%, #ec4899 100%)',
+            maunen: 'linear-gradient(135deg, #f3ebff 0%, #ffeaf3 55%, #fff3e8 100%)',
             danhmuc: 'Mẹ bầu & Sau sinh',
             hinhChinh: 'assets/products/sp-012.jpg',
             hinhPhu: 'assets/products/sp-011.jpg'
@@ -2727,11 +2759,14 @@ document.addEventListener('DOMContentLoaded', function() {
     function hienThiLuoiSanPham() {
         const banDoDaBan = laySoLuongDaBanThucTe();
         const daLoc = locDanhSachSanPham(banDoDaBan);
+        const nhanDanhMuc = trangThaiLocSanPham.danhmuc && trangThaiLocSanPham.danhmuc !== 'all'
+            ? ` · ${trangThaiLocSanPham.danhmuc}`
+            : '';
         hienThiLuoiCuaHang({
             luoiEl: luoiSanPham,
             demEl: demKetQuaSanPham,
             danhSachMuc: daLoc,
-            nhanSoLuong: `Đang hiển thị ${daLoc.length} sản phẩm thiết yếu`,
+            nhanSoLuong: `Đang hiển thị ${daLoc.length} sản phẩm${nhanDanhMuc}`,
             loiNhanTrong: 'Không tìm thấy sản phẩm phù hợp với bộ lọc hiện tại.',
             idNutDatLaiTrong: 'btn-empty-reset-filter',
             nhanNutTrong: 'Xem tất cả sản phẩm',
@@ -2742,6 +2777,13 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function datLaiTatCaBoLocSP() {
+        const oTimHeader = document.getElementById('header-search-input');
+        if (oTimHeader && oTimHeader.value) oTimHeader.value = '';
+        const mucTatCaSP = document.querySelector('#kh-sidebar-menu .kh-sidebar-item[data-side-action="product"][data-value="all"]');
+        if (mucTatCaSP) {
+            document.querySelectorAll('#kh-sidebar-menu .kh-sidebar-item').forEach(m => m.classList.remove('active'));
+            mucTatCaSP.classList.add('active');
+        }
         datLaiTrangThaiBoLoc({
             khuVucEl: khuVucSanPham,
             trangThai: trangThaiLocSanPham,
@@ -2824,7 +2866,7 @@ document.addEventListener('DOMContentLoaded', function() {
             mota: 'Điều dưỡng tận tâm vệ sinh rốn, massage tiêu hóa giúp bé khỏe mạnh và ngủ sâu giấc.',
             nut: 'Đặt lịch bé',
             chuthich: 'Ưu đãi các gói Chăm sóc Bé sơ sinh tại nhà & hồ thủy liệu vô trùng 37°C',
-            maunen: 'linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #38bdf8 100%)',
+            maunen: 'linear-gradient(135deg, #e5f7f1 0%, #f1fbf8 55%, #eef7ff 100%)',
             danhmuc: 'Chăm sóc Bé',
             hinhChinh: 'assets/services/tam-be.jpg',
             hinhPhu: 'assets/services/boi-thuy-lieu.jpg'
@@ -2836,7 +2878,7 @@ document.addEventListener('DOMContentLoaded', function() {
             mota: 'Sóng siêu âm không đau & thảo dược thiên nhiên giúp sữa về nhanh, mẹ khỏe đẹp nhẹ nhàng.',
             nut: 'Đặt cho mẹ',
             chuthich: 'Gói Chăm sóc Mẹ bầu & Mẹ sau sinh trọn gói chuyên sâu tại nhà',
-            maunen: 'linear-gradient(135deg, #be185d 0%, #e11d48 55%, #fb7185 100%)',
+            maunen: 'linear-gradient(135deg, #ffe7f1 0%, #fff2ea 55%, #fff8f4 100%)',
             danhmuc: 'Chăm sóc Mẹ',
             hinhChinh: 'assets/services/thong-sua.jpg',
             hinhPhu: 'assets/services/me-sau-sinh.jpg'
@@ -2848,7 +2890,7 @@ document.addEventListener('DOMContentLoaded', function() {
             mota: 'Theo dõi biểu đồ tăng trưởng, lịch tiêm chủng và xây dựng thực đơn chuẩn khoa học.',
             nut: 'Xem gói 1:1',
             chuthich: 'Dịch vụ Y tế & Dinh dưỡng khoa học đồng hành từng giai đoạn của bé',
-            maunen: 'linear-gradient(135deg, #059669 0%, #10b981 55%, #34d399 100%)',
+            maunen: 'linear-gradient(135deg, #e6f8f2 0%, #fff6ec 55%, #f4fbf8 100%)',
             danhmuc: 'Y tế & Dinh dưỡng',
             hinhChinh: 'assets/services/kham-nhi.jpg',
             hinhPhu: 'assets/services/dinh-duong.jpg'
@@ -2856,11 +2898,11 @@ document.addEventListener('DOMContentLoaded', function() {
         {
             nhan: 'CHĂM SÓC TOÀN DIỆN',
             diemnhan: 'CHÍNH QUY',
-            tieude: 'Đặt Lịch Linh Hoạt – Phục Vụ Tận Tâm Tại Trà Vinh',
+            tieude: 'Đặt Lịch Linh Hoạt – Phục Vụ Tận Tâm Tại Nhà',
             mota: 'Xem rõ quyền lợi từng gói, giá niêm yết công khai và điều dưỡng xác nhận chỉ trong 1 chạm.',
             nut: 'Khám phá hết',
             chuthich: 'Khám phá trọn bộ 9 gói dịch vụ chăm sóc Mẹ & Bé chuẩn y khoa',
-            maunen: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #38bdf8 100%)',
+            maunen: 'linear-gradient(135deg, #f1edff 0%, #ffeaf3 55%, #e8f8f2 100%)',
             danhmuc: 'all',
             hinhChinh: 'assets/services/bao-mau.jpg',
             hinhPhu: 'assets/services/xong-hoi.jpg'
@@ -3202,6 +3244,13 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function datLaiTatCaBoLocDV() {
+        const oTimHeader = document.getElementById('header-search-input');
+        if (oTimHeader && oTimHeader.value) oTimHeader.value = '';
+        const mucTatCaDV = document.querySelector('#kh-sidebar-menu .kh-sidebar-item[data-side-action="service"][data-value="all"]');
+        if (mucTatCaDV) {
+            document.querySelectorAll('#kh-sidebar-menu .kh-sidebar-item').forEach(m => m.classList.remove('active'));
+            mucTatCaDV.classList.add('active');
+        }
         datLaiTrangThaiBoLoc({
             khuVucEl: khuVucDichVu,
             trangThai: trangThaiLocDichVu,
@@ -3215,11 +3264,14 @@ document.addEventListener('DOMContentLoaded', function() {
     function hienThiLuoiDichVu() {
         const banDoDaDat = laySoLuotDatDichVuThucTe();
         const daLoc = locDanhSachDichVu(banDoDaDat);
+        const nhanDanhMuc = trangThaiLocDichVu.danhmuc && trangThaiLocDichVu.danhmuc !== 'all'
+            ? ` · ${trangThaiLocDichVu.danhmuc}`
+            : '';
         hienThiLuoiCuaHang({
             luoiEl: luoiDichVu,
             demEl: demKetQuaDichVu,
             danhSachMuc: daLoc,
-            nhanSoLuong: `Đang hiển thị ${daLoc.length} dịch vụ chăm sóc`,
+            nhanSoLuong: `Đang hiển thị ${daLoc.length} dịch vụ${nhanDanhMuc}`,
             loiNhanTrong: 'Không tìm thấy dịch vụ phù hợp với bộ lọc hiện tại.',
             idNutDatLaiTrong: 'btn-empty-reset-service-filter',
             nhanNutTrong: 'Xem tất cả dịch vụ',
@@ -3244,6 +3296,7 @@ document.addEventListener('DOMContentLoaded', function() {
     /* Banner tự động chạy đầu trang, giữa trang và Tab Ưu đãi */
     function chuyenDenDanhMuc(loaiMucTieu, danhMuc, locNhanh) {
         if (loaiMucTieu === 'dichvu') {
+            dongBoNutDieuHuongHeader('dichvu');
             trangThaiLocDichVu.danhmuc = danhMuc || 'all';
             if (locNhanh) {
                 Object.keys(trangThaiLocDichVu.locnhanh).forEach(k => {
@@ -3255,6 +3308,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (khuVucDichVu) khuVucDichVu.scrollIntoView({ behavior: 'smooth', block: 'start' });
             return;
         }
+        dongBoNutDieuHuongHeader('sanpham');
         trangThaiLocSanPham.danhmuc = danhMuc || 'all';
         if (locNhanh) {
             Object.keys(trangThaiLocSanPham.locnhanh).forEach(k => {
@@ -3268,23 +3322,33 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const SLIDE_HERO_CHINH = [
         {
-            fullPoster: true,
-            tieude: 'Sữa Thùng Sale Đậm Đến 30% & 100% Quà To',
+            nhan: 'SIÊU HỘI SỮA THÙNG',
+            tieude: 'Sữa Dinh Dưỡng & Tã Bỉm Chính Hãng',
+            tiento: 'GIẢM ĐẾN',
+            chiso: '30%',
+            tem: 'QUÀ TẶNG XINH',
+            phu: 'Aptamil KID, GrowPLUS+, Enfagrow · Giao nhanh siêu tốc 1H',
+            thoigian: 'Chính hãng 100% · Freeship 1H',
+            conDauGoc: 'FREESHIP 1H',
+            nut: 'Xem sản phẩm ngay',
+            maunen: 'linear-gradient(135deg, #ffe5ef 0%, #fff2e8 55%, #fff8f2 100%)',
             loai: 'sanpham',
             danhmuc: 'Sữa & Dinh dưỡng',
-            posterSrc: 'assets/banners/hero-sua-thung-sale.jpg'
+            hinhChinh: 'assets/products/sp-002.jpg',
+            hinhTrai: 'assets/products/sp-001.jpg',
+            hinhPhai: 'assets/products/sp-003.jpg'
         },
         {
             nhan: 'CHĂM SÓC MẸ SAU SINH',
-            tieude: 'THÔNG TIA SỮA & XÔNG HƠI',
-            tiento: 'GIẢM',
+            tieude: 'Thông Tia Sữa & Xông Hơi Thảo Dược',
+            tiento: 'ƯU ĐÃI',
             chiso: '20%',
-            tem: 'SIÊU TỐC 1H',
-            phu: '& TẶNG LƯỢT KIỂM TRA SỮA MẸ',
-            thoigian: 'Tại nhà 1H · Sóng siêu âm',
+            tem: 'CÓ MẶT 1H',
+            phu: 'Sóng siêu âm không đau · Tặng lượt kiểm tra nguồn sữa mẹ',
+            thoigian: 'Điều dưỡng tận nhà 1:1',
             conDauGoc: 'ĐẶT LỊCH 1H',
             nut: 'Đặt lịch ngay',
-            maunen: 'radial-gradient(circle at 66% 42%, #ff7aa8 0%, #e11d48 54%, #9f1239 100%)',
+            maunen: 'linear-gradient(135deg, #ffe7f3 0%, #fff1f6 52%, #fff4ec 100%)',
             loai: 'dichvu',
             danhmuc: 'Chăm sóc Mẹ',
             hinhChinh: 'assets/services/thong-sua.jpg',
@@ -3293,15 +3357,15 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         {
             nhan: 'TẮM BÉ & THỦY LIỆU',
-            tieude: 'TẮM BÉ CHUẨN Y KHOA',
+            tieude: 'Tắm Bé Sơ Sinh & Bơi Thủy Liệu 37°C',
             tiento: 'CHỈ TỪ',
             chiso: '280K',
-            tem: 'ƯU ĐÃI HOT',
-            phu: '& VỆ SINH RỐN + MASSAGE NGỦ NGON',
-            thoigian: 'Tại nhà & Hồ thủy liệu 37°C',
+            tem: 'CHUẨN Y KHOA',
+            phu: 'Vệ sinh rốn, massage tiêu hóa giúp bé thư giãn ngủ sâu giấc',
+            thoigian: 'Tại nhà & Hồ vô trùng riêng',
             conDauGoc: 'VÔ TRÙNG 100%',
             nut: 'Xem dịch vụ bé',
-            maunen: 'radial-gradient(circle at 66% 42%, #38bdf8 0%, #0284c7 55%, #1e40af 100%)',
+            maunen: 'linear-gradient(135deg, #e4f7f1 0%, #effcf7 54%, #eef7ff 100%)',
             loai: 'dichvu',
             danhmuc: 'Chăm sóc Bé',
             hinhChinh: 'assets/services/tam-be.jpg',
@@ -3310,15 +3374,15 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         {
             nhan: 'BÌNH SỮA & ĂN DẶM',
-            tieude: 'COMBO PHILIPS AVENT & HIPP',
-            tiento: 'ĐẾN',
+            tieude: 'Combo Philips Avent & Bột Ăn Dặm HiPP',
+            tiento: 'TIẾT KIỆM',
             chiso: '21%',
             tem: 'CHÍNH HÃNG',
-            phu: '& TẶNG CỌ BÌNH + FREESHIP 1H',
+            phu: 'Bình sữa chống sặc, máy hâm tiệt trùng kèm quà cọ rửa bình',
             thoigian: 'Bảo hành 12 tháng · 1 đổi 1',
-            conDauGoc: 'FREE SHIP 1H',
+            conDauGoc: 'TẶNG CỌ BÌNH',
             nut: 'Săn combo ngay',
-            maunen: 'radial-gradient(circle at 66% 42%, #fbbf24 0%, #ea580c 55%, #b45309 100%)',
+            maunen: 'linear-gradient(135deg, #fff1e4 0%, #fff7ee 54%, #ffeaf2 100%)',
             loai: 'sanpham',
             danhmuc: 'Bình sữa & Ăn dặm',
             hinhChinh: 'assets/products/sp-007.jpg',
@@ -3327,15 +3391,15 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         {
             nhan: 'MẸ BẦU & DINH DƯỠNG',
-            tieude: 'MÁY HÚT SỮA & MORINAGA',
-            tiento: 'ĐẾN',
+            tieude: 'Máy Hút Sữa Rảnh Tay & Sữa Bầu Morinaga',
+            tiento: 'GIẢM ĐẾN',
             chiso: '22%',
             tem: 'QUÀ 305K',
-            phu: '& TẶNG 20 TÚI TRỮ SỮA MẸ CAO CẤP',
-            thoigian: 'Đồng hành thai kỳ & kích sữa',
-            conDauGoc: 'TẶNG QUÀ XINH',
+            phu: 'Tặng ngay 20 túi trữ sữa mẹ cao cấp đồng hành giai đoạn thai kỳ',
+            thoigian: 'Hút sữa êm ái · Nhẹ bụng',
+            conDauGoc: 'QUÀ TẶNG 305K',
             nut: 'Khám phá ngay',
-            maunen: 'radial-gradient(circle at 66% 42%, #d946ef 0%, #9333ea 54%, #6b21a8 100%)',
+            maunen: 'linear-gradient(135deg, #f3ebff 0%, #ffe9f3 55%, #fff4ec 100%)',
             loai: 'sanpham',
             danhmuc: 'Mẹ bầu & Sau sinh',
             hinhChinh: 'assets/products/sp-012.jpg',
@@ -3388,9 +3452,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     const SLIDE_PHU_TREN = [
-        { nhan: 'FREESHIP 1H', diemnhan: 'SIÊU TỐC', tieude: 'Freeship Mọi Đơn Sữa & Bỉm', mota: 'Giao tận tay trong 60 phút tại Trà Vinh', maunen: 'linear-gradient(135deg, #e11d48 0%, #f43f5e 52%, #fb7185 100%)', loai: 'sanpham', danhmuc: 'all', locnhanh: 'freeship', hinhChinh: 'assets/products/sp-002.jpg', hinhPhu: 'assets/products/sp-003.jpg' },
-        { nhan: 'TẶNG QUÀ XINH', diemnhan: 'TRỊ GIÁ 305K', tieude: 'Tặng 20 Túi Trữ Sữa', mota: 'Áp dụng khi mua Máy hút sữa rảnh tay', maunen: 'linear-gradient(135deg, #7e22ce 0%, #9333ea 52%, #ec4899 100%)', loai: 'sanpham', danhmuc: 'Mẹ bầu & Sau sinh', locnhanh: '', hinhChinh: 'assets/products/sp-012.jpg', hinhPhu: 'assets/products/sp-011.jpg' },
-        { nhan: 'COMBO TIẾT KIỆM', diemnhan: 'GIẢM -20%', tieude: 'Tã Bobby & Huggies -20%', mota: 'Mua combo 2 bịch tặng thêm khăn ướt', maunen: 'linear-gradient(135deg, #c2410c 0%, #ea580c 52%, #f59e0b 100%)', loai: 'sanpham', danhmuc: 'Tã & Bỉm', locnhanh: 'discount', hinhChinh: 'assets/products/sp-004.jpg', hinhPhu: 'assets/products/sp-005.jpg' }
+        { nhan: 'FREESHIP 1H', diemnhan: 'SIÊU TỐC', tieude: 'Freeship Mọi Đơn Sữa & Bỉm', mota: 'Giao tận tay trong 60 phút', maunen: 'linear-gradient(135deg, #ffe6f0 0%, #fff2ea 100%)', loai: 'sanpham', danhmuc: 'all', locnhanh: 'freeship', hinhChinh: 'assets/products/sp-002.jpg', hinhPhu: 'assets/products/sp-003.jpg' },
+        { nhan: 'TẶNG QUÀ XINH', diemnhan: 'TRỊ GIÁ 305K', tieude: 'Tặng 20 Túi Trữ Sữa', mota: 'Khi mua Máy hút sữa rảnh tay', maunen: 'linear-gradient(135deg, #f4ebff 0%, #ffe9f3 100%)', loai: 'sanpham', danhmuc: 'Mẹ bầu & Sau sinh', locnhanh: '', hinhChinh: 'assets/products/sp-012.jpg', hinhPhu: 'assets/products/sp-011.jpg' },
+        { nhan: 'COMBO TIẾT KIỆM', diemnhan: 'GIẢM -20%', tieude: 'Tã Bobby & Huggies -20%', mota: 'Mua combo 2 bịch tặng khăn ướt', maunen: 'linear-gradient(135deg, #fff1e4 0%, #ffe9f0 100%)', loai: 'sanpham', danhmuc: 'Tã & Bỉm', locnhanh: 'discount', hinhChinh: 'assets/products/sp-004.jpg', hinhPhu: 'assets/products/sp-005.jpg' }
     ];
 
     ganBannerTuDong({
@@ -3418,9 +3482,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     const SLIDE_PHU_DUOI = [
-        { nhan: 'MÃ TTTSCS_01', diemnhan: 'CÓ MẶT 1H', tieude: 'Thông Tắc Tia Sữa Cấp Tốc', mota: 'Sóng siêu âm không đau · Hiệu quả ngay', maunen: 'linear-gradient(135deg, #0369a1 0%, #0284c7 52%, #38bdf8 100%)', loai: 'dichvu', danhmuc: 'Chăm sóc Mẹ', locnhanh: '', hinhChinh: 'assets/services/thong-sua.jpg', hinhPhu: 'assets/services/me-sau-sinh.jpg' },
-        { nhan: 'GIẢM -20%', diemnhan: 'CHỈ 280K', tieude: 'Tắm & Massage Bé Sơ Sinh', mota: 'Điều dưỡng chăm sóc chuẩn y khoa tại nhà', maunen: 'linear-gradient(135deg, #047857 0%, #059669 52%, #10b981 100%)', loai: 'dichvu', danhmuc: 'Chăm sóc Bé', locnhanh: 'atHome', hinhChinh: 'assets/services/tam-be.jpg', hinhPhu: 'assets/services/boi-thuy-lieu.jpg' },
-        { nhan: 'Y TẾ 1:1', diemnhan: 'BÁC SĨ NHI', tieude: 'Khám Sức Khỏe Nhi Tại Nhà', mota: 'Theo dõi biểu đồ tăng trưởng cho bé yêu', maunen: 'linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #6366f1 100%)', loai: 'dichvu', danhmuc: 'Y tế & Dinh dưỡng', locnhanh: '', hinhChinh: 'assets/services/kham-nhi.jpg', hinhPhu: 'assets/services/dinh-duong.jpg' }
+        { nhan: 'MÃ TTTSCS_01', diemnhan: 'CÓ MẶT 1H', tieude: 'Thông Tắc Tia Sữa Cấp Tốc', mota: 'Sóng siêu âm không đau · Hiệu quả', maunen: 'linear-gradient(135deg, #e5f7f1 0%, #f1fbf8 100%)', loai: 'dichvu', danhmuc: 'Chăm sóc Mẹ', locnhanh: '', hinhChinh: 'assets/services/thong-sua.jpg', hinhPhu: 'assets/services/me-sau-sinh.jpg' },
+        { nhan: 'GIẢM -20%', diemnhan: 'CHỈ 280K', tieude: 'Tắm & Massage Bé Sơ Sinh', mota: 'Điều dưỡng chuẩn y khoa tại nhà', maunen: 'linear-gradient(135deg, #e4f8f0 0%, #eefaf6 100%)', loai: 'dichvu', danhmuc: 'Chăm sóc Bé', locnhanh: 'atHome', hinhChinh: 'assets/services/tam-be.jpg', hinhPhu: 'assets/services/boi-thuy-lieu.jpg' },
+        { nhan: 'Y TẾ 1:1', diemnhan: 'BÁC SĨ NHI', tieude: 'Khám Sức Khỏe Nhi Tại Nhà', mota: 'Theo dõi biểu đồ tăng trưởng bé', maunen: 'linear-gradient(135deg, #eaf5ff 0%, #e7f8f2 100%)', loai: 'dichvu', danhmuc: 'Y tế & Dinh dưỡng', locnhanh: '', hinhChinh: 'assets/services/kham-nhi.jpg', hinhPhu: 'assets/services/dinh-duong.jpg' }
     ];
 
     ganBannerTuDong({
@@ -3449,16 +3513,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const CAP_BANNER_GIUA = [
         {
-            trai: { nhan: 'SỮA BỘT & PHA SẴN', diemnhan: 'ĐẾN -20%', tieude: 'Tuần Lễ Dinh Dưỡng Cho Bé 1-3 Tuổi', mota: 'Aptamil KID, GrowPLUS+ chính hãng kèm quà tặng xinh', nut: 'Xem Sữa ngay', maunen: 'linear-gradient(135deg, #e11d48 0%, #ff4d8d 52%, #fb7185 100%)', loai: 'sanpham', danhmuc: 'Sữa & Dinh dưỡng', hinhChinh: 'assets/products/sp-001.jpg', hinhPhu: 'assets/products/sp-003.jpg' },
-            phai: { nhan: 'ĐIỀU DƯỠNG TẠI NHÀ', diemnhan: 'SAU SINH', tieude: 'Phục Hồi Sức Khỏe & Xông Hơi Sau Sinh', mota: 'Xông hơi thảo mộc, massage body & thông tia sữa', nut: 'Đặt lịch ngay', maunen: 'linear-gradient(135deg, #0369a1 0%, #0284c7 52%, #38bdf8 100%)', loai: 'dichvu', danhmuc: 'Chăm sóc Mẹ', hinhChinh: 'assets/services/me-sau-sinh.jpg', hinhPhu: 'assets/services/xong-hoi.jpg' }
+            trai: { nhan: 'SỮA BỘT & PHA SẴN', diemnhan: 'ĐẾN -20%', tieude: 'Tuần Lễ Dinh Dưỡng Cho Bé 1-3 Tuổi', mota: 'Aptamil KID, GrowPLUS+ chính hãng kèm quà tặng xinh', nut: 'Xem Sữa ngay', maunen: 'linear-gradient(135deg, #ffe6f0 0%, #fff2e8 100%)', loai: 'sanpham', danhmuc: 'Sữa & Dinh dưỡng', hinhChinh: 'assets/products/sp-001.jpg', hinhPhu: 'assets/products/sp-003.jpg' },
+            phai: { nhan: 'ĐIỀU DƯỠNG TẠI NHÀ', diemnhan: 'SAU SINH', tieude: 'Phục Hồi Sức Khỏe & Xông Hơi Sau Sinh', mota: 'Xông hơi thảo mộc, massage body & thông tia sữa', nut: 'Đặt lịch ngay', maunen: 'linear-gradient(135deg, #e5f7f1 0%, #effcf8 100%)', loai: 'dichvu', danhmuc: 'Chăm sóc Mẹ', hinhChinh: 'assets/services/me-sau-sinh.jpg', hinhPhu: 'assets/services/xong-hoi.jpg' }
         },
         {
-            trai: { nhan: 'CHĂM SÓC DA BÉ YÊU', diemnhan: 'FREESHIP 1H', tieude: 'Sữa Tắm Dịu Nhẹ & Khăn Ướt Tinh Khiết', mota: 'Cetaphil Baby, Mamamy Freeship tận nhà trong 1H', nut: 'Mua ngay', maunen: 'linear-gradient(135deg, #047857 0%, #059669 52%, #10b981 100%)', loai: 'sanpham', danhmuc: 'Chăm sóc da & Tắm gội', hinhChinh: 'assets/products/sp-009.jpg', hinhPhu: 'assets/products/sp-010.jpg' },
-            phai: { nhan: 'BƠI THỦY LIỆU', diemnhan: 'HỒ RIÊNG 37°C', tieude: 'Vận Động Sớm Phát Triển Chiều Cao Cho Bé', mota: 'Hồ bơi riêng vô trùng, điều dưỡng kèm 1:1 cho bé', nut: 'Xem gói bơi', maunen: 'linear-gradient(135deg, #6d28d9 0%, #7c3aed 52%, #a855f7 100%)', loai: 'dichvu', danhmuc: 'Chăm sóc Bé', hinhChinh: 'assets/services/boi-thuy-lieu.jpg', hinhPhu: 'assets/services/tam-be.jpg' }
+            trai: { nhan: 'CHĂM SÓC DA BÉ YÊU', diemnhan: 'FREESHIP 1H', tieude: 'Sữa Tắm Dịu Nhẹ & Khăn Ướt Tinh Khiết', mota: 'Cetaphil Baby, Mamamy Freeship tận nhà trong 1H', nut: 'Mua ngay', maunen: 'linear-gradient(135deg, #fff1e4 0%, #ffeaf2 100%)', loai: 'sanpham', danhmuc: 'Chăm sóc da & Tắm gội', hinhChinh: 'assets/products/sp-009.jpg', hinhPhu: 'assets/products/sp-010.jpg' },
+            phai: { nhan: 'BƠI THỦY LIỆU', diemnhan: 'HỒ RIÊNG 37°C', tieude: 'Vận Động Sớm Phát Triển Chiều Cao Cho Bé', mota: 'Hồ bơi riêng vô trùng, điều dưỡng kèm 1:1 cho bé', nut: 'Xem gói bơi', maunen: 'linear-gradient(135deg, #e7f6ff 0%, #e5f7f1 100%)', loai: 'dichvu', danhmuc: 'Chăm sóc Bé', hinhChinh: 'assets/services/boi-thuy-lieu.jpg', hinhPhu: 'assets/services/tam-be.jpg' }
         },
         {
-            trai: { nhan: 'MẸ BẦU THÔNG THÁI', diemnhan: 'TẶNG QUÀ', tieude: 'Sữa Bầu Morinaga & Máy Hút Sữa Rảnh Tay', mota: 'Dinh dưỡng thai kỳ đầy đủ, hút sữa nhẹ nhàng êm ái', nut: 'Chọn mua ngay', maunen: 'linear-gradient(135deg, #9d174d 0%, #db2777 52%, #ec4899 100%)', loai: 'sanpham', danhmuc: 'Mẹ bầu & Sau sinh', hinhChinh: 'assets/products/sp-011.jpg', hinhPhu: 'assets/products/sp-012.jpg' },
-            phai: { nhan: 'BẢO MẪU & DINH DƯỠNG', diemnhan: 'TƯ VẤN 1:1', tieude: 'Tư Vấn Ăn Dặm 1:1 & Trông Trẻ Theo Ca', mota: 'Nhân sự đã kiểm tra lý lịch, hỗ trợ mẹ chu đáo', nut: 'Khám phá ngay', maunen: 'linear-gradient(135deg, #b45309 0%, #d97706 52%, #f59e0b 100%)', loai: 'dichvu', danhmuc: 'Y tế & Dinh dưỡng', hinhChinh: 'assets/services/dinh-duong.jpg', hinhPhu: 'assets/services/bao-mau.jpg' }
+            trai: { nhan: 'MẸ BẦU THÔNG THÁI', diemnhan: 'TẶNG QUÀ', tieude: 'Sữa Bầu Morinaga & Máy Hút Sữa Rảnh Tay', mota: 'Dinh dưỡng thai kỳ đầy đủ, hút sữa nhẹ nhàng êm ái', nut: 'Chọn mua ngay', maunen: 'linear-gradient(135deg, #f3ebff 0%, #ffeaf3 100%)', loai: 'sanpham', danhmuc: 'Mẹ bầu & Sau sinh', hinhChinh: 'assets/products/sp-011.jpg', hinhPhu: 'assets/products/sp-012.jpg' },
+            phai: { nhan: 'BẢO MẪU & DINH DƯỠNG', diemnhan: 'TƯ VẤN 1:1', tieude: 'Tư Vấn Ăn Dặm 1:1 & Trông Trẻ Theo Ca', mota: 'Nhân sự đã kiểm tra lý lịch, hỗ trợ mẹ chu đáo', nut: 'Khám phá ngay', maunen: 'linear-gradient(135deg, #e6f8f2 0%, #fff4ea 100%)', loai: 'dichvu', danhmuc: 'Y tế & Dinh dưỡng', hinhChinh: 'assets/services/dinh-duong.jpg', hinhPhu: 'assets/services/bao-mau.jpg' }
         }
     ];
 
@@ -3552,9 +3616,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function thucThiChonMucSidebar(nut) {
         if (!nut) return;
-        kichHoatMucSidebar(nut);
         const hanhDong = nut.getAttribute('data-side-action');
         const giaTri = nut.getAttribute('data-value') || 'all';
+        if (hanhDong === 'tab' && !daDangNhapKhach && giaTri !== 'offers') {
+            const moTa = giaTri === 'services'
+                ? 'xem danh sách dịch vụ đã đăng ký'
+                : (giaTri === 'orders' ? 'xem đơn hàng của bạn' : 'xem và cập nhật thông tin cá nhân');
+            yeuCauDangNhap(moTa);
+            return;
+        }
+        kichHoatMucSidebar(nut);
         if (hanhDong === 'product' || hanhDong === 'service') {
             chuyenDenDanhMuc(hanhDong === 'service' ? 'dichvu' : 'sanpham', giaTri);
         } else if (hanhDong === 'tab') {
