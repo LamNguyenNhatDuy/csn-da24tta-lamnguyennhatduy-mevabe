@@ -356,6 +356,30 @@ document.addEventListener('DOMContentLoaded', function() {
         duongDanQR: `${DUONG_DAN_GOC}assets/payment/vietqr-agribank.png`
     };
 
+    function dongBoCauHinhTuCSDL() {
+        if (typeof DuLieuUngDung.taiMaUuDai === 'function') {
+            const tuCSDL = DuLieuUngDung.taiMaUuDai();
+            if (tuCSDL && typeof tuCSDL === 'object' && Object.keys(tuCSDL).length > 0) {
+                Object.keys(MA_UU_DAI_MUA_SAM).forEach(k => { delete MA_UU_DAI_MUA_SAM[k]; });
+                Object.assign(MA_UU_DAI_MUA_SAM, tuCSDL);
+            }
+        }
+        if (typeof DuLieuUngDung.taiThongTinCoSo === 'function') {
+            const coSo = DuLieuUngDung.taiThongTinCoSo();
+            if (coSo && typeof coSo === 'object') {
+                if (coSo.nganHang) NGAN_HANG_VIETQR.nganHang = coSo.nganHang;
+                if (coSo.chuTaiKhoan) NGAN_HANG_VIETQR.chuTaiKhoan = coSo.chuTaiKhoan;
+                if (coSo.soTaiKhoan) NGAN_HANG_VIETQR.soTaiKhoan = coSo.soTaiKhoan;
+                if (coSo.duongDanQR) {
+                    NGAN_HANG_VIETQR.duongDanQR = typeof DuLieuUngDung.chuanHoaDuongDanAnh === 'function'
+                        ? DuLieuUngDung.chuanHoaDuongDanAnh(coSo.duongDanQR)
+                        : `${DUONG_DAN_GOC}${coSo.duongDanQR}`;
+                }
+            }
+        }
+    }
+    dongBoCauHinhTuCSDL();
+
     function tinhGiamGiaMaUuDai(maNhap, tamTinh) {
         const maChuan = String(maNhap || '').trim().toUpperCase();
         const cauHinh = MA_UU_DAI_MUA_SAM[maChuan];
@@ -4167,6 +4191,19 @@ document.addEventListener('DOMContentLoaded', function() {
             if (daDangNhapKhach && (e.key === DuLieuUngDung.KHOA_DANGKYDICHVU || e.key === DuLieuUngDung.KHOA_DONHANG)) {
                 kiemTraThongBaoThuHoiChuaXem();
             }
+        }
+    });
+
+    /* Đồng bộ giao diện ngay sau khi tải dữ liệu mới nhất từ MySQL (src/api/data.php) */
+    window.addEventListener('mevabe:csdl-dong-bo', function(e) {
+        if (!e || !e.detail || !e.detail.ok) return;
+        dongBoCauHinhTuCSDL();
+        taiDuLieuHoSo();
+        capNhatHuyHieuGioHang(false);
+        hienThiLuoiSanPham();
+        hienThiLuoiDichVu();
+        if (daDangNhapKhach) {
+            kiemTraThongBaoThuHoiChuaXem();
         }
     });
 });

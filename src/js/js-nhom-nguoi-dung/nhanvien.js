@@ -1890,8 +1890,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const nutLamMoiHeader = document.getElementById('btn-header-refresh');
     if (nutLamMoiHeader) {
-        nutLamMoiHeader.addEventListener('click', function() {
-            if (typeof DuLieuUngDung.lamMoiDuLieu === 'function') {
+        nutLamMoiHeader.addEventListener('click', async function() {
+            if (typeof DuLieuUngDung.dongBoTuMayChu === 'function' && DuLieuUngDung.laMoiTruongHttp) {
+                await DuLieuUngDung.dongBoTuMayChu();
+            } else if (typeof DuLieuUngDung.lamMoiDuLieu === 'function') {
                 DuLieuUngDung.lamMoiDuLieu();
             }
             taiHoSoNhanVien();
@@ -2034,5 +2036,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 hienThiBangChonCaTruc();
             }
         }
+    });
+
+    window.addEventListener('mevabe:csdl-dong-bo', function(e) {
+        if (!e || !e.detail || !e.detail.ok) return;
+        taiHoSoNhanVien();
+        hienThiThoiKhoaBieu();
+        if (bieuMauCaTruc && !bieuMauCaTruc.classList.contains('hidden')) {
+            hienThiBangChonCaTruc();
+        }
+        hienThiDanhSachKhach();
     });
 });

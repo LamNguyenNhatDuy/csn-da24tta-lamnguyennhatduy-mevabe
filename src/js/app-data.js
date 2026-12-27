@@ -10,11 +10,146 @@
     const KHOA_DANGKYDICHVU = 'mevabe_dangkydichvu';
     const KHOA_NGUOIDUNGHIENTAI = 'mevabe_nguoidunghientai';
     const KHOA_NGUOIDUNG = 'mevabe_nguoidung';
+    const KHOA_THONGTINCOSO = 'mevabe_thongtincoso';
+    const KHOA_MAUUDAI = 'mevabe_mauudai';
 
     const duongDanScriptHienTai = (document.currentScript && document.currentScript.src) || '';
     const DUONG_DAN_SRC = duongDanScriptHienTai
         ? duongDanScriptHienTai.replace(/\/js\/app-data\.js(?:\?.*)?$/i, '/')
         : '../../';
+    const LA_MOI_TRUONG_HTTP = typeof window !== 'undefined' &&
+        window.location &&
+        /^https?:$/i.test(window.location.protocol);
+    const DUONG_DAN_API = duongDanScriptHienTai
+        ? duongDanScriptHienTai.replace(/\/js\/app-data\.js(?:\?.*)?$/i, '/api/')
+        : '/mevabe/src/api/';
+
+    const THONG_TIN_CO_SO_MAC_DINH = {
+        id: 1,
+        ten: 'Trung tâm Chăm sóc Mẹ & Bé - Chi nhánh Trà Vinh',
+        diachi: 'Đường D5, Hòa Thuận, Trà Vinh',
+        duongdaynong: '0326483623',
+        giolamviec: '08:00 - 20:00 (Thứ 2 - CN)',
+        chucoso: 'Chủ Cơ Sở',
+        taikhoan: 'admin',
+        trangthai: 'Đang hoạt động',
+        nganHang: 'Agribank',
+        chuTaiKhoan: 'LAM NGUYEN NHAT DUY',
+        soTaiKhoan: '7404205175793',
+        duongDanQR: 'assets/payment/vietqr-agribank.png'
+    };
+
+    const MA_UU_DAI_MAC_DINH = {
+        MEVABE20K: { ma: 'MEVABE20K', mota: 'Giảm 20.000đ đơn từ 150.000đ', kieu: 'flat', giatri: 20000, toida: 20000, toitieu: 150000 },
+        SIEUHOI50K: { ma: 'SIEUHOI50K', mota: 'Giảm 50.000đ đơn từ 450.000đ', kieu: 'flat', giatri: 50000, toida: 50000, toitieu: 450000 },
+        CHAMSOC10: { ma: 'CHAMSOC10', mota: 'Giảm 10% (tối đa 80.000đ)', kieu: 'percent', giatri: 10, toida: 80000, toitieu: 100000 }
+    };
+
+    let dangKhoiTaoNoiBo = false;
+    let dangDongBoTuMayChu = false;
+    let daKetNoiMySQL = false;
+    let hangDoiGhi = Promise.resolve();
+    let sanSangCSDL = Promise.resolve(false);
+
+    function anThongBaoCheDoOffline() {
+        if (typeof document === 'undefined') return;
+        const cu = document.getElementById('mevabe-offline-notice');
+        if (cu) cu.remove();
+    }
+
+    function hienThongBaoCheDoOffline(lyDo) {
+        if (typeof document === 'undefined') return;
+        try {
+            if (sessionStorage.getItem('mevabe_an_canhbao_offline') === '1') return;
+        } catch (loi) { /* bo qua */ }
+
+        const ganHopThongBao = function () {
+            if (!document.body || document.getElementById('mevabe-offline-notice')) return;
+            const hop = document.createElement('div');
+            hop.id = 'mevabe-offline-notice';
+            hop.setAttribute('role', 'status');
+            hop.style.cssText =
+                'position:fixed;right:16px;bottom:16px;z-index:9999;max-width:390px;' +
+                'background:#fff5f8;color:#7f1d45;border:1px solid #f9a8d4;border-radius:14px;' +
+                'padding:10px 14px;box-shadow:0 10px 28px rgba(190,24,93,0.14);' +
+                'font-family:system-ui,-apple-system,sans-serif;font-size:12.5px;line-height:1.45;' +
+                'display:flex;align-items:flex-start;gap:10px;';
+
+            const noiDung = document.createElement('div');
+            noiDung.style.flex = '1';
+            const tieuDe = document.createElement('div');
+            tieuDe.style.fontWeight = '700';
+            tieuDe.style.marginBottom = '2px';
+            tieuDe.textContent = 'Chế độ ngoại tuyến (LocalStorage)';
+            const moTa = document.createElement('div');
+            moTa.textContent = lyDo || 'Mở qua http://localhost/mevabe/ cùng XAMPP để đồng bộ trực tiếp MySQL mevabe_db.';
+            noiDung.appendChild(tieuDe);
+            noiDung.appendChild(moTa);
+
+            const nutDong = document.createElement('button');
+            nutDong.type = 'button';
+            nutDong.textContent = '×';
+            nutDong.setAttribute('aria-label', 'Đóng thông báo');
+            nutDong.style.cssText =
+                'border:none;background:transparent;color:#9d174d;font-size:18px;line-height:1;' +
+                'cursor:pointer;padding:0 2px;font-weight:700;';
+            nutDong.addEventListener('click', function () {
+                try { sessionStorage.setItem('mevabe_an_canhbao_offline', '1'); } catch (loi) { /* bo qua */ }
+                hop.remove();
+            });
+
+            hop.appendChild(noiDung);
+            hop.appendChild(nutDong);
+            document.body.appendChild(hop);
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', ganHopThongBao, { once: true });
+        } else {
+            ganHopThongBao();
+        }
+    }
+
+    function guiDuLieuMayChu(action, payload) {
+        if (!LA_MOI_TRUONG_HTTP || dangKhoiTaoNoiBo || dangDongBoTuMayChu || typeof fetch !== 'function') {
+            return Promise.resolve(false);
+        }
+        const noiDungGui = JSON.stringify(Object.assign({ action: action }, payload || {}));
+        const duocKeepAlive = noiDungGui.length < 60000;
+
+        hangDoiGhi = hangDoiGhi.then(function () {
+            return fetch(DUONG_DAN_API + 'data.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json; charset=utf-8' },
+                body: noiDungGui,
+                keepalive: duocKeepAlive
+            }).then(function (phanHoi) {
+                if (!phanHoi.ok) {
+                    throw new Error('HTTP ' + phanHoi.status);
+                }
+                return phanHoi.json();
+            }).then(function (ketQua) {
+                if (ketQua && ketQua.ok) {
+                    daKetNoiMySQL = true;
+                    if (global.DuLieuUngDung) global.DuLieuUngDung.ketNoiMayChu = true;
+                    anThongBaoCheDoOffline();
+                    return ketQua;
+                }
+                console.warn('[MeVaBe API]', action, ketQua && ketQua.thongbao ? ketQua.thongbao : ketQua);
+                return false;
+            }).catch(function (loi) {
+                console.warn('[MeVaBe API] Không thể ghi dữ liệu (' + action + '):', loi);
+                return false;
+            });
+        });
+
+        return hangDoiGhi;
+    }
+
+    function choGhiXong() {
+        return hangDoiGhi;
+    }
 
     function laAnhMinhHoaSvg(duongDan) {
         return typeof duongDan === 'string' && duongDan.indexOf('data:image/svg+xml') === 0;
@@ -630,7 +765,10 @@
     }
 
     function luuNguoiDung(danhSach) {
-        return ghiMangCucBo(KHOA_NGUOIDUNG, danhSach);
+        const sach = Array.isArray(danhSach) ? danhSach : [];
+        const ok = ghiMangCucBo(KHOA_NGUOIDUNG, sach);
+        guiDuLieuMayChu('save_nguoidung', { items: sach });
+        return ok;
     }
 
     function taiNhanVien() {
@@ -638,7 +776,10 @@
     }
 
     function luuNhanVien(danhSach) {
-        return ghiMangCucBo(KHOA_NHANVIEN, danhSach);
+        const sach = Array.isArray(danhSach) ? danhSach : [];
+        const ok = ghiMangCucBo(KHOA_NHANVIEN, sach);
+        guiDuLieuMayChu('save_nhanvien', { items: sach });
+        return ok;
     }
 
     function taiDangKyDichVu() {
@@ -647,7 +788,7 @@
 
         const cacMaDaDung = [];
         danhSach.forEach(function (dk) {
-            if (dk && BIEU_THUC_MA_LOGIC.test(String(dk.id || '').trim())) {
+            if (dk && String(dk.id || '').trim()) {
                 cacMaDaDung.push(String(dk.id).trim());
             }
         });
@@ -656,7 +797,7 @@
         const chuanHoa = danhSach.map(function (dk) {
             if (!dk || typeof dk !== 'object') return dk;
             const maHienTai = String(dk.id || '').trim();
-            if (BIEU_THUC_MA_LOGIC.test(maHienTai)) return dk;
+            if (maHienTai) return dk;
             daThayDoi = true;
             const maMoi = sinhMaDangKyDichVu(dk.ten || dk.madichvu || 'Dịch vụ', cacMaDaDung);
             cacMaDaDung.push(maMoi);
@@ -664,13 +805,16 @@
         });
 
         if (daThayDoi) {
-            luuDangKyDichVu(chuanHoa);
+            ghiMangCucBo(KHOA_DANGKYDICHVU, chuanHoa);
         }
         return chuanHoa;
     }
 
     function luuDangKyDichVu(danhSach) {
-        return ghiMangCucBo(KHOA_DANGKYDICHVU, danhSach);
+        const sach = Array.isArray(danhSach) ? danhSach : [];
+        const ok = ghiMangCucBo(KHOA_DANGKYDICHVU, sach);
+        guiDuLieuMayChu('save_dangkydichvu', { items: sach });
+        return ok;
     }
 
     function damBaoChuCoSoMacDinh() {
@@ -685,7 +829,7 @@
                 matkhau: 'admin',
                 vaitro: 'chucoso'
             });
-            luuNguoiDung(nguoiDung);
+            ghiMangCucBo(KHOA_NGUOIDUNG, nguoiDung);
         }
     }
 
@@ -722,6 +866,17 @@
             localStorage.removeItem('currentUser');
             localStorage.setItem('mevabe_da_di_tru_phien_cu', '1');
         } catch (loi) { /* bo qua */ }
+        if (LA_MOI_TRUONG_HTTP && typeof fetch === 'function') {
+            try {
+                fetch(DUONG_DAN_API + 'auth.php', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+                    body: JSON.stringify({ action: 'logout' }),
+                    keepalive: true
+                }).catch(function () { /* bo qua */ });
+            } catch (loi) { /* bo qua */ }
+        }
         window.location.href = duongDanDangNhap || '../html-dangki-dangnhap/login.html';
     }
 
@@ -835,7 +990,7 @@
                     quyenloi: dv.quyenloi.slice()
                 }));
             });
-            luuDichVu(saoChep);
+            datBoNhoCucBo(KHOA_DICHVU, saoChep);
             return saoChep;
         }
         if (!Array.isArray(daPhanTich)) return [];
@@ -863,7 +1018,9 @@
             }
             return banSao;
         });
-        return datBoNhoCucBo(KHOA_DICHVU, chuanHoa);
+        const ok = datBoNhoCucBo(KHOA_DICHVU, chuanHoa);
+        guiDuLieuMayChu('save_dichvu', { items: chuanHoa });
+        return ok;
     }
 
     /* Tiện ích ngày tháng & ca trực */
@@ -1383,7 +1540,7 @@
         const daPhanTich = layBoNhoCucBo(KHOA_SANPHAM);
         if (daPhanTich === null) {
             const khoiTao = taoDanhSachSanPhamMacDinh();
-            luuSanPham(khoiTao);
+            datBoNhoCucBo(KHOA_SANPHAM, khoiTao);
             return khoiTao;
         }
         if (!Array.isArray(daPhanTich)) {
@@ -1451,7 +1608,9 @@
             }
             return banSao;
         });
-        return datBoNhoCucBo(KHOA_SANPHAM, chuanHoa);
+        const ok = datBoNhoCucBo(KHOA_SANPHAM, chuanHoa);
+        guiDuLieuMayChu('save_sanpham', { items: chuanHoa });
+        return ok;
     }
 
     function layKhoaGioHang(emailNguoiDung) {
@@ -1500,7 +1659,10 @@
 
     function luuGioHang(emailNguoiDung, gioHang) {
         const emailSach = (emailNguoiDung || 'khachvanglai').trim().toLowerCase();
-        return ghiMangCucBo(layKhoaGioHang(emailSach), gioHang);
+        const sach = Array.isArray(gioHang) ? gioHang : [];
+        const ok = ghiMangCucBo(layKhoaGioHang(emailSach), sach);
+        guiDuLieuMayChu('save_giohang', { email: emailSach, items: sach });
+        return ok;
     }
 
     function taiDonHang() {
@@ -1510,7 +1672,7 @@
         const danhSachSP = docMangCucBo(KHOA_SANPHAM);
         const cacMaDaDung = [];
         daPhanTich.forEach(function (dh) {
-            if (dh && BIEU_THUC_MA_LOGIC.test(String(dh.madon || '').trim())) {
+            if (dh && String(dh.madon || '').trim()) {
                 cacMaDaDung.push(String(dh.madon).trim());
             }
         });
@@ -1527,12 +1689,12 @@
             return banSao;
         });
 
-        // Sinh mã từ đơn cũ nhất (cuối mảng) đến đơn mới nhất (đầu mảng)
+        // Chỉ sinh mã cho các bản ghi cũ bị trống mã đơn
         for (let i = chuanHoa.length - 1; i >= 0; i--) {
             const dh = chuanHoa[i];
             if (!dh || typeof dh !== 'object') continue;
             const maHienTai = String(dh.madon || '').trim();
-            if (!BIEU_THUC_MA_LOGIC.test(maHienTai)) {
+            if (!maHienTai) {
                 const maMoi = sinhMaDonHang(dh.danhsachsanpham, cacMaDaDung);
                 cacMaDaDung.push(maMoi);
                 dh.madon = maMoi;
@@ -1541,13 +1703,16 @@
         }
 
         if (daSinhMa) {
-            luuDonHang(chuanHoa);
+            ghiMangCucBo(KHOA_DONHANG, chuanHoa);
         }
         return chuanHoa;
     }
 
     function luuDonHang(danhSach) {
-        return ghiMangCucBo(KHOA_DONHANG, danhSach);
+        const sach = Array.isArray(danhSach) ? danhSach : [];
+        const ok = ghiMangCucBo(KHOA_DONHANG, sach);
+        guiDuLieuMayChu('save_donhang', { items: sach });
+        return ok;
     }
 
     function taiCaTruc() {
@@ -1555,21 +1720,197 @@
     }
 
     function luuCaTruc(danhSach) {
-        return ghiMangCucBo(KHOA_CATRUC, danhSach);
+        const sach = Array.isArray(danhSach) ? danhSach : [];
+        const ok = ghiMangCucBo(KHOA_CATRUC, sach);
+        guiDuLieuMayChu('save_catruc', { items: sach });
+        return ok;
+    }
+
+    function taiThongTinCoSo() {
+        const daLuu = layBoNhoCucBo(KHOA_THONGTINCOSO);
+        if (daLuu && typeof daLuu === 'object') {
+            return Object.assign({}, THONG_TIN_CO_SO_MAC_DINH, daLuu);
+        }
+        return Object.assign({}, THONG_TIN_CO_SO_MAC_DINH);
+    }
+
+    function luuThongTinCoSo(thongTin) {
+        const chuan = Object.assign({}, taiThongTinCoSo(), thongTin || {});
+        const ok = datBoNhoCucBo(KHOA_THONGTINCOSO, chuan);
+        guiDuLieuMayChu('save_thongtincoso', { info: chuan });
+        return ok;
+    }
+
+    function taiMaUuDai() {
+        const daLuu = layBoNhoCucBo(KHOA_MAUUDAI);
+        if (daLuu && typeof daLuu === 'object' && Object.keys(daLuu).length > 0) {
+            return daLuu;
+        }
+        return Object.assign({}, MA_UU_DAI_MAC_DINH);
+    }
+
+    function dongBoTuMayChu() {
+        if (!LA_MOI_TRUONG_HTTP || typeof fetch !== 'function') {
+            hienThongBaoCheDoOffline('Bạn đang mở trực tiếp tệp HTML (file://). Hãy mở http://localhost/mevabe/ cùng XAMPP để đồng bộ MySQL mevabe_db.');
+            return Promise.resolve(false);
+        }
+
+        const p = hangDoiGhi.then(function () {
+            return fetch(DUONG_DAN_API + 'data.php?action=bootstrap&t=' + Date.now(), {
+                method: 'GET',
+                credentials: 'same-origin',
+                cache: 'no-store'
+            });
+        }).then(function (phanHoi) {
+            if (!phanHoi.ok) {
+                throw new Error('HTTP ' + phanHoi.status);
+            }
+            return phanHoi.json();
+        }).then(function (ketQua) {
+            if (!ketQua || !ketQua.ok || !ketQua.dulieu) {
+                throw new Error((ketQua && ketQua.thongbao) || 'Phản hồi JSON không hợp lệ');
+            }
+            const dl = ketQua.dulieu;
+            dangDongBoTuMayChu = true;
+            try {
+                if (Array.isArray(dl.nguoidung)) {
+                    ghiMangCucBo(KHOA_NGUOIDUNG, dl.nguoidung);
+                    const phien = layNguoiDungHienTai();
+                    if (phien && phien.email) {
+                        const khop = dl.nguoidung.find(function (u) {
+                            return u && String(u.email || '').trim().toLowerCase() === String(phien.email || '').trim().toLowerCase();
+                        });
+                        if (khop) {
+                            datNguoiDungHienTai(khop);
+                        }
+                    }
+                }
+                if (Array.isArray(dl.nhanvien)) {
+                    ghiMangCucBo(KHOA_NHANVIEN, dl.nhanvien);
+                }
+                if (Array.isArray(dl.dichvu) && dl.dichvu.length > 0) {
+                    datBoNhoCucBo(KHOA_DICHVU, dl.dichvu.map(chuanHoaBanGhiDichVu));
+                }
+                if (Array.isArray(dl.sanpham) && dl.sanpham.length > 0) {
+                    datBoNhoCucBo(KHOA_SANPHAM, dl.sanpham);
+                }
+                if (Array.isArray(dl.donhang)) {
+                    ghiMangCucBo(KHOA_DONHANG, dl.donhang);
+                }
+                if (Array.isArray(dl.dangkydichvu)) {
+                    ghiMangCucBo(KHOA_DANGKYDICHVU, dl.dangkydichvu);
+                }
+                if (Array.isArray(dl.khungcatruc) && dl.khungcatruc.length > 0) {
+                    LOAI_CA.splice(0, LOAI_CA.length);
+                    dl.khungcatruc.forEach(function (kc) { LOAI_CA.push(kc); });
+                }
+                if (Array.isArray(dl.catruc)) {
+                    ghiMangCucBo(KHOA_CATRUC, dl.catruc);
+                }
+                if (dl.thongtincoso && typeof dl.thongtincoso === 'object') {
+                    datBoNhoCucBo(KHOA_THONGTINCOSO, Object.assign({}, THONG_TIN_CO_SO_MAC_DINH, dl.thongtincoso));
+                }
+                if (dl.mauudai && typeof dl.mauudai === 'object' && Object.keys(dl.mauudai).length > 0) {
+                    datBoNhoCucBo(KHOA_MAUUDAI, dl.mauudai);
+                }
+                if (dl.giohang && typeof dl.giohang === 'object') {
+                    const daCoEmail = Object.create(null);
+                    Object.keys(dl.giohang).forEach(function (em) {
+                        const emSach = String(em || '').trim().toLowerCase();
+                        if (!emSach) return;
+                        daCoEmail[emSach] = true;
+                        ghiMangCucBo(layKhoaGioHang(emSach), Array.isArray(dl.giohang[em]) ? dl.giohang[em] : []);
+                    });
+                    const phienHienTai = layNguoiDungHienTai();
+                    if (phienHienTai && phienHienTai.email) {
+                        const emHienTai = String(phienHienTai.email).trim().toLowerCase();
+                        if (emHienTai && !daCoEmail[emHienTai]) {
+                            ghiMangCucBo(layKhoaGioHang(emHienTai), []);
+                        }
+                    }
+                }
+            } finally {
+                dangDongBoTuMayChu = false;
+            }
+
+            daKetNoiMySQL = true;
+            if (global.DuLieuUngDung) global.DuLieuUngDung.ketNoiMayChu = true;
+            anThongBaoCheDoOffline();
+
+            if (typeof global.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+                global.dispatchEvent(new CustomEvent('mevabe:csdl-dong-bo', {
+                    detail: { ok: true, nguon: 'mysql', csdl: ketQua.csdl || 'mevabe_db' }
+                }));
+            }
+            return true;
+        }).catch(function (loi) {
+            daKetNoiMySQL = false;
+            if (global.DuLieuUngDung) global.DuLieuUngDung.ketNoiMayChu = false;
+            console.warn('[MeVaBe API] Không kết nối được MySQL, dùng tạm localStorage:', loi);
+            hienThongBaoCheDoOffline('Chưa kết nối được XAMPP/MySQL (mevabe_db). Hệ thống tạm dùng dữ liệu trình duyệt (localStorage).');
+            if (typeof global.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+                global.dispatchEvent(new CustomEvent('mevabe:csdl-dong-bo', {
+                    detail: { ok: false, nguon: 'localStorage' }
+                }));
+            }
+            return false;
+        });
+
+        sanSangCSDL = p;
+        return p;
     }
 
     function lamMoiDuLieu() {
-        xoaBoNhoTam();
-        chuyenDoiDuLieuCuLocalStorage(true);
-        damBaoChuCoSoMacDinh();
-        taiDichVu();
-        taiSanPham();
+        dangKhoiTaoNoiBo = true;
+        try {
+            xoaBoNhoTam();
+            chuyenDoiDuLieuCuLocalStorage(true);
+            damBaoChuCoSoMacDinh();
+            taiDichVu();
+            taiSanPham();
+        } finally {
+            dangKhoiTaoNoiBo = false;
+        }
         return true;
     }
+
+    const LUOC_DO_CSDL = {
+        tenCsdl: 'mevabe_db',
+        khu01_taikhoan: {
+            phanQuyen: '01_phan_quyen',
+            taiKhoan: '01_tai_khoan',
+            khachHang: '01_khach_hang',
+            nhanVien: '01_nhan_vien'
+        },
+        khu02_danhmuc: {
+            danhMuc: '02_danh_muc',
+            dichVu: '02_dich_vu',
+            sanPham: '02_san_pham'
+        },
+        khu03_giaodich: {
+            donHang: '03_don_hang',
+            chiTietDonHang: '03_chi_tiet_don_hang',
+            dangKyDichVu: '03_dang_ky_dich_vu'
+        },
+        khu04_catruc: {
+            khungCaTruc: '04_khung_ca_truc',
+            lichCaTruc: '04_lich_ca_truc'
+        },
+        khu05_tienich: {
+            thongTinCoSo: '05_thong_tin_co_so',
+            maUuDai: '05_ma_uu_dai',
+            gioHang: '05_gio_hang',
+            cauHinhHeThong: '05_cau_hinh_he_thong'
+        }
+    };
 
     lamMoiDuLieu();
 
     global.DuLieuUngDung = {
+        LUOC_DO_CSDL: LUOC_DO_CSDL,
+        DUONG_DAN_API: DUONG_DAN_API,
+        laMoiTruongHttp: LA_MOI_TRUONG_HTTP,
+        ketNoiMayChu: daKetNoiMySQL,
         KHOA_CATRUC: KHOA_CATRUC,
         KHOA_DICHVU: KHOA_DICHVU,
         KHOA_SANPHAM: KHOA_SANPHAM,
@@ -1579,6 +1920,8 @@
         KHOA_DANGKYDICHVU: KHOA_DANGKYDICHVU,
         KHOA_NGUOIDUNGHIENTAI: KHOA_NGUOIDUNGHIENTAI,
         KHOA_NGUOIDUNG: KHOA_NGUOIDUNG,
+        KHOA_THONGTINCOSO: KHOA_THONGTINCOSO,
+        KHOA_MAUUDAI: KHOA_MAUUDAI,
         LOAI_CA: LOAI_CA,
         TEN_THU: TEN_THU,
         taiNguoiDung: taiNguoiDung,
@@ -1618,7 +1961,15 @@
         taoBanGhiCaTruc: taoBanGhiCaTruc,
         taiCaTruc: taiCaTruc,
         luuCaTruc: luuCaTruc,
+        taiThongTinCoSo: taiThongTinCoSo,
+        luuThongTinCoSo: luuThongTinCoSo,
+        taiMaUuDai: taiMaUuDai,
         chuanHoaDuongDanAnh: chuanHoaDuongDanAnh,
-        lamMoiDuLieu: lamMoiDuLieu
+        lamMoiDuLieu: lamMoiDuLieu,
+        dongBoTuMayChu: dongBoTuMayChu,
+        choGhiXong: choGhiXong,
+        layTrangThaiSanSang: function () { return sanSangCSDL; }
     };
+
+    dongBoTuMayChu();
 })(window);

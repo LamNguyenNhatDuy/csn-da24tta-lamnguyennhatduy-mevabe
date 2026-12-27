@@ -1,147 +1,161 @@
--- Cơ sở dữ liệu đơn giản quản lý Tài khoản, Mật khẩu và 3 Phân quyền
--- Phân quyền: Khách hàng (khachhang), Nhân viên (nhanvien), Chủ cơ sở (chucoso)
--- Tương thích MySQL 8.x / MariaDB 10.x (XAMPP / phpMyAdmin)
+-- ============================================================================
+-- KHU 01: TÀI KHOẢN, MẬT KHẨU & 3 PHÂN QUYỀN HỆ THỐNG MẸ & BÉ
+-- Đồng bộ 100% tên bảng & cột với mevabe_db.sql (01_phan_quyen, 01_tai_khoan,
+-- 01_khach_hang, 01_nhan_vien) — Tương thích MySQL 8.x / MariaDB 10.x (XAMPP)
+-- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS mevabe_taikhoan
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS `mevabe_db`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
 
-USE mevabe_taikhoan;
+USE `mevabe_db`;
+SET NAMES utf8mb4;
 
--- 1. Bảng Phân quyền (3 nhóm quyền chính)
-CREATE TABLE IF NOT EXISTS phanquyen (
-    ma_quyen VARCHAR(20) PRIMARY KEY,
-    ten_quyen VARCHAR(80) NOT NULL,
-    mota VARCHAR(255) NOT NULL DEFAULT ''
+-- === KHU 01: TÀI KHOẢN & PHÂN QUYỀN ===
+
+CREATE TABLE IF NOT EXISTS `01_phan_quyen` (
+  `ma_quyen` VARCHAR(30) NOT NULL,
+  `ten_quyen` VARCHAR(100) NOT NULL,
+  `mo_ta` VARCHAR(255) NOT NULL DEFAULT '',
+  PRIMARY KEY (`ma_quyen`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT IGNORE INTO phanquyen (ma_quyen, ten_quyen, mota) VALUES
-('khachhang', 'Khách hàng', 'Xem sản phẩm/dịch vụ, đặt mua hàng và đặt lịch chăm sóc'),
-('nhanvien',  'Nhân viên',  'Xác nhận đơn hàng, lịch hẹn dịch vụ và đăng ký ca trực'),
-('chucoso',   'Chủ cơ sở',  'Quản trị toàn hệ thống, quản lý nhân sự, dịch vụ, sản phẩm và báo cáo');
+INSERT IGNORE INTO `01_phan_quyen` (`ma_quyen`, `ten_quyen`, `mo_ta`) VALUES
+('khachhang', 'Khách hàng', 'Xem dịch vụ/sản phẩm, đặt lịch chăm sóc, đặt mua giỏ hàng, áp mã ưu đãi và thanh toán Tiền mặt/VietQR.'),
+('nhanvien',  'Nhân viên',  'Xác nhận hoặc thu hồi đơn hàng/dịch vụ, xem hồ sơ khách hàng, đăng ký lịch ca trực tuần và cập nhật hồ sơ cá nhân.'),
+('chucoso',   'Chủ cơ sở',  'Quản trị toàn bộ tài khoản, nhân sự, dịch vụ, sản phẩm, ca trực, báo cáo thống kê và thông tin cơ sở.');
 
--- 2. Bảng Tài khoản & Mật khẩu (lưu chung cho cả 3 phân quyền)
--- Lưu ý: Dữ liệu mẫu bên dưới dùng mật khẩu văn bản thuần để minh họa học tập; khi triển khai thực tế cần lưu chuỗi mã hóa (hash).
-CREATE TABLE IF NOT EXISTS taikhoan (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    hoten VARCHAR(150) NOT NULL,
-    tendangnhap VARCHAR(150) NOT NULL UNIQUE COMMENT 'Email, SĐT hoặc tên đăng nhập',
-    matkhau VARCHAR(255) NOT NULL,
-    vaitro VARCHAR(20) NOT NULL DEFAULT 'khachhang',
-    nguoitao_id INT NULL COMMENT 'ID Chủ cơ sở tạo tài khoản (nếu có)',
-    trangthai TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1: Hoạt động, 0: Khóa',
-    ngaytao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_taikhoan_phanquyen
-        FOREIGN KEY (vaitro) REFERENCES phanquyen(ma_quyen)
-        ON UPDATE CASCADE,
-    CONSTRAINT fk_taikhoan_nguoitao
-        FOREIGN KEY (nguoitao_id) REFERENCES taikhoan(id)
-        ON DELETE SET NULL ON UPDATE CASCADE
+CREATE TABLE IF NOT EXISTS `01_tai_khoan` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `ho_ten` VARCHAR(150) NOT NULL,
+  `ten_dang_nhap` VARCHAR(150) NOT NULL,
+  `mat_khau` VARCHAR(255) NOT NULL,
+  `vai_tro` VARCHAR(30) NOT NULL DEFAULT 'khachhang',
+  `nguoi_tao_id` INT UNSIGNED NULL,
+  `trang_thai` ENUM('hoatdong', 'tamkhoa') NOT NULL DEFAULT 'hoatdong',
+  `ngay_tao` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `ngay_cap_nhat` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_01_taikhoan_tendangnhap` (`ten_dang_nhap`),
+  KEY `idx_01_taikhoan_vaitro` (`vai_tro`),
+  CONSTRAINT `fk_01_taikhoan_phanquyen` FOREIGN KEY (`vai_tro`) REFERENCES `01_phan_quyen` (`ma_quyen`)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT `fk_01_taikhoan_nguoitao` FOREIGN KEY (`nguoi_tao_id`) REFERENCES `01_tai_khoan` (`id`)
+    ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 3. Bảng Nhân viên (lưu hồ sơ nhân viên do Chủ cơ sở quản lý)
-CREATE TABLE IF NOT EXISTS nhanvien (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    taikhoan_id INT NOT NULL UNIQUE,
-    hoten VARCHAR(150) NOT NULL,
-    email VARCHAR(150) NOT NULL UNIQUE,
-    sodienthoai VARCHAR(30) NOT NULL DEFAULT '',
-    chuyenmon VARCHAR(150) NOT NULL DEFAULT '',
-    khuvuc VARCHAR(255) NOT NULL DEFAULT '',
-    ngaytao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_nhanvien_taikhoan
-        FOREIGN KEY (taikhoan_id) REFERENCES taikhoan(id)
-        ON DELETE CASCADE ON UPDATE CASCADE
+CREATE TABLE IF NOT EXISTS `01_khach_hang` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `tai_khoan_id` INT UNSIGNED NULL,
+  `email` VARCHAR(150) NOT NULL,
+  `ho_ten` VARCHAR(150) NOT NULL DEFAULT '',
+  `so_dien_thoai` VARCHAR(30) NOT NULL DEFAULT '',
+  `ngay_sinh` VARCHAR(20) NOT NULL DEFAULT '',
+  `dia_chi` VARCHAR(255) NOT NULL DEFAULT '',
+  `anh_dai_dien` LONGTEXT NULL,
+  `ngay_cap_nhat` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_01_khachhang_email` (`email`),
+  UNIQUE KEY `uq_01_khachhang_taikhoan` (`tai_khoan_id`),
+  CONSTRAINT `fk_01_khachhang_taikhoan` FOREIGN KEY (`tai_khoan_id`) REFERENCES `01_tai_khoan` (`id`)
+    ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 4. Trigger: Khi thêm tài khoản có vai trò 'nhanvien' vào bảng taikhoan -> tự động lưu vào bảng nhanvien
-DROP TRIGGER IF EXISTS trg_tu_dong_luu_nhan_vien;
-DROP PROCEDURE IF EXISTS sp_chucoso_tao_nhanvien;
+CREATE TABLE IF NOT EXISTS `01_nhan_vien` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `tai_khoan_id` INT UNSIGNED NULL,
+  `email` VARCHAR(150) NOT NULL,
+  `ho_ten` VARCHAR(150) NOT NULL DEFAULT '',
+  `so_dien_thoai` VARCHAR(30) NOT NULL DEFAULT '',
+  `chuyen_mon` VARCHAR(150) NOT NULL DEFAULT 'Chăm sóc Mẹ & Bé',
+  `khu_vuc` VARCHAR(200) NOT NULL DEFAULT 'Đường D5, Hòa Thuận, Trà Vinh',
+  `anh_dai_dien` LONGTEXT NULL,
+  `ngay_tao` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `ngay_cap_nhat` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_01_nhanvien_email` (`email`),
+  UNIQUE KEY `uq_01_nhanvien_taikhoan` (`tai_khoan_id`),
+  CONSTRAINT `fk_01_nhanvien_taikhoan` FOREIGN KEY (`tai_khoan_id`) REFERENCES `01_tai_khoan` (`id`)
+    ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TRIGGER IF EXISTS `trg_01_tai_khoan_sau_them`;
+DROP PROCEDURE IF EXISTS `sp_chucoso_tao_nhanvien`;
 
 DELIMITER //
 
-CREATE TRIGGER trg_tu_dong_luu_nhan_vien
-AFTER INSERT ON taikhoan
+CREATE TRIGGER `trg_01_tai_khoan_sau_them`
+AFTER INSERT ON `01_tai_khoan`
 FOR EACH ROW
 BEGIN
-    IF NEW.vaitro = 'nhanvien' THEN
-        INSERT INTO nhanvien (taikhoan_id, hoten, email)
-        VALUES (NEW.id, NEW.hoten, NEW.tendangnhap)
-        ON DUPLICATE KEY UPDATE
-            hoten = VALUES(hoten),
-            email = VALUES(email);
-    END IF;
+  IF NEW.`vai_tro` = 'nhanvien' THEN
+    INSERT IGNORE INTO `01_nhan_vien` (`tai_khoan_id`, `email`, `ho_ten`)
+    VALUES (NEW.`id`, NEW.`ten_dang_nhap`, NEW.`ho_ten`);
+  ELSEIF NEW.`vai_tro` = 'khachhang' THEN
+    INSERT IGNORE INTO `01_khach_hang` (`tai_khoan_id`, `email`, `ho_ten`)
+    VALUES (NEW.`id`, NEW.`ten_dang_nhap`, NEW.`ho_ten`);
+  END IF;
 END //
 
--- 5. Thủ tục chuẩn để Chủ cơ sở tạo tài khoản cho Nhân viên (tự kiểm tra quyền 'chucoso' và lưu cả taikhoan + nhanvien)
-CREATE PROCEDURE sp_chucoso_tao_nhanvien(
-    IN p_chucoso_id INT,
-    IN p_hoten VARCHAR(150),
-    IN p_email VARCHAR(150),
-    IN p_matkhau VARCHAR(255),
-    IN p_sodienthoai VARCHAR(30),
-    IN p_chuyenmon VARCHAR(150),
-    IN p_khuvuc VARCHAR(255)
+CREATE PROCEDURE `sp_chucoso_tao_nhanvien`(
+  IN p_chucoso_id INT UNSIGNED,
+  IN p_ho_ten VARCHAR(150),
+  IN p_email VARCHAR(150),
+  IN p_mat_khau VARCHAR(255),
+  IN p_so_dien_thoai VARCHAR(30),
+  IN p_chuyen_mon VARCHAR(150),
+  IN p_khu_vuc VARCHAR(200)
 )
 BEGIN
-    DECLARE v_quyen_nguoitao VARCHAR(20);
-    DECLARE v_taikhoan_id INT;
+  DECLARE v_quyen VARCHAR(30);
+  DECLARE v_tk_id INT UNSIGNED;
 
-    SELECT vaitro INTO v_quyen_nguoitao
-    FROM taikhoan
-    WHERE id = p_chucoso_id
-    LIMIT 1;
+  SELECT `vai_tro` INTO v_quyen
+  FROM `01_tai_khoan`
+  WHERE `id` = p_chucoso_id
+  LIMIT 1;
 
-    IF v_quyen_nguoitao IS NULL OR v_quyen_nguoitao <> 'chucoso' THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Chỉ tài khoản Chủ cơ sở (chucoso) mới được phép tạo tài khoản nhân viên.';
-    END IF;
+  IF v_quyen IS NULL OR v_quyen <> 'chucoso' THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'Chỉ tài khoản Chủ cơ sở (chucoso) mới được phép tạo tài khoản nhân viên.';
+  END IF;
 
-    IF EXISTS (SELECT 1 FROM taikhoan WHERE LOWER(tendangnhap) = LOWER(TRIM(p_email))) THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Email hoặc tên đăng nhập nhân viên đã tồn tại.';
-    END IF;
+  IF EXISTS (SELECT 1 FROM `01_tai_khoan` WHERE LOWER(`ten_dang_nhap`) = LOWER(TRIM(p_email))) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'Email hoặc tên đăng nhập nhân viên đã tồn tại.';
+  END IF;
 
-    START TRANSACTION;
+  START TRANSACTION;
 
-    INSERT INTO taikhoan (hoten, tendangnhap, matkhau, vaitro, nguoitao_id)
-    VALUES (TRIM(p_hoten), LOWER(TRIM(p_email)), p_matkhau, 'nhanvien', p_chucoso_id);
+  INSERT INTO `01_tai_khoan` (`ho_ten`, `ten_dang_nhap`, `mat_khau`, `vai_tro`, `nguoi_tao_id`)
+  VALUES (TRIM(p_ho_ten), LOWER(TRIM(p_email)), p_mat_khau, 'nhanvien', p_chucoso_id);
 
-    SET v_taikhoan_id = LAST_INSERT_ID();
+  SET v_tk_id = LAST_INSERT_ID();
 
-    -- Trigger trg_tu_dong_luu_nhan_vien đã tạo dòng trong nhanvien; cập nhật bổ sung thông tin chuyên môn
-    UPDATE nhanvien
-    SET sodienthoai = COALESCE(p_sodienthoai, ''),
-        chuyenmon = COALESCE(p_chuyenmon, ''),
-        khuvuc = COALESCE(p_khuvuc, '')
-    WHERE taikhoan_id = v_taikhoan_id;
+  UPDATE `01_nhan_vien`
+  SET `so_dien_thoai` = COALESCE(p_so_dien_thoai, ''),
+      `chuyen_mon`    = COALESCE(p_chuyen_mon, 'Chăm sóc Mẹ & Bé'),
+      `khu_vuc`       = COALESCE(p_khu_vuc, 'Đường D5, Hòa Thuận, Trà Vinh')
+  WHERE `tai_khoan_id` = v_tk_id;
 
-    COMMIT;
+  COMMIT;
 END //
 
 DELIMITER ;
 
--- 6. Dữ liệu mẫu cho cả 3 phân quyền (Chủ cơ sở -> Nhân viên tự lưu vào bảng nhanvien)
-INSERT IGNORE INTO taikhoan (hoten, tendangnhap, matkhau, vaitro) VALUES
-('Chủ cơ sở (Admin)', 'admin', 'admin', 'chucoso'),
-('Nguyễn Minh Anh', 'khachhang@mevabe.vn', '123456', 'khachhang');
+-- Dữ liệu mẫu cơ bản cho 3 phân quyền (trùng lặp sẽ tự bỏ qua nhờ INSERT IGNORE)
+INSERT IGNORE INTO `01_tai_khoan` (`ho_ten`, `ten_dang_nhap`, `mat_khau`, `vai_tro`) VALUES
+('Chủ Cơ Sở',           'admin',                        'admin',     'chucoso'),
+('Lâm Nguyễn Nhật Duy', 'lamnguyennhatduy27@gmail.com', '123123123', 'khachhang'),
+('Nguyễn Minh Anh',     'khachhang@mevabe.vn',          '123456',    'khachhang');
 
--- Chủ cơ sở tạo tài khoản nhân viên (tự động kích hoạt trigger lưu vào bảng nhanvien)
-INSERT IGNORE INTO taikhoan (hoten, tendangnhap, matkhau, vaitro, nguoitao_id)
-SELECT 'Trần Thu Thảo', 'nv.thao@mevabe.vn', '123456', 'nhanvien', id
-FROM taikhoan
-WHERE tendangnhap = 'admin'
+INSERT IGNORE INTO `01_tai_khoan` (`ho_ten`, `ten_dang_nhap`, `mat_khau`, `vai_tro`, `nguoi_tao_id`)
+SELECT 'Trần Thu Thảo', 'nv.thao@mevabe.vn', '123456', 'nhanvien', `id`
+FROM `01_tai_khoan`
+WHERE `ten_dang_nhap` = 'admin'
 LIMIT 1;
 
-UPDATE nhanvien
-SET sodienthoai = '0901234567',
-    chuyenmon = 'Điều dưỡng tắm bé & Thông tia sữa',
-    khuvuc = 'TP. Trà Vinh'
-WHERE email = 'nv.thao@mevabe.vn' AND sodienthoai = '';
-
--- Ví dụ sử dụng thủ tục khi Chủ cơ sở (id = 1) tạo thêm nhân viên mới:
--- CALL sp_chucoso_tao_nhanvien(1, 'Lê Ngọc Hân', 'nv.han@mevabe.vn', '123456', '0912345678', 'Chăm sóc mẹ sau sinh', 'Trà Vinh');
-
--- Truy vấn kiểm tra dữ liệu:
--- SELECT tk.id, tk.hoten, tk.tendangnhap, tk.vaitro, pq.ten_quyen FROM taikhoan tk JOIN phanquyen pq ON tk.vaitro = pq.ma_quyen;
--- SELECT * FROM nhanvien;
+-- Truy vấn kiểm tra nhanh:
+-- SELECT tk.id, tk.ho_ten, tk.ten_dang_nhap, tk.vai_tro, pq.ten_quyen
+-- FROM `01_tai_khoan` tk
+-- JOIN `01_phan_quyen` pq ON tk.vai_tro = pq.ma_quyen;

@@ -59,10 +59,32 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+    // Gọi API PHP xác thực (fallback localStorage nếu mở qua file:// hoặc không kết nối được XAMPP)
+    async function goiApiXacThuc(duLieuGui) {
+        if (!window.DuLieuUngDung || !DuLieuUngDung.laMoiTruongHttp || typeof fetch !== "function") {
+            return { dungDuPhong: true };
+        }
+        try {
+            const phanHoi = await fetch(DuLieuUngDung.DUONG_DAN_API + "auth.php", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json; charset=utf-8" },
+                body: JSON.stringify(duLieuGui)
+            });
+            const duLieu = await phanHoi.json().catch(function () { return null; });
+            if (!duLieu || typeof duLieu.ok !== "boolean") {
+                return { dungDuPhong: true };
+            }
+            return { dungDuPhong: false, status: phanHoi.status, duLieu: duLieu };
+        } catch (loi) {
+            return { dungDuPhong: true };
+        }
+    }
+
     // Đăng ký tài khoản khách hàng
     const bieuMauDangKy = document.getElementById("register-form");
     if (bieuMauDangKy) {
-        bieuMauDangKy.addEventListener("submit", function (e) {
+        bieuMauDangKy.addEventListener("submit", async function (e) {
             e.preventDefault();
             const hoTen = document.getElementById("reg-fullname").value.trim();
             const emailHoacSdt = document.getElementById("reg-email").value.trim();
@@ -80,33 +102,50 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            const danhSach = taiDanhSachNguoiDung();
-            if (timViTriNguoiDung(danhSach, emailHoacSdt) !== -1) {
-                hienThiLoiBieuMau(khungLoi, "Tài khoản, email hoặc số điện thoại này đã tồn tại!");
-                return;
-            }
-
-            const laSoDienThoai = /^0\d{8,10}$/.test(emailHoacSdt);
-            danhSach.push({
+            const ketQuaApi = await goiApiXacThuc({
+                action: "register",
                 hoten: hoTen,
                 email: emailHoacSdt,
-                matkhau: matKhau,
-                vaitro: "khachhang",
-                sodienthoai: laSoDienThoai ? emailHoacSdt : "",
-                ngaysinh: "",
-                diachi: "",
-                anhdaidien: ""
+                matkhau: matKhau
             });
 
-            if (!luuDanhSachNguoiDung(danhSach)) {
-                hienThiLoiBieuMau(khungLoi, "Không thể lưu tài khoản vào cơ sở dữ liệu. Vui lòng thử lại!");
-                return;
+            if (!ketQuaApi.dungDuPhong) {
+                if (!ketQuaApi.duLieu.ok) {
+                    hienThiLoiBieuMau(khungLoi, ketQuaApi.duLieu.thongbao || "Không thể đăng ký tài khoản!");
+                    return;
+                }
+                if (window.DuLieuUngDung && typeof DuLieuUngDung.dongBoTuMayChu === "function") {
+                    DuLieuUngDung.dongBoTuMayChu();
+                }
+            } else {
+                const danhSach = taiDanhSachNguoiDung();
+                if (timViTriNguoiDung(danhSach, emailHoacSdt) !== -1) {
+                    hienThiLoiBieuMau(khungLoi, "Tài khoản, email hoặc số điện thoại này đã tồn tại!");
+                    return;
+                }
+
+                const laSoDienThoai = /^0\d{8,10}$/.test(emailHoacSdt);
+                danhSach.push({
+                    hoten: hoTen,
+                    email: emailHoacSdt,
+                    matkhau: matKhau,
+                    vaitro: "khachhang",
+                    sodienthoai: laSoDienThoai ? emailHoacSdt : "",
+                    ngaysinh: "",
+                    diachi: "",
+                    anhdaidien: ""
+                });
+
+                if (!luuDanhSachNguoiDung(danhSach)) {
+                    hienThiLoiBieuMau(khungLoi, "Không thể lưu tài khoản vào cơ sở dữ liệu. Vui lòng thử lại!");
+                    return;
+                }
             }
 
             if (window.GiaoDien) {
                 GiaoDien.thanhCong({
                     tieude: "Đăng ký thành công!",
-                    noidung: "Tài khoản khách hàng của bạn đã được tạo. Bạn có thể đăng nhập ngay bây giờ.",
+                    noidung: "Tài khoản khách hàng của bạn đã được tạo trong cơ sở dữ liệu. Bạn có thể đăng nhập ngay bây giờ.",
                     chitiet: [
                         ["Họ và tên", hoTen],
                         ["Tài khoản", emailHoacSdt],
@@ -136,20 +175,34 @@ document.addEventListener("DOMContentLoaded", function () {
             // Bỏ qua nếu trình duyệt chặn LocalStorage
         }
 
-        bieuMauDangNhap.addEventListener("submit", function (e) {
+        bieuMauDangNhap.addEventListener("submit", async function (e) {
             e.preventDefault();
             const taiKhoan = oTaiKhoanDangNhap.value.trim();
             const matKhau = document.getElementById("login-password").value;
             const khungLoi = document.getElementById("login-error");
             khungLoi.style.display = "none";
 
-            const danhSach = taiDanhSachNguoiDung();
-            const viTri = timViTriNguoiDung(danhSach, taiKhoan);
-            const nguoiDungKhop = viTri !== -1 && danhSach[viTri].matkhau === matKhau ? danhSach[viTri] : null;
+            let nguoiDungKhop = null;
+            const ketQuaApi = await goiApiXacThuc({
+                action: "login",
+                taikhoan: taiKhoan,
+                matkhau: matKhau
+            });
 
-            if (!nguoiDungKhop) {
-                hienThiLoiBieuMau(khungLoi, "Sai thông tin đăng nhập hoặc mật khẩu!");
-                return;
+            if (!ketQuaApi.dungDuPhong) {
+                if (!ketQuaApi.duLieu.ok || !ketQuaApi.duLieu.nguoidung) {
+                    hienThiLoiBieuMau(khungLoi, ketQuaApi.duLieu.thongbao || "Sai thông tin đăng nhập hoặc mật khẩu!");
+                    return;
+                }
+                nguoiDungKhop = ketQuaApi.duLieu.nguoidung;
+            } else {
+                const danhSach = taiDanhSachNguoiDung();
+                const viTri = timViTriNguoiDung(danhSach, taiKhoan);
+                nguoiDungKhop = viTri !== -1 && danhSach[viTri].matkhau === matKhau ? danhSach[viTri] : null;
+                if (!nguoiDungKhop) {
+                    hienThiLoiBieuMau(khungLoi, "Sai thông tin đăng nhập hoặc mật khẩu!");
+                    return;
+                }
             }
 
             try {
@@ -180,7 +233,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Đặt lại mật khẩu khi quên
     const bieuMauQuenMatKhau = document.getElementById("forgot-form");
     if (bieuMauQuenMatKhau) {
-        bieuMauQuenMatKhau.addEventListener("submit", function (e) {
+        bieuMauQuenMatKhau.addEventListener("submit", async function (e) {
             e.preventDefault();
             const taiKhoan = document.getElementById("forgot-email").value.trim();
             const matKhauMoi = document.getElementById("new-password").value;
@@ -193,21 +246,39 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            const danhSach = taiDanhSachNguoiDung();
-            const viTri = timViTriNguoiDung(danhSach, taiKhoan);
-            if (viTri === -1) {
-                hienThiLoiBieuMau(khungLoi, "Không tìm thấy tài khoản với email hoặc SĐT này!");
-                return;
-            }
+            let daCapNhat = null;
+            const ketQuaApi = await goiApiXacThuc({
+                action: "forgot",
+                taikhoan: taiKhoan,
+                matkhaumoi: matKhauMoi
+            });
 
-            danhSach[viTri].matkhau = matKhauMoi;
-            if (!luuDanhSachNguoiDung(danhSach)) {
-                hienThiLoiBieuMau(khungLoi, "Không thể lưu mật khẩu mới vào cơ sở dữ liệu!");
-                return;
+            if (!ketQuaApi.dungDuPhong) {
+                if (!ketQuaApi.duLieu.ok) {
+                    hienThiLoiBieuMau(khungLoi, ketQuaApi.duLieu.thongbao || "Không thể đặt lại mật khẩu!");
+                    return;
+                }
+                daCapNhat = ketQuaApi.duLieu.nguoidung || { hoten: "", email: taiKhoan, vaitro: "khachhang" };
+                if (window.DuLieuUngDung && typeof DuLieuUngDung.dongBoTuMayChu === "function") {
+                    DuLieuUngDung.dongBoTuMayChu();
+                }
+            } else {
+                const danhSach = taiDanhSachNguoiDung();
+                const viTri = timViTriNguoiDung(danhSach, taiKhoan);
+                if (viTri === -1) {
+                    hienThiLoiBieuMau(khungLoi, "Không tìm thấy tài khoản với email hoặc SĐT này!");
+                    return;
+                }
+
+                danhSach[viTri].matkhau = matKhauMoi;
+                if (!luuDanhSachNguoiDung(danhSach)) {
+                    hienThiLoiBieuMau(khungLoi, "Không thể lưu mật khẩu mới vào cơ sở dữ liệu!");
+                    return;
+                }
+                daCapNhat = danhSach[viTri];
             }
 
             if (window.GiaoDien) {
-                const daCapNhat = danhSach[viTri];
                 GiaoDien.thanhCong({
                     tieude: "Cập nhật mật khẩu thành công!",
                     noidung: "Mật khẩu mới đã được lưu lại. Vui lòng đăng nhập bằng mật khẩu mới.",

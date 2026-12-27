@@ -439,11 +439,46 @@
 
             <!-- Thông tin cơ sở -->
             <section id="thong-tin" class="card">
-                <h2 class="card-title">Thông Tin Cơ Sở</h2>
+                <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                    <span>Thông Tin Cơ Sở</span>
+                    <button type="button" id="btn-edit-facility-info" class="btn-secondary" style="font-size:0.84rem;padding:6px 14px;">Chỉnh sửa thông tin</button>
+                </div>
                 <div class="card-content">
                     <div class="facility-info-grid" id="facilityInfoContainer">
                         <!-- Dữ liệu cơ sở -->
                     </div>
+                    <form id="facility-info-form" class="hidden" style="margin-top:16px;padding-top:16px;border-top:1px solid #f5d8e4;">
+                        <div class="form-row-2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px;">
+                            <div>
+                                <label for="facility-name-input" style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:4px;">Tên cơ sở</label>
+                                <input type="text" id="facility-name-input" required style="width:100%;padding:8px 11px;border:1px solid #f3c6d8;border-radius:10px;">
+                            </div>
+                            <div>
+                                <label for="facility-address-input" style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:4px;">Địa chỉ</label>
+                                <input type="text" id="facility-address-input" required style="width:100%;padding:8px 11px;border:1px solid #f3c6d8;border-radius:10px;">
+                            </div>
+                            <div>
+                                <label for="facility-hotline-input" style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:4px;">Hotline</label>
+                                <input type="text" id="facility-hotline-input" required style="width:100%;padding:8px 11px;border:1px solid #f3c6d8;border-radius:10px;">
+                            </div>
+                            <div>
+                                <label for="facility-hours-input" style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:4px;">Giờ làm việc</label>
+                                <input type="text" id="facility-hours-input" required style="width:100%;padding:8px 11px;border:1px solid #f3c6d8;border-radius:10px;">
+                            </div>
+                            <div>
+                                <label for="facility-bank-input" style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:4px;">Ngân hàng VietQR</label>
+                                <input type="text" id="facility-bank-input" style="width:100%;padding:8px 11px;border:1px solid #f3c6d8;border-radius:10px;">
+                            </div>
+                            <div>
+                                <label for="facility-account-input" style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:4px;">Số tài khoản VietQR</label>
+                                <input type="text" id="facility-account-input" style="width:100%;padding:8px 11px;border:1px solid #f3c6d8;border-radius:10px;">
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:10px;justify-content:flex-end;">
+                            <button type="button" id="btn-cancel-facility-info" class="btn-secondary">Hủy</button>
+                            <button type="submit" class="btn-primary">Lưu vào cơ sở dữ liệu</button>
+                        </div>
+                    </form>
                 </div>
             </section>
         </main>
@@ -1000,7 +1035,7 @@
     </div>
 
     <script src="../../js/app-ui.js?v=20261225_sync1"></script>
-    <script src="../../js/app-data.js?v=20261225_sync1"></script>
-    <script src="../../js/js-nhom-nguoi-dung/chucoso.js?v=20261225_ccs1"></script>
+    <script src="../../js/app-data.js?v=20261225_api2"></script>
+    <script src="../../js/js-nhom-nguoi-dung/chucoso.js?v=20261225_api1"></script>
 </body>
 </html>

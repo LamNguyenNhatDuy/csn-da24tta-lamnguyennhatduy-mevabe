@@ -69,7 +69,7 @@ function dongBoNhanVienVoiNguoiDung() {
         }
     });
 
-    if (daThayDoi) {
+    if (daThayDoi && (!DuLieuUngDung.laMoiTruongHttp || DuLieuUngDung.ketNoiMayChu)) {
         luuDanhSachNhanVien();
     }
 }
@@ -2337,18 +2337,33 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Hiển thị thông tin cơ sở
-    const thongTinCoSo = {
-        ten: "Trung tâm Chăm sóc Mẹ & Bé - Chi nhánh Trà Vinh",
-        diachi: "Đường D5, Hòa Thuận, Trà Vinh",
-        duongdaynong: "0326483623",
-        chucoso: tenChuCoSo,
-        taikhoan: nguoiDungHienTai.email || "admin",
-        trangthai: "Đang hoạt động"
-    };
-
+    // Hiển thị & cập nhật thông tin cơ sở (05_thong_tin_co_so)
     const khungThongTinCoSo = document.getElementById("facilityInfoContainer");
-    if (khungThongTinCoSo) {
+    const nutSuaCoSo = document.getElementById("btn-edit-facility-info");
+    const bieuMauCoSo = document.getElementById("facility-info-form");
+    const nutHuyCoSo = document.getElementById("btn-cancel-facility-info");
+
+    function layThongTinCoSoHienTai() {
+        const tuCSDL = typeof DuLieuUngDung.taiThongTinCoSo === "function"
+            ? DuLieuUngDung.taiThongTinCoSo()
+            : {};
+        return Object.assign({
+            ten: "Trung tâm Chăm sóc Mẹ & Bé - Chi nhánh Trà Vinh",
+            diachi: "Đường D5, Hòa Thuận, Trà Vinh",
+            duongdaynong: "0326483623",
+            giolamviec: "08:00 - 20:00 (Thứ 2 - CN)",
+            chucoso: tenChuCoSo,
+            taikhoan: nguoiDungHienTai.email || "admin",
+            trangthai: "Đang hoạt động",
+            nganHang: "Agribank",
+            chuTaiKhoan: "LAM NGUYEN NHAT DUY",
+            soTaiKhoan: "7404205175793"
+        }, tuCSDL || {});
+    }
+
+    function hienThiThongTinCoSo() {
+        if (!khungThongTinCoSo) return;
+        const thongTinCoSo = layThongTinCoSoHienTai();
         khungThongTinCoSo.innerHTML = `
             <div class="info-item">
                 <div class="info-label">Tên Cơ Sở</div>
@@ -2363,11 +2378,70 @@ document.addEventListener("DOMContentLoaded", function () {
                 <div class="info-value">${GiaoDien.locMaHtml(thongTinCoSo.duongdaynong)}</div>
             </div>
             <div class="info-item">
+                <div class="info-label">Giờ Làm Việc</div>
+                <div class="info-value">${GiaoDien.locMaHtml(thongTinCoSo.giolamviec || "08:00 - 20:00 (Thứ 2 - CN)")}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Thanh Toán VietQR</div>
+                <div class="info-value">${GiaoDien.locMaHtml(thongTinCoSo.nganHang || "Agribank")} · ${GiaoDien.locMaHtml(thongTinCoSo.soTaiKhoan || "7404205175793")}</div>
+            </div>
+            <div class="info-item">
                 <div class="info-label">Quản Trị Viên (${GiaoDien.locMaHtml(thongTinCoSo.taikhoan)})</div>
                 <div class="info-value" style="color: #10b981;">${GiaoDien.locMaHtml(thongTinCoSo.trangthai)}</div>
             </div>
         `;
     }
+
+    if (nutSuaCoSo && bieuMauCoSo) {
+        nutSuaCoSo.addEventListener("click", function () {
+            const coSo = layThongTinCoSoHienTai();
+            const oTen = document.getElementById("facility-name-input");
+            const oDC = document.getElementById("facility-address-input");
+            const oSDT = document.getElementById("facility-hotline-input");
+            const oGio = document.getElementById("facility-hours-input");
+            const oNH = document.getElementById("facility-bank-input");
+            const oSTK = document.getElementById("facility-account-input");
+            if (oTen) oTen.value = coSo.ten || "";
+            if (oDC) oDC.value = coSo.diachi || "";
+            if (oSDT) oSDT.value = coSo.duongdaynong || "";
+            if (oGio) oGio.value = coSo.giolamviec || "";
+            if (oNH) oNH.value = coSo.nganHang || "";
+            if (oSTK) oSTK.value = coSo.soTaiKhoan || "";
+            bieuMauCoSo.classList.toggle("hidden");
+        });
+    }
+
+    if (nutHuyCoSo && bieuMauCoSo) {
+        nutHuyCoSo.addEventListener("click", function () {
+            bieuMauCoSo.classList.add("hidden");
+        });
+    }
+
+    if (bieuMauCoSo) {
+        bieuMauCoSo.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const coSoCu = layThongTinCoSoHienTai();
+            const banCapNhat = Object.assign({}, coSoCu, {
+                ten: (document.getElementById("facility-name-input").value || "").trim(),
+                diachi: (document.getElementById("facility-address-input").value || "").trim(),
+                duongdaynong: (document.getElementById("facility-hotline-input").value || "").trim(),
+                giolamviec: (document.getElementById("facility-hours-input").value || "").trim(),
+                nganHang: (document.getElementById("facility-bank-input").value || "").trim() || coSoCu.nganHang,
+                soTaiKhoan: (document.getElementById("facility-account-input").value || "").trim() || coSoCu.soTaiKhoan
+            });
+            if (typeof DuLieuUngDung.luuThongTinCoSo === "function") {
+                DuLieuUngDung.luuThongTinCoSo(banCapNhat);
+            }
+            bieuMauCoSo.classList.add("hidden");
+            hienThiThongTinCoSo();
+            GiaoDien.thanhCong({
+                tieude: "Đã cập nhật thông tin cơ sở!",
+                noidung: "Thông tin cơ sở và tài khoản VietQR đã được lưu vào bảng 05_thong_tin_co_so."
+            });
+        });
+    }
+
+    hienThiThongTinCoSo();
 
     hienThiBangNhanVien();
     hienThiBangDichVu();
@@ -3030,14 +3104,17 @@ document.addEventListener("DOMContentLoaded", function () {
     const nutXuatCsvBaoCao = document.getElementById("btn-report-export");
     const nutInBaoCao = document.getElementById("btn-report-print");
 
-    function lamMoiKhongGianChuCoSo() {
-        if (typeof DuLieuUngDung.lamMoiDuLieu === "function") {
+    async function lamMoiKhongGianChuCoSo() {
+        if (typeof DuLieuUngDung.dongBoTuMayChu === "function" && DuLieuUngDung.laMoiTruongHttp) {
+            await DuLieuUngDung.dongBoTuMayChu();
+        } else if (typeof DuLieuUngDung.lamMoiDuLieu === "function") {
             DuLieuUngDung.lamMoiDuLieu();
         }
         danhSachNhanVien = DuLieuUngDung.taiNhanVien();
         hienThiBangNhanVien();
         hienThiBangDichVu();
         hienThiBangSanPham();
+        hienThiThongTinCoSo();
         hienThiBaoCao();
     }
 
@@ -3668,5 +3745,15 @@ document.addEventListener("DOMContentLoaded", function () {
             hienThiBangNhanVien();
             hienThiBaoCao();
         }
+    });
+
+    window.addEventListener("mevabe:csdl-dong-bo", function (e) {
+        if (!e || !e.detail || !e.detail.ok) return;
+        danhSachNhanVien = DuLieuUngDung.taiNhanVien();
+        hienThiBangNhanVien();
+        hienThiBangDichVu();
+        hienThiBangSanPham();
+        hienThiThongTinCoSo();
+        hienThiBaoCao();
     });
 });
