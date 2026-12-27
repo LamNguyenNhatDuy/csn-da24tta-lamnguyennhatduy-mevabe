@@ -4,14 +4,15 @@
 
 ---
 
-## 1. Thông tin Đồ án & Sinh viên
+## 1. Thông tin Đồ án & Liên hệ Sinh viên
 
 | Hạng mục | Thông tin |
 | :--- | :--- |
 | **Tên đề tài** | Xây dựng website quản lý dịch vụ chăm sóc Mẹ và Bé |
-| **Sinh viên thực hiện** | Lâm Nguyễn Nhật Duy |
-| **Lớp – Trường** | DA24TTA – Trường Đại học Trà Vinh |
-| **MSSV** | 110124047 |
+| **Sinh viên thực hiện** | Lâm Nguyễn Nhật Duy (Lớp: DA24TTA – MSSV: 110124047) |
+| **Trường** | Trường Đại học Trà Vinh |
+| **Email** | `lamnguyennhatduy27@gmail.com` |
+| **Số điện thoại** | `0326483623` |
 | **Giảng viên hướng dẫn** | Dương Ngọc Vân Khanh |
 ---
 ## 2. Chức năng chính của hệ thống
@@ -129,17 +130,17 @@ Cơ sở dữ liệu `mevabe_db` được thiết kế chuẩn hóa trong file [
 
 ## 5. Hướng dẫn cài đặt & chạy thử
 
-### Bước 1: Tải mã nguồn vào thư mục web của XAMPP
-Clone repository hoặc giải nén mã nguồn vào thư mục `htdocs` của XAMPP với tên thư mục `mevabe`:
-```bash
-git clone <đường-dẫn-repository> C:\xampp\htdocs\mevabe
-```
-*(Đảm bảo file `index.html` nằm trực tiếp tại `C:\xampp\htdocs\mevabe\index.html`.)*
+### Bước 1: Cài đặt XAMPP
+1. Truy cập trang chủ Apache Friends (`https://www.apachefriends.org/`) để tải bộ cài **XAMPP for Windows** (khuyến nghị bản PHP 8.2/8.3).
+2. Chạy file cài đặt `.exe`, giữ mặc định các thành phần bắt buộc gồm **Apache**, **MySQL (MariaDB)**, **PHP** và **phpMyAdmin**, chọn thư mục cài đặt (mặc định `C:\xampp`) và nhấn **Next** đến khi hoàn tất.
 
-### Bước 2: Khởi động XAMPP
-Mở **XAMPP Control Panel** và bấm **Start** cho 2 dịch vụ:
-- **Apache** (máy chủ web PHP)
-- **MySQL** (hệ quản trị cơ sở dữ liệu MariaDB)
+### Bước 2: Khởi động XAMPP và đưa mã nguồn vào thư mục web
+1. Mở **XAMPP Control Panel**, nhấn **Start** ở 2 dịch vụ **Apache** và **MySQL** (chờ chuyển sang nền xanh lá).
+2. Sao chép (hoặc clone) thư mục mã nguồn vào `C:\xampp\htdocs\mevabe`:
+   ```bash
+   git clone <đường-dẫn-repository> C:\xampp\htdocs\mevabe
+   ```
+   *(Đảm bảo file `index.html` nằm trực tiếp tại `C:\xampp\htdocs\mevabe\index.html`.)*
 
 ### Bước 3: Tạo cơ sở dữ liệu và Import SQL
 1. Truy cập `http://localhost/phpmyadmin`.
@@ -185,29 +186,3 @@ Các tài khoản dưới đây đã được khởi tạo sẵn trong bảng `0
 - `CHAMSOC10`: Giảm **10%** (tối đa `80.000đ`) cho đơn từ `100.000đ`.
 - `MEVABE20K`: Giảm trực tiếp **`20.000đ`** cho đơn từ `150.000đ`.
 - `SIEUHOI50K`: Giảm trực tiếp **`50.000đ`** cho đơn từ `450.000đ`.
-
----
-
-## 7. Một số giao diện chính (Demo)
-
-> **Hướng dẫn thêm ảnh chụp màn hình:** Tạo thư mục `docs/images/` ở gốc dự án, chụp màn hình các phân hệ tương ứng và lưu đúng tên tệp bên dưới để hình ảnh tự động hiển thị trên GitHub.
-
-### Trang chủ & Phân hệ Khách hàng
-![Giao diện Trang chủ Mẹ & Bé](docs/images/trang-chu.png)
-*Hình 1: Trang chủ hiển thị banner pastel, thanh tìm kiếm, danh mục dịch vụ – sản phẩm và bảng xem nhanh.*
-
-### Trang Đăng nhập / Đăng ký
-![Giao diện Đăng nhập hệ thống](docs/images/dang-nhap.png)
-*Hình 2: Giao diện xác thực đồng bộ cho cả 3 vai trò Khách hàng, Nhân viên và Chủ cơ sở.*
-
-### Phân hệ Nhân viên – Quản lý đơn hàng & dịch vụ
-![Giao diện Nhân viên xử lý đơn](docs/images/nhan-vien.png)
-*Hình 3: Khu vực tiếp nhận, xác nhận/thu hồi đơn hàng sản phẩm, lịch dịch vụ và xem hồ sơ khách hàng.*
-
-### Phân hệ Nhân viên – Lịch ca trực tuần
-![Bảng Lịch ca trực tuần](docs/images/lich-ca-truc.png)
-*Hình 4: Bảng đăng ký và theo dõi lịch ca trực tuần (Ca Sáng / Ca Chiều / Ca Tối) hiển thị thẳng hàng theo ngày.*
-
-### Phân hệ Chủ cơ sở – Dashboard & Quản trị
-![Giao diện Chủ cơ sở](docs/images/chu-co-so.png)
-*Hình 5: Bảng điều khiển tổng quan 6 thẻ KPI theo kỳ, biểu đồ thống kê, xuất CSV và quản lý toàn hệ thống.*

@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poster Đồ Án Cơ Sở Ngành - Website Quản Lý Dịch Vụ Chăm Sóc Mẹ Và Bé</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    @page {
+      size: 600mm 900mm;
+      margin: 0;
+    }
+
+    :root {
+      --primary: #ec5b8e;
+      --primary-dark: #c93b70;
+      --primary-soft: #ffe8f0;
+      --primary-mid: #ffcadc;
+      --bg: #fbf7f9;
+      --mint: #e8f8f2;
+      --mint-border: #8adbc0;
+      --mint-dark: #0f766e;
+      --peach: #fff3e8;
+      --peach-border: #fbc89e;
+      --peach-dark: #c2410c;
+      --yellow: #fde68a;
+      --yellow-ink: #78350f;
+      --ink: #1e293b;
+      --muted: #475569;
+      --white: #ffffff;
+      --shadow-sm: 0 8px 22px rgba(201, 59, 112, 0.08), 0 2px 6px rgba(30, 41, 59, 0.04);
+      --shadow-md: 0 16px 36px rgba(201, 59, 112, 0.14), 0 4px 12px rgba(30, 41, 59, 0.06);
+      --shadow-rose: 0 12px 26px rgba(201, 59, 112, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 600mm;
+      height: 900mm;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--bg);
+      font-family: 'Be Vietnam Pro', 'Segoe UI', Roboto, Arial, sans-serif;
+      color: var(--ink);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .poster {
+      position: relative;
+      width: 600mm;
+      height: 900mm;
+      padding: 28px 46px 26px 46px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 8% 5%, rgba(236, 91, 142, 0.14) 0%, transparent 28%),
+        radial-gradient(circle at 92% 6%, rgba(16, 185, 129, 0.12) 0%, transparent 26%),
+        radial-gradient(circle at 50% 44%, rgba(255, 232, 214, 0.36) 0%, transparent 45%),
+        radial-gradient(circle at 10% 92%, rgba(251, 146, 60, 0.12) 0%, transparent 30%),
+        radial-gradient(circle at 92% 88%, rgba(236, 91, 142, 0.14) 0%, transparent 32%),
+        linear-gradient(180deg, #fffafd 0%, #fbf7f9 55%, #fff5f8 100%);
+    }
+
+    /* Light airy grid/dot texture like reference */
+    .poster::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(236, 91, 142, 0.10) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .poster > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ================= 1. HEADER BAR (FLAT + ROSE DIVIDER) ================= */
+    .header {
+      height: 108px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px 14px 10px;
+      border-bottom: 4px solid var(--primary);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 240px;
+    }
+
+    .tvu-logo {
+      width: 86px;
+      height: 86px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 2px;
+      border: 2px solid #f4cadb;
+      box-shadow: 0 4px 12px rgba(30, 41, 59, 0.08);
+    }
+
+    .cet-badge {
+      font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+      font-size: 46px;
+      font-weight: 900;
+      color: #c93b70;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+
+    .header-center {
+      flex: 1;
+      text-align: center;
+      font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+      font-size: 31px;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .header-right {
+      min-width: 240px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .brand-wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffe3ee 0%, #fff3e8 100%);
+      border: 2.5px solid #f6b5ce;
+      box-shadow: 0 6px 16px rgba(236, 91, 142, 0.16);
+    }
+
+    .brand-wordmark-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand-wordmark-text strong {
+      font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+      font-size: 31px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ec5b8e, #c93b70);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.6px;
+    }
+
+    .brand-wordmark-text span {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f766e;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* ================= 2. HERO BANNER (OPEN AIRY STICKER TITLE) ================= */
+    .hero {
+      height: 348px;
+      flex-shrink: 0;
+      position: relative;
+      display: grid;
+      grid-template-columns: 270px 1fr 270px;
+      align-items: center;
+      gap: 16px;
+      padding: 4px 12px 6px 12px;
+    }
+
+    .sparkle {
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .hero-sticker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      height: 100%;
+    }
+
+    .hero-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 20px;
+    }
+
+    .hero-title-row {
+      position: relative;
+    }
+
+    .hero-title {
+      font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+      font-size: 73px;
+      font-weight: 900;
+      line-height: 1.17;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      color: #ffffff;
+      -webkit-text-stroke: 13px var(--primary);
+      paint-order: stroke fill;
+      filter: drop-shadow(0 7px 0 var(--primary-dark)) drop-shadow(0 16px 24px rgba(201, 59, 112, 0.22));
+    }
+
+    .hero-pill-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 26px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      box-shadow: var(--shadow-rose);
+      border: 3px solid #ffffff;
+    }
+
+    .hero-pill-label {
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-right: 4px;
+    }
+
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: 26px;
+      font-weight: 800;
+      background: var(--yellow);
+      color: #1e293b;
+      box-shadow: 0 4px 10px rgba(30, 41, 59, 0.14);
+    }
+    .role-pill.mint { background: #d1fae5; color: #065f46; }
+    .role-pill.peach { background: #ffedd5; color: #9a3412; }
+
+    /* ================= SHARED OPEN-CANVAS SECTION HEAD ================= */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      padding-left: 4px;
+      flex-shrink: 0;
+    }
+
+    .sec-num {
+      font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+      font-size: 64px;
+      font-weight: 900;
+      line-height: 0.9;
+      color: var(--primary);
+      letter-spacing: -2px;
+    }
+
+    .sec-title {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.1;
+      letter-spacing: -0.4px;
+    }
+
+    .white-card {
+      background: var(--white);
+      border-radius: 26px;
+      border: 2px solid #f4d7e3;
+      box-shadow: var(--shadow-sm);
+      padding: 20px 22px;
+    }
+
+    .rose-callout {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      border-radius: 24px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow-rose);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .yellow-tag {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 16px;
+      border-radius: 10px;
+      background: var(--yellow);
+      color: var(--yellow-ink);
+      font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+      font-size: 21px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .callout-text {
+      font-size: 26.5px;
+      font-weight: 600;
+      line-height: 1.34;
+      color: #ffffff;
+    }
+
+    /* ================= 3. MAIN 3-COLUMN GRID (01 -> 05) ================= */
+    .main-grid {
+      height: 1858px;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 0.90fr 1.48fr 0.96fr;
+      gap: 28px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      min-height: 0;
+    }
+
+    /* --- LEFT COL: 01 & 02 --- */
+    .sec-01 {
+      flex: 1.02;
+    }
+    .sec-02 {
+      flex: 0.98;
+    }
+
+    .problem-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 22px;
+    }
+
+    .p-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .p-divider {
+      height: 2px;
+      background: #f5d8e4;
+      border-radius: 2px;
+    }
+
+    .p-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .p-head.peach { color: #c2410c; }
+
+    .p-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #ffe8f0;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .p-icon.peach { background: #ffedd5; color: #c2410c; }
+
+    .p-text {
+      font-size: 29px;
+      line-height: 1.38;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    /* 02 Goals */
+    .goal-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .goal-pill {
+      flex: 1;
+      background: var(--white);
+      border-radius: 22px;
+      border: 2px solid #d1efe4;
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .goal-ico {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--mint);
+      color: var(--mint-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid #a7e3ce;
+    }
+    .goal-ico.rose { background: var(--primary-soft); color: var(--primary-dark); border-color: #f7bdd3; }
+    .goal-ico.peach { background: var(--peach); color: var(--peach-dark); border-color: #fbc89e; }
+
+    .goal-txt {
+      font-size: 27.5px;
+      line-height: 1.34;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .goal-txt strong {
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    /* --- CENTER COL: 03 + SINGLE LARGE HOMEPAGE --- */
+    .sec-03 {
+      height: 1110px;
+      flex-shrink: 0;
+    }
+
+    .role-blocks {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .role-group {
+      flex: 1;
+      background: var(--white);
+      border-radius: 26px;
+      overflow: hidden;
+      border: 2.5px solid #f4cddc;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+    .role-group.mint { border-color: #9be0c8; }
+    .role-group.peach { border-color: #fbc89e; }
+
+    .role-bar {
+      height: 64px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #ec5b8e 0%, #c93b70 100%);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+    .role-group.mint .role-bar {
+      background: linear-gradient(135deg, #10b981 0%, #0f766e 100%);
+    }
+    .role-group.peach .role-bar {
+      background: linear-gradient(135deg, #f97316 0%, #c2410c 100%);
+    }
+
+    .role-bar-title {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+    }
+
+    .role-path {
+      background: var(--yellow);
+      color: #1e293b;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 21px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border-radius: 10px;
+    }
+
+    .icon-tiles {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 14px 16px;
+      align-items: center;
+    }
+    .icon-tiles.five {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      padding: 14px 12px;
+    }
+
+    .tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 9px;
+      padding: 4px 2px;
+    }
+
+    .tile-circle {
+      width: 74px;
+      height: 74px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff0f5;
+      color: var(--primary-dark);
+      border: 2.5px solid #f8c2d6;
+      box-shadow: 0 8px 16px rgba(236, 91, 142, 0.14);
+    }
+    .icon-tiles.five .tile-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+    }
+    .tile-circle.mint { background: var(--mint); color: var(--mint-dark); border-color: #9be0c8; box-shadow: 0 8px 16px rgba(15, 118, 110, 0.12); }
+    .tile-circle.peach { background: var(--peach); color: var(--peach-dark); border-color: #fbc89e; box-shadow: 0 8px 16px rgba(194, 65, 12, 0.12); }
+
+    .tile-label {
+      font-size: 24.5px;
+      font-weight: 700;
+      line-height: 1.24;
+      color: var(--ink);
+    }
+    .icon-tiles.five .tile-label {
+      font-size: 22px;
+    }
+
+    /* Single Large Homepage Showcase under 03 (echoing sample's center visual!) */
+    .showcase-stage {
+      height: 724px;
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      padding: 8px 0 4px 0;
+    }
+
+    .float-pills-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(30, 41, 59, 0.12);
+      border: 3px solid #ffffff;
+    }
+    .cat-pill.rose { background: linear-gradient(135deg, #ec5b8e, #c93b70); }
+    .cat-pill.mint { background: linear-gradient(135deg, #10b981, #0f766e); }
+    .cat-pill.peach { background: linear-gradient(135deg, #f97316, #c2410c); }
+    .cat-pill.amber { background: linear-gradient(135deg, #f59e0b, #d97706); }
+
+    .showcase-frame {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 12px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 20px 44px rgba(201, 59, 112, 0.18), 0 0 0 2px #f4cadb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .showcase-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 16px;
+      display: block;
+    }
+
+    /* --- RIGHT COL: 04 & 05 --- */
+    .sec-04 {
+      flex: 1.05;
+    }
+    .sec-05 {
+      flex: 0.95;
+    }
+
+    .arch-banner {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border-radius: 22px;
+      padding: 18px 22px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow-rose);
+      flex-shrink: 0;
+    }
+
+    .arch-tag {
+      background: var(--yellow);
+      color: var(--yellow-ink);
+      font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+      font-size: 23px;
+      font-weight: 900;
+      padding: 10px 14px;
+      border-radius: 14px;
+      flex-shrink: 0;
+    }
+
+    .arch-desc {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.28;
+    }
+    .arch-desc span {
+      display: block;
+      font-size: 22px;
+      font-weight: 600;
+      opacity: 0.95;
+      margin-top: 2px;
+    }
+
+    .tech-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 20px;
+      gap: 10px;
+    }
+
+    .tech-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .tech-sep {
+      height: 2px;
+      background: #f5d8e4;
+      border-radius: 2px;
+    }
+
+    .tech-label {
+      font-size: 21.5px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tech-label.mint { color: var(--mint-dark); }
+    .tech-label.peach { color: var(--peach-dark); }
+
+    .tech-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .t-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 13px;
+      background: #fff7fa;
+      border: 2px solid #f4cadb;
+      font-size: 23.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .t-badge.peach { background: var(--peach); border-color: #fbc89e; color: #9a3412; }
+    .t-badge.mint { background: var(--mint); border-color: #9be0c8; color: #065f46; }
+
+    .deploy-flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .deploy-node {
+      background: var(--white);
+      border: 2px solid #f4cadb;
+      border-radius: 20px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .deploy-node strong {
+      font-size: 22.5px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .deploy-node span {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .deploy-arrow {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    /* 05 2x3 Grid + Step 07 Bar */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(3, 1fr);
+      gap: 14px;
+      flex: 1;
+    }
+
+    .flow-card {
+      background: var(--white);
+      border-radius: 22px;
+      border: 2.5px solid #f4cadb;
+      box-shadow: var(--shadow-sm);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .flow-card.mint { border-color: #9be0c8; background: #f9fefc; }
+    .flow-card.peach { border-color: #fbc89e; background: #fffbf7; }
+
+    .fc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fc-num {
+      font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1;
+    }
+    .flow-card.mint .fc-num { color: var(--mint-dark); }
+    .flow-card.peach .fc-num { color: var(--peach-dark); }
+
+    .fc-ico {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flow-card.mint .fc-ico { background: var(--mint); color: var(--mint-dark); }
+    .flow-card.peach .fc-ico { background: var(--peach); color: var(--peach-dark); }
+
+    .fc-label {
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1.22;
+      color: var(--ink);
+    }
+
+    .flow-final-bar {
+      height: 82px;
+      flex-shrink: 0;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-rose);
+      border: 3px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .flow-final-num {
+      font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--yellow);
+    }
+
+    /* ================= 4. BOTTOM ROW (06 & 07) ================= */
+    .bottom-row {
+      height: 854px;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 2.06fr 1fr;
+      gap: 28px;
+    }
+
+    /* 06 */
+    .results-split {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.98fr 1fr;
+      gap: 22px;
+      min-height: 0;
+    }
+
+    .browser-hero {
+      background: var(--white);
+      border-radius: 26px;
+      border: 2.5px solid #f4cadb;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .browser-bar {
+      height: 44px;
+      flex-shrink: 0;
+      background: #ffe8f0;
+      border-bottom: 2px solid #f3cbd9;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .browser-bar.mint { background: #dff6ec; border-bottom-color: #a9e4cf; }
+    .browser-bar.peach { background: #ffebd8; border-bottom-color: #fbc89e; }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .dots i {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      display: block;
+    }
+    .dots .d-r { background: #ff5f57; }
+    .dots .d-y { background: #febc2e; }
+    .dots .d-g { background: #28c840; }
+
+    .bar-title {
+      flex: 1;
+      text-align: center;
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      letter-spacing: 0.2px;
+    }
+    .browser-bar.mint .bar-title { color: var(--mint-dark); }
+    .browser-bar.peach .bar-title { color: var(--peach-dark); }
+
+    .bar-spacer {
+      width: 53px;
+      flex-shrink: 0;
+    }
+
+    .browser-img-wrap {
+      flex: 1;
+      min-height: 0;
+      padding: 12px 14px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .browser-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+      display: block;
+    }
+
+    /* Bold rose KPI strip fused directly inside browser bottom (exact sample style!) */
+    .kpi-strip {
+      height: 134px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      color: #ffffff;
+    }
+
+    .kpi-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 10px;
+      border-right: 2px solid rgba(255, 255, 255, 0.28);
+    }
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-num {
+      font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+      font-size: 54px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: #ffffff;
+    }
+
+    .kpi-cell.hi .kpi-num {
+      color: var(--yellow);
+    }
+
+    .kpi-lbl {
+      font-size: 25px;
+      font-weight: 700;
+      opacity: 0.96;
+      margin-top: 4px;
+    }
+
+    /* Right side of 06: 3 clean mini highlight cards */
+    .mini-results {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    .mini-win {
+      flex: 1;
+      background: var(--white);
+      border-radius: 22px;
+      border: 2.5px solid #f4cadb;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .mini-win.mint { border-color: #9be0c8; }
+    .mini-win.peach { border-color: #fbc89e; }
+
+    .mini-body {
+      flex: 1;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mini-ico {
+      width: 56px;
+      height: 56px;
+      border-radius: 17px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mini-win.mint .mini-ico { background: var(--mint); color: var(--mint-dark); }
+    .mini-win.peach .mini-ico { background: var(--peach); color: var(--peach-dark); }
+
+    .mini-text {
+      font-size: 25.5px;
+      line-height: 1.34;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* 07 */
+    .sec-07-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .future-card {
+      flex: 1;
+      background: var(--white);
+      border-radius: 26px;
+      border: 2.5px solid #f4cadb;
+      box-shadow: var(--shadow-sm);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .future-heading {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .future-split {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .future-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      align-self: center;
+    }
+
+    .future-bullets li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 24.5px;
+      line-height: 1.30;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .f-star {
+      color: var(--primary);
+      font-size: 22px;
+      line-height: 1.3;
+      flex-shrink: 0;
+      font-weight: 900;
+    }
+
+    .future-bullets strong {
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .qr-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .qr-box {
+      width: 192px;
+      height: 192px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 8px;
+      border: 3px solid #f4cadb;
+      box-shadow: 0 8px 18px rgba(30, 41, 59, 0.08);
+    }
+
+    .qr-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-label {
+      background: var(--yellow);
+      color: var(--yellow-ink);
+      font-size: 19.5px;
+      font-weight: 900;
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(30, 41, 59, 0.08);
+    }
+
+    /* ================= 5. FOOTER (CLEAN + ROSE TOP RULE) ================= */
+    .footer {
+      height: 82px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 0 16px;
+      border-top: 4px solid var(--primary);
+    }
+
+    .footer-txt {
+      font-size: 33px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.1px;
+    }
+
+    .footer-txt strong {
+      color: var(--primary-dark);
+      font-weight: 900;
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="poster">
+    <!-- 1. HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <img class="tvu-logo" src="data:image/png;base64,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" alt="Logo TVU" />
+        <span class="cet-badge">CET</span>
+      </div>
+
+      <div class="header-center">TRƯỜNG KỸ THUẬT VÀ CÔNG NGHỆ · KHOA CÔNG NGHỆ THÔNG TIN</div>
+
+      <div class="header-right">
+        <div class="brand-wordmark">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" fill="#ec5b8e" stroke="#c93b70" stroke-width="1.4"/>
+            <circle cx="9.2" cy="9.2" r="1.4" fill="#fff"/>
+            <path d="M13 11.8c.7-1.2 2-1.8 3.2-1.1" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <div class="brand-wordmark-text">
+            <strong>MẸ &amp; BÉ</strong>
+            <span>Care &amp; Shop</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. HERO BANNER -->
+    <section class="hero">
+      <!-- Left glossy vector illustration -->
+      <div class="hero-sticker">
+        <svg width="248" height="248" viewBox="0 0 220 220" fill="none">
+          <circle cx="108" cy="116" r="82" fill="#e8f8f2" stroke="#ffffff" stroke-width="8"/>
+          <circle cx="108" cy="116" r="72" fill="url(#lg1)"/>
+          <path d="M62 110c14-18 32-12 40 2s26 14 44-4c6 26-10 56-40 60-28 4-54-22-44-58Z" fill="#a7f3d0" opacity="0.75"/>
+          <path d="M132 104c8-8 20-8 28 0s8 20 0 28l-28 28-28-28c-8-8-8-20 0-28s20-8 28 0Z" fill="#ec5b8e" stroke="#ffffff" stroke-width="6"/>
+          <path d="M132 119v18M123 128h18" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="46" cy="58" r="10" fill="#fde68a"/>
+          <path d="M180 54l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10Z" fill="#ec5b8e"/>
+          <defs>
+            <linearGradient id="lg1" x1="40" y1="50" x2="176" y2="180">
+              <stop offset="0%" stop-color="#6ee7b7"/>
+              <stop offset="100%" stop-color="#0ea5e9"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- Center Title + Pill Bar -->
+      <div class="hero-center">
+        <div class="hero-title-row">
+          <h1 class="hero-title">XÂY DỰNG WEBSITE QUẢN LÝ<br />DỊCH VỤ CHĂM SÓC MẸ VÀ BÉ</h1>
+        </div>
+
+        <div class="hero-pill-bar">
+          <span class="hero-pill-label">Hệ thống gồm 3 phân hệ:</span>
+          <span class="role-pill">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Khách hàng
+          </span>
+          <span class="role-pill mint">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Nhân viên
+          </span>
+          <span class="role-pill peach">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            Chủ cơ sở
+          </span>
+        </div>
+      </div>
+
+      <!-- Right glossy vector illustration -->
+      <div class="hero-sticker">
+        <svg width="248" height="248" viewBox="0 0 220 220" fill="none">
+          <circle cx="114" cy="116" r="82" fill="#ffe8f0" stroke="#ffffff" stroke-width="8"/>
+          <g transform="translate(52 60) rotate(-6)">
+            <rect x="0" y="0" width="122" height="92" rx="18" fill="#ffffff" stroke="#ec5b8e" stroke-width="6"/>
+            <rect x="0" y="0" width="122" height="26" rx="14" fill="#ec5b8e"/>
+            <circle cx="18" cy="13" r="4" fill="#fff"/>
+            <circle cx="32" cy="13" r="4" fill="#fde68a"/>
+            <circle cx="46" cy="13" r="4" fill="#a7f3d0"/>
+            <rect x="16" y="40" width="38" height="36" rx="8" fill="#fff3e8" stroke="#f97316" stroke-width="3"/>
+            <path d="M24 52h22M24 62h14" stroke="#ea580c" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="64" y="40" width="42" height="36" rx="8" fill="#e8f8f2" stroke="#10b981" stroke-width="3"/>
+            <path d="m74 59 8 8 14-16" stroke="#0f766e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <path d="M36 72l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10Z" fill="#f97316"/>
+          <circle cx="182" cy="166" r="10" fill="#10b981"/>
+          <circle cx="176" cy="52" r="8" fill="#fde68a"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3. MAIN 3-COLUMN GRID (01 -> 05) -->
+    <section class="main-grid">
+      <!-- LEFT COLUMN: 01 & 02 -->
+      <div class="col">
+        <!-- 01 -->
+        <section class="section-block sec-01">
+          <div class="sec-head">
+            <span class="sec-num">01</span>
+            <h2 class="sec-title">Giới thiệu và đặt vấn đề</h2>
+          </div>
+
+          <div class="white-card problem-card">
+            <div class="p-item">
+              <div class="p-head">
+                <span class="p-icon">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+                Vấn đề
+              </div>
+              <p class="p-text">Nhận lịch qua điện thoại, ghi sổ tay thủ công dễ nhầm khung giờ và khó tra cứu.</p>
+            </div>
+
+            <div class="p-divider"></div>
+
+            <div class="p-item">
+              <div class="p-head peach">
+                <span class="p-icon peach">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </span>
+                Hạn chế hiện nay
+              </div>
+              <p class="p-text">Tách rời kênh đặt dịch vụ &amp; mua sữa/tã; khó xếp ca trực tuần không trùng lặp.</p>
+            </div>
+          </div>
+
+          <div class="rose-callout">
+            <span class="yellow-tag">Giải pháp</span>
+            <p class="callout-text">Website tích hợp đặt lịch dịch vụ, bán sản phẩm thiết yếu và quản lý 3 phân quyền trên CSDL.</p>
+          </div>
+        </section>
+
+        <!-- 02 -->
+        <section class="section-block sec-02">
+          <div class="sec-head">
+            <span class="sec-num">02</span>
+            <h2 class="sec-title">Mục tiêu</h2>
+          </div>
+
+          <div class="goal-stack">
+            <div class="goal-pill">
+              <div class="goal-ico rose">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              </div>
+              <p class="goal-txt">Chuẩn hóa <strong>9 dịch vụ</strong> chăm sóc &amp; <strong>12 sản phẩm</strong> thiết yếu.</p>
+            </div>
+
+            <div class="goal-pill">
+              <div class="goal-ico peach">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+              </div>
+              <p class="goal-txt">Số hóa giỏ hàng, mã ưu đãi &amp; thanh toán <strong>VietQR</strong>.</p>
+            </div>
+
+            <div class="goal-pill">
+              <div class="goal-ico">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+              </div>
+              <p class="goal-txt">Quản lý lịch ca trực tuần <strong>chống trùng ca</strong> &amp; khóa ca quá khứ.</p>
+            </div>
+          </div>
+
+          <div class="rose-callout">
+            <span class="yellow-tag">Mở rộng</span>
+            <p class="callout-text">Đồng bộ 2 chiều PHP PDO – MariaDB, dự phòng localStorage ngoại tuyến.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- CENTER COLUMN: 03 + SINGLE LARGE CRISP HOMEPAGE -->
+      <div class="col">
+        <section class="section-block sec-03">
+          <div class="sec-head" style="justify-content: center;">
+            <span class="sec-num">03</span>
+            <h2 class="sec-title">Tính năng chính</h2>
+          </div>
+
+          <div class="role-blocks">
+            <!-- Khách hàng -->
+            <div class="role-group">
+              <div class="role-bar">
+                <span class="role-bar-title">Phân hệ Khách hàng</span>
+                <span class="role-path">khachhang.html</span>
+              </div>
+              <div class="icon-tiles five">
+                <div class="tile">
+                  <div class="tile-circle">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  </div>
+                  <div class="tile-label">Tìm, lọc<br />9 DV &amp; 12 SP</div>
+                </div>
+                <div class="tile">
+                  <div class="tile-circle peach">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                  </div>
+                  <div class="tile-label">Giỏ hàng,<br />mã ưu đãi</div>
+                </div>
+                <div class="tile">
+                  <div class="tile-circle mint">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  </div>
+                  <div class="tile-label">Đặt lịch<br />dịch vụ</div>
+                </div>
+                <div class="tile">
+                  <div class="tile-circle">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+                  </div>
+                  <div class="tile-label">Tiền mặt /<br />VietQR</div>
+                </div>
+                <div class="tile">
+                  <div class="tile-circle mint">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  </div>
+                  <div class="tile-label">Hồ sơ &amp;<br />đơn đặt</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Nhân viên -->
+            <div class="role-group mint">
+              <div class="role-bar">
+                <span class="role-bar-title">Phân hệ Nhân viên</span>
+                <span class="role-path">nhanvien.html</span>
+              </div>
+              <div class="icon-tiles">
+                <div class="tile">
+                  <div class="tile-circle mint">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  </div>
+                  <div class="tile-label">Xác nhận /<br />thu hồi đơn</div>
+                </div>
+                <div class="tile">
+                  <div class="tile-circle">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                  </div>
+                  <div class="tile-label">Tra cứu<br />hồ sơ khách</div>
+                </div>
+                <div class="tile">
+                  <div class="tile-circle peach">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 15h8"/></svg>
+                  </div>
+                  <div class="tile-label">Đăng ký<br />ca trực tuần</div>
+                </div>
+                <div class="tile">
+                  <div class="tile-circle mint">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  </div>
+                  <div class="tile-label">Chặn trùng<br />&amp; ca quá khứ</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chủ cơ sở -->
+            <div class="role-group peach">
+              <div class="role-bar">
+                <span class="role-bar-title">Phân hệ Chủ cơ sở</span>
+                <span class="role-path">chucoso.html</span>
+              </div>
+              <div class="icon-tiles">
+                <div class="tile">
+                  <div class="tile-circle peach">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+                  </div>
+                  <div class="tile-label">Dashboard<br />6 KPI, biểu đồ</div>
+                </div>
+                <div class="tile">
+                  <div class="tile-circle">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                  </div>
+                  <div class="tile-label">Lọc 4 kỳ,<br />CSV &amp; In</div>
+                </div>
+                <div class="tile">
+                  <div class="tile-circle mint">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                  </div>
+                  <div class="tile-label">Quản trị<br />NS, DV, SP</div>
+                </div>
+                <div class="tile">
+                  <div class="tile-circle peach">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  </div>
+                  <div class="tile-label">Cấu hình<br />cơ sở, VietQR</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SINGLE LARGE SHARP HOMEPAGE VISUAL (with floating category pills OUTSIDE frame) -->
+        <div class="showcase-stage">
+          <div class="float-pills-row">
+            <span class="cat-pill rose">Tắm &amp; Massage bé</span>
+            <span class="cat-pill mint">Bơi thủy liệu</span>
+            <span class="cat-pill peach">Sữa &amp; Tã bỉm</span>
+          </div>
+
+          <div class="showcase-frame">
+            <img src="../images/hinh_4_1_trang_chu.png" alt="Trang chủ website Mẹ và Bé" />
+          </div>
+
+          <div class="float-pills-row">
+            <span class="cat-pill amber">VietQR Agribank</span>
+            <span class="cat-pill rose">+21 DV &amp; SP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: 04 & 05 -->
+      <div class="col">
+        <!-- 04 -->
+        <section class="section-block sec-04">
+          <div class="sec-head">
+            <span class="sec-num">04</span>
+            <h2 class="sec-title">Kiến trúc và công nghệ</h2>
+          </div>
+
+          <div class="arch-banner">
+            <span class="arch-tag">3-TẦNG</span>
+            <div class="arch-desc">
+              Client - Server
+              <span>Trao đổi JSON qua Fetch API</span>
+            </div>
+          </div>
+
+          <div class="white-card tech-card">
+            <div class="tech-group">
+              <div class="tech-label">✦ Giao diện (Frontend)</div>
+              <div class="tech-badges">
+                <span class="t-badge">HTML5</span>
+                <span class="t-badge">CSS3</span>
+                <span class="t-badge">JS ES6+</span>
+                <span class="t-badge">Lucide</span>
+              </div>
+            </div>
+
+            <div class="tech-sep"></div>
+
+            <div class="tech-group">
+              <div class="tech-label peach">✦ Máy chủ (Backend)</div>
+              <div class="tech-badges">
+                <span class="t-badge peach">PHP 8.3 PDO</span>
+                <span class="t-badge peach">Transaction</span>
+                <span class="t-badge peach">Session</span>
+              </div>
+            </div>
+
+            <div class="tech-sep"></div>
+
+            <div class="tech-group">
+              <div class="tech-label mint">✦ Cơ sở dữ liệu</div>
+              <div class="tech-badges">
+                <span class="t-badge mint">MariaDB</span>
+                <span class="t-badge mint">16 bảng · 5 khu</span>
+                <span class="t-badge mint">3 View · 1 Trigger · 1 SP</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="deploy-flow">
+            <div class="deploy-node">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#c2410c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+              <strong>XAMPP</strong>
+              <span>Máy chủ</span>
+            </div>
+            <span class="deploy-arrow">→</span>
+            <div class="deploy-node">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              <strong>phpMyAdmin</strong>
+              <span>Quản lý DB</span>
+            </div>
+            <span class="deploy-arrow">→</span>
+            <div class="deploy-node">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/></svg>
+              <strong>GitHub</strong>
+              <span>Mã nguồn</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05 -->
+        <section class="section-block sec-05">
+          <div class="sec-head">
+            <span class="sec-num">05</span>
+            <h2 class="sec-title">Quy trình nghiệp vụ</h2>
+          </div>
+
+          <div class="flow-grid">
+            <div class="flow-card">
+              <div class="fc-top">
+                <span class="fc-num">01</span>
+                <span class="fc-ico">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </span>
+              </div>
+              <div class="fc-label">Tìm &amp; lọc<br />DV / SP</div>
+            </div>
+
+            <div class="flow-card peach">
+              <div class="fc-top">
+                <span class="fc-num">02</span>
+                <span class="fc-ico">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                </span>
+              </div>
+              <div class="fc-label">Thêm giỏ,<br />áp mã ưu đãi</div>
+            </div>
+
+            <div class="flow-card">
+              <div class="fc-top">
+                <span class="fc-num">03</span>
+                <span class="fc-ico">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </span>
+              </div>
+              <div class="fc-label">Đặt mua /<br />lịch hẹn</div>
+            </div>
+
+            <div class="flow-card mint">
+              <div class="fc-top">
+                <span class="fc-num">04</span>
+                <span class="fc-ico">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </span>
+              </div>
+              <div class="fc-label">NV xác nhận<br />/ thu hồi</div>
+            </div>
+
+            <div class="flow-card peach">
+              <div class="fc-top">
+                <span class="fc-num">05</span>
+                <span class="fc-ico">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+                </span>
+              </div>
+              <div class="fc-label">Thanh toán<br />VietQR</div>
+            </div>
+
+            <div class="flow-card mint">
+              <div class="fc-top">
+                <span class="fc-num">06</span>
+                <span class="fc-ico">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+              </div>
+              <div class="fc-label">Xếp lịch<br />ca trực tuần</div>
+            </div>
+          </div>
+
+          <div class="flow-final-bar">
+            <span class="flow-final-num">07</span>
+            <span>★</span>
+            <span>Thống kê KPI &amp; Xuất CSV</span>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 4. BOTTOM ROW: 06 & 07 -->
+    <section class="bottom-row">
+      <!-- 06 -->
+      <section class="section-block">
+        <div class="sec-head">
+          <span class="sec-num">06</span>
+          <h2 class="sec-title">Kết quả đạt được</h2>
+        </div>
+
+        <div class="results-split">
+          <!-- Giant single crisp homepage browser mockup with fused KPI strip -->
+          <div class="browser-hero">
+            <div class="browser-bar">
+              <div class="dots"><i class="d-r"></i><i class="d-y"></i><i class="d-g"></i></div>
+              <span class="bar-title">Trang chủ · Website Mẹ &amp; Bé</span>
+              <span class="bar-spacer"></span>
+            </div>
+            <div class="browser-img-wrap">
+              <img src="../images/hinh_4_1_trang_chu.png" alt="Trang chủ hệ thống Mẹ và Bé" />
+            </div>
+            <div class="kpi-strip">
+              <div class="kpi-cell">
+                <div class="kpi-num">3</div>
+                <div class="kpi-lbl">phân hệ</div>
+              </div>
+              <div class="kpi-cell">
+                <div class="kpi-num">16</div>
+                <div class="kpi-lbl">bảng CSDL</div>
+              </div>
+              <div class="kpi-cell">
+                <div class="kpi-num">21</div>
+                <div class="kpi-lbl">DV &amp; SP</div>
+              </div>
+              <div class="kpi-cell hi">
+                <div class="kpi-num">22/22</div>
+                <div class="kpi-lbl">Test Đạt</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 concise clean summary windows -->
+          <div class="mini-results">
+            <div class="mini-win">
+              <div class="browser-bar">
+                <div class="dots"><i class="d-r"></i><i class="d-y"></i><i class="d-g"></i></div>
+                <span class="bar-title">Giao diện &amp; Trải nghiệm</span>
+              </div>
+              <div class="mini-body">
+                <div class="mini-ico">
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <div class="mini-text">Website đẹp, mượt mà, bố cục trực quan, dễ thao tác.</div>
+              </div>
+            </div>
+
+            <div class="mini-win mint">
+              <div class="browser-bar mint">
+                <div class="dots"><i class="d-r"></i><i class="d-y"></i><i class="d-g"></i></div>
+                <span class="bar-title">Chức năng 3 phân hệ</span>
+              </div>
+              <div class="mini-body">
+                <div class="mini-ico">
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+                </div>
+                <div class="mini-text">Đặt lịch, giỏ hàng VietQR, duyệt đơn &amp; lịch ca trực.</div>
+              </div>
+            </div>
+
+            <div class="mini-win peach">
+              <div class="browser-bar peach">
+                <div class="dots"><i class="d-r"></i><i class="d-y"></i><i class="d-g"></i></div>
+                <span class="bar-title">Vận hành &amp; Dữ liệu</span>
+              </div>
+              <div class="mini-body">
+                <div class="mini-ico">
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </div>
+                <div class="mini-text">Chạy ổn định trên XAMPP, đồng bộ trực tiếp MariaDB.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="section-block">
+        <div class="sec-head">
+          <span class="sec-num">07</span>
+          <h2 class="sec-title">Kết luận và hướng phát triển</h2>
+        </div>
+
+        <div class="sec-07-body">
+          <div class="rose-callout">
+            <span class="yellow-tag">Kết luận</span>
+            <p class="callout-text">Hoàn thiện website 3 phân quyền vận hành ổn định trên XAMPP, đồng bộ MariaDB, đạt 22/22 kịch bản kiểm thử.</p>
+          </div>
+
+          <div class="future-card">
+            <div class="future-heading">Hướng phát triển</div>
+            <div class="future-split">
+              <ul class="future-bullets">
+                <li><span class="f-star">✦</span><div><strong>Bảo mật:</strong><br />Băm mật khẩu, Session API, CSRF.</div></li>
+                <li><span class="f-star">✦</span><div><strong>Nghiệp vụ:</strong><br />Tồn kho tự động, phân trang SQL.</div></li>
+                <li><span class="f-star">✦</span><div><strong>Thanh toán &amp; TB:</strong><br />VietQR động, nhắc lịch Email/Zalo.</div></li>
+              </ul>
+
+              <div class="qr-col">
+                <div class="qr-box">
+                  <svg class="qr-svg" role="img" aria-label="QR GitHub Repo" xmlns="http://www.w3.org/2000/svg" width="205" height="205" class="segno"><g transform="scale(5)"><path fill="#fff" d="M0 0h41v41h-41z"/><path class="qrline" stroke="#1e293b" d="M2 2.5h7m1 0h1m1 0h1m1 0h3m4 0h2m1 0h2m1 0h4m1 0h7m-37 1h1m5 0h1m2 0h3m4 0h1m2 0h1m2 0h1m3 0h1m3 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m3 0h4m1 0h4m2 0h1m1 0h2m1 0h1m3 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h2m6 0h1m1 0h1m2 0h4m1 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h3m1 0h2m3 0h1m4 0h2m2 0h3m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m1 0h3m1 0h2m3 0h1m1 0h4m2 0h2m3 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h1m1 0h4m1 0h2m3 0h3m1 0h1m-25 1h1m3 0h1m1 0h6m4 0h1m2 0h4m1 0h1m2 0h1m1 0h5m2 0h1m-35 1h2m1 0h1m1 0h2m4 0h1m3 0h3m1 0h1m1 0h1m2 0h3m3 0h2m1 0h1m-36 1h3m2 0h3m2 0h4m1 0h1m1 0h1m1 0h1m1 0h8m2 0h1m1 0h2m-33 1h2m1 0h1m1 0h3m1 0h2m1 0h8m1 0h2m1 0h1m3 0h3m1 0h2m-36 1h1m1 0h1m3 0h2m3 0h1m2 0h1m2 0h2m1 0h5m2 0h1m1 0h3m1 0h4m-36 1h2m1 0h1m2 0h1m1 0h1m1 0h1m2 0h3m1 0h2m3 0h1m1 0h3m4 0h2m1 0h1m-35 1h1m1 0h8m1 0h1m2 0h3m3 0h3m3 0h2m1 0h5m-35 1h2m1 0h2m9 0h2m1 0h2m1 0h2m2 0h1m1 0h1m1 0h5m1 0h2m-36 1h2m1 0h6m2 0h3m4 0h2m1 0h4m4 0h3m1 0h4m-35 1h1m2 0h1m5 0h2m3 0h2m1 0h2m2 0h1m3 0h2m3 0h2m1 0h1m-36 1h1m1 0h2m2 0h1m1 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h3m1 0h2m-33 1h2m1 0h1m2 0h2m2 0h1m1 0h1m2 0h2m2 0h1m1 0h2m1 0h2m6 0h2m-35 1h7m1 0h1m1 0h1m3 0h1m1 0h1m1 0h1m1 0h4m1 0h1m2 0h3m2 0h1m-34 1h3m3 0h1m2 0h2m2 0h5m6 0h5m1 0h2m2 0h1m-35 1h4m1 0h1m1 0h5m2 0h1m2 0h1m1 0h1m1 0h3m1 0h2m3 0h5m-36 1h6m2 0h1m1 0h3m1 0h2m5 0h4m2 0h1m2 0h3m1 0h3m-37 1h1m5 0h2m1 0h3m3 0h2m2 0h6m4 0h3m1 0h2m1 0h1m-37 1h2m2 0h1m2 0h4m1 0h1m1 0h1m3 0h2m1 0h1m1 0h2m1 0h4m2 0h1m-31 1h1m3 0h2m1 0h7m3 0h1m3 0h5m6 0h1m-32 1h2m2 0h5m2 0h10m2 0h4m1 0h4m1 0h1m-37 1h2m4 0h5m1 0h1m4 0h1m2 0h1m1 0h4m1 0h6m1 0h3m-29 1h2m1 0h1m1 0h1m1 0h1m7 0h1m1 0h4m3 0h1m2 0h1m-36 1h7m1 0h3m1 0h2m1 0h3m3 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m-36 1h1m5 0h1m2 0h1m7 0h2m2 0h1m1 0h1m4 0h1m3 0h3m-35 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h2m2 0h1m1 0h1m7 0h7m1 0h1m-37 1h1m1 0h3m1 0h1m5 0h2m2 0h1m2 0h3m1 0h1m5 0h3m1 0h2m1 0h1m-37 1h1m1 0h3m1 0h1m2 0h2m3 0h1m1 0h1m6 0h2m1 0h2m1 0h2m3 0h1m-35 1h1m5 0h1m2 0h1m1 0h2m4 0h2m2 0h4m7 0h1m1 0h2m-36 1h7m1 0h1m2 0h1m3 0h1m1 0h1m1 0h4m1 0h1m2 0h1m1 0h3m2 0h3"/></g></svg>
+
+                </div>
+                <span class="qr-label">Quét xem mã nguồn</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- 5. FOOTER -->
+    <footer class="footer">
+      <div class="footer-txt"><strong>GVHD:</strong>ThS. Dương Ngọc Vân Khanh</div>
+      <div class="footer-txt"><strong>SVTH:</strong>Lâm Nguyễn Nhật Duy - DA24TTA - MSSV: 110124047</div>
+    </footer>
+  </main>
+</body>
+</html>
